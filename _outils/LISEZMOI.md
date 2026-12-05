@@ -29,3 +29,10 @@ Modifier la liste, puis relancer le script : les 19 pages sont mises à jour.
 ## Ajouter une page
 
 Copier une page existante du même genre, changer son `<title>`, sa description et son contenu, puis lancer le script. Il ajoute la page au sitemap et met son menu à jour. Penser à ajouter sa carte dans `exercices.html`.
+
+## Polices
+
+Les polices sont hébergées dans `assets/polices/` (licence SIL OFL 1.1, fichiers `OFL-*.txt` à garder à côté) :
+Fraunces pour les titres, Nunito Sans pour le texte, Caveat pour la touche manuscrite de l'accueil.
+Elles ne contiennent que les caractères latins (français, espagnol). Le script ajoute dans chaque page
+le préchargement de Fraunces et de Nunito Sans.

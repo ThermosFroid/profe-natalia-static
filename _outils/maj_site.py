@@ -114,6 +114,8 @@ def partage(page, h):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="preload" href="assets/polices/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
 <!-- /partage -->'''
 
 
