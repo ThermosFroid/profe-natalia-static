@@ -1,6 +1,6 @@
 // Exercices de situation (restaurant, aéroport…) : trois exercices sur la même page.
 // Les phrases viennent de window.SITUACION, défini dans le fichier de données de la page.
-// 1. ¿Quién lo dice? : qui prononce la phrase ?
+// 1. ¿Quién lo dice? : qui prononce la phrase ? (chaque phrase a son indice, montré après une erreur)
 // 2. Ordena la frase : remettre les mots dans l'ordre.
 // 3. El diálogo : choisir la bonne réponse dans une conversation.
 const SIT = window.SITUACION;
@@ -64,7 +64,8 @@ function answer(k, b){
     setTimeout(render, 1300);
   } else {
     errors++; shake(b);
-    feedback(msg, 'bad', [['lead', 'Casi…'], ['', SIT.whoHint]]);
+    // Indice propre à la phrase (4e élément), sinon l'indice général de la situation.
+    feedback(msg, 'bad', [['lead', 'Casi…'], ['', 'Indice : ' + (order[i][3] || SIT.whoHint)]]);
     box.querySelector('.ex-head span:last-child').textContent = plural(errors);
   }
 }
