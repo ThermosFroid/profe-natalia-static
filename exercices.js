@@ -125,7 +125,125 @@ const EXOS = {
     {t:'qcm', q:'¿Cuántas sílabas tiene <em>«mariposa»</em>?', fr:'Combien de syllabes dans « mariposa » ?', o:['2','3','4','5'], a:'4', why:'ma-ri-po-sa : quatre syllabes.'},
     {t:'fill', q:'Separa <em>«libro»</em> en sílabas.', fr:'Écrivez les syllabes séparées par des tirets.', a:'li-bro', why:'li-bro : la consonne + r reste groupée (br).'},
     {t:'fill', q:'Separa <em>«naranja»</em> en sílabas.', fr:'Écrivez les syllabes séparées par des tirets.', a:'na-ran-ja', why:'na-ran-ja : une voyelle au cœur de chaque syllabe.'}
+  ],
+  // ——— Niveau avancé (B1 à C1) : conjugacion-avanzada.html ———
+  subjpres: [
+    {t:'qcm', q:'Quiero que tú <em>___</em> conmigo.', fr:'Je veux que tu viennes avec moi.', o:['vienes','vengas','vendrás','venías'], a:'vengas', why:'Querer que + subjonctif. Venir → yo vengo → que tú vengas.'},
+    {t:'fill', q:'Ojalá que mañana no <em>___</em> (llover).', fr:"Pourvu qu'il ne pleuve pas demain.", a:'llueva', why:'Ojalá est toujours suivi du subjonctif. Llover diphtongue : llueva.'},
+    {t:'fill', q:'Es importante que ustedes <em>___</em> (llegar) a tiempo.', fr:"Il est important que vous arriviez à l'heure.", a:'lleguen', why:'Verbe en -ar → terminaisons en -e. Le g devient gu devant e : lleguen.'},
+    {t:'qcm', q:'Te llamo cuando <em>___</em> a la casa.', fr:"Je t'appelle quand j'arrive à la maison.", o:['llego','llegaré','llegue','llegué'], a:'llegue', why:'Cuando + action à venir → subjonctif : « cuando llegue », et non le futur comme en français.'},
+    {t:'fill', q:'No creo que él <em>___</em> (tener) razón.', fr:"Je ne crois pas qu'il ait raison.", a:'tenga', why:'No creo que + subjonctif. Tener → yo tengo → que él tenga.'},
+    {t:'fill', q:'Espero que ustedes <em>___</em> (ser) muy felices.', fr:'J\'espère que vous serez très heureux.', a:'sean', why:'Esperar que + subjonctif. Ser est irrégulier : sea, seas, sea, seamos, sean.'},
+    {t:'qcm', q:'Busco un apartamento que <em>___</em> cerca del centro.', fr:'Je cherche un appartement qui soit près du centre.', o:['está','estaba','esté','estará'], a:'esté', why:"On cherche un appartement qu'on ne connaît pas encore : subjonctif. Estar → esté, avec un accent."},
+    {t:'fill', q:'Mi mamá me pide que <em>___</em> (hacer) la tarea.', fr:'Ma mère me demande de faire mes devoirs.', a:'haga', why:'Pedir que + subjonctif. Hacer → yo hago → que yo haga. « La tarea » : les devoirs, en Colombie.'}
+  ],
+  subjimp: [
+    {t:'qcm', q:'Si yo <em>___</em> rico, viajaría por toda Colombia.', fr:'Si j\'étais riche, je voyagerais dans toute la Colombie.', o:['soy','era','sería','fuera'], a:'fuera', why:'Si + hypothèse irréelle → subjonctif imparfait (fuera), puis conditionnel (viajaría).'},
+    {t:'fill', q:'Me pidió que le <em>___</em> (ayudar).', fr:"Il m'a demandé de l'aider.", a:'ayudara', alt:['ayudase'], why:'Pedir au passé → subjonctif imparfait : ayudara. La forme ayudase existe aussi, plus rare en Colombie.'},
+    {t:'fill', q:'Quería que nosotros <em>___</em> (venir) temprano.', fr:'Il voulait que nous venions tôt.', a:'viniéramos', alt:['viniésemos'], why:'On part du passé simple (vinieron → vinie-) et on ajoute -ramos. Accent avec nosotros : viniéramos.'},
+    {t:'qcm', q:'Ojalá <em>___</em> tiempo para verte.', fr:'Si seulement j\'avais le temps de te voir.', o:['tengo','tuviera','tenga','tendría'], a:'tuviera', why:'Ojalá + subjonctif imparfait : un souhait peu probable. Tener → tuvieron → tuviera.'},
+    {t:'fill', q:'Me sorprendió que ellos no <em>___</em> (decir) nada.', fr:"Ça m'a surpris qu'ils ne disent rien.", a:'dijeran', alt:['dijesen'], why:'Decir → dijeron → dijeran, sans i après le j.'},
+    {t:'qcm', q:'Habla como si lo <em>___</em> todo.', fr:"Il parle comme s'il savait tout.", o:['sabe','sabía','supiera','sabría'], a:'supiera', why:'Como si est toujours suivi du subjonctif imparfait. Saber → supieron → supiera.'},
+    {t:'fill', q:'Era necesario que tú <em>___</em> (ir) al médico.', fr:'Il fallait que tu ailles chez le médecin.', a:'fueras', alt:['fueses'], why:'Ir et ser ont la même forme : fuera, fueras, fuera… (de fueron).'},
+    {t:'fill', q:'Te lo expliqué para que lo <em>___</em> (entender).', fr:'Je te l\'ai expliqué pour que tu le comprennes.', a:'entendieras', alt:['entendieses'], why:'Para que + subjonctif ; au passé, subjonctif imparfait. Entender → entendieron → entendieras.'}
+  ],
+  condicional: [
+    {t:'qcm', q:'¿<em>___</em> pasarme la sal, por favor?', fr:'Pourriez-vous me passer le sel, s\'il vous plaît ?', o:['Podré','Podría','Pudo','Pueda'], a:'Podría', why:'Le conditionnel rend une demande plus polie. Poder → radical podr- : podría.'},
+    {t:'fill', q:'Yo en tu lugar no <em>___</em> (decir) nada.', fr:'À ta place, je ne dirais rien.', a:'diría', why:'Decir → radical dir- : diría, dirías… avec un accent sur le í.'},
+    {t:'fill', q:'Nos <em>___</em> (gustar) conocer Cartagena.', fr:'Nous aimerions connaître Carthagène.', a:'gustaría', why:'Gustar au conditionnel : me gustaría, nos gustaría…'},
+    {t:'qcm', q:'Si tuviera tiempo, <em>___</em> a bailar salsa.', fr:"Si j'avais le temps, j'apprendrais à danser la salsa.", o:['aprendo','aprendería','aprendiera','aprenderé'], a:'aprendería', why:'Si + subjonctif imparfait, puis conditionnel dans la principale.'},
+    {t:'fill', q:'¿Qué <em>___</em> (hacer) tú con un millón de pesos?', fr:'Que ferais-tu avec un million de pesos ?', a:'harías', why:'Hacer → radical har- : haría, harías…'},
+    {t:'fill', q:'Ellos me dijeron que <em>___</em> (venir) el sábado.', fr:"Ils m'ont dit qu'ils viendraient samedi.", a:'vendrían', why:'Le futur dans le passé se dit au conditionnel. Venir → vendr- : vendrían.'},
+    {t:'qcm', q:'Ustedes <em>___</em> salir más temprano.', fr:'Vous devriez partir plus tôt.', o:['debería','deberían','deberíamos','deberé'], a:'deberían', why:'Deber au conditionnel donne un conseil. Ustedes se conjugue comme ellos : deberían.'},
+    {t:'fill', q:'Yo no <em>___</em> (saber) qué decirte.', fr:'Je ne saurais pas quoi te dire.', a:'sabría', why:'Saber → radical sabr- : sabría.'}
+  ],
+  compuestos: [
+    {t:'qcm', q:'Cuando llegué, el tren ya <em>___</em>.', fr:"Quand je suis arrivé, le train était déjà parti.", o:['salió','ha salido','había salido','habría salido'], a:'había salido', why:"Plus-que-parfait : une action antérieure à une autre action passée. Haber à l'imparfait + participe."},
+    {t:'fill', q:'Para el lunes, ya <em>___</em> (terminar, yo) el informe.', fr:"D'ici lundi, j'aurai déjà fini le rapport.", a:'habré terminado', why:'Futur antérieur : habré, habrás, habrá… + participe.'},
+    {t:'fill', q:'Si me hubieras llamado, te <em>___</em> (ayudar, yo).', fr:"Si tu m'avais appelé, je t'aurais aidé.", a:'habría ayudado', alt:['hubiera ayudado','hubiese ayudado'], why:'Conditionnel passé : habría + participe. On entend aussi « hubiera ayudado », très courant en Colombie.'},
+    {t:'qcm', q:'Si <em>___</em> antes, habríamos llegado a tiempo.', fr:"Si nous étions partis plus tôt, nous serions arrivés à l'heure.", o:['habíamos salido','hubiéramos salido','habríamos salido','saliéramos'], a:'hubiéramos salido', why:'Irréel du passé : si + subjonctif plus-que-parfait (hubiera + participe). Jamais de conditionnel après si.'},
+    {t:'fill', q:'No sabía que ustedes ya <em>___</em> (ver) la película.', fr:'Je ne savais pas que vous aviez déjà vu le film.', a:'habían visto', why:'Plus-que-parfait : habían + participe irrégulier visto.'},
+    {t:'qcm', q:'¿Dónde estará Juan? <em>___</em> el bus.', fr:'Où peut bien être Juan ? Il aura raté le bus.', o:['Había perdido','Habrá perdido','Haya perdido','Hubo perdido'], a:'Habrá perdido', why:'Le futur antérieur sert aussi à faire une supposition sur le passé : il a sans doute raté le bus.'},
+    {t:'fill', q:'Ojalá <em>___</em> (estudiar, yo) más en el colegio.', fr:"Si seulement j'avais étudié davantage à l'école.", a:'hubiera estudiado', alt:['hubiese estudiado'], why:'Ojalá + subjonctif plus-que-parfait : un regret sur le passé.'},
+    {t:'fill', q:'Le dije que ya <em>___</em> (hacer, yo) las compras.', fr:"Je lui ai dit que j'avais déjà fait les courses.", a:'había hecho', why:'Au discours rapporté, le passé composé devient plus-que-parfait. Hacer → hecho.'}
+  ],
+
+  // ——— Niveau avancé : gramatica-avanzada.html ———
+  indsubj: [
+    {t:'qcm', q:'Creo que ella <em>___</em> razón.', fr:"Je crois qu'elle a raison.", o:['tiene','tenga'], a:'tiene', why:'Creer que, à la forme affirmative → indicatif.'},
+    {t:'qcm', q:'No creo que ella <em>___</em> razón.', fr:"Je ne crois pas qu'elle ait raison.", o:['tiene','tenga'], a:'tenga', why:'No creer que → subjonctif : le doute appelle le subjonctif.'},
+    {t:'qcm', q:'Aunque <em>___</em>, vamos a salir.', fr:"Même s'il pleut, nous allons sortir.", o:['llueve','llueva'], a:'llueva', why:"Aunque + subjonctif : « même si », on ne sait pas encore s'il pleuvra."},
+    {t:'qcm', q:'Aunque <em>___</em>, salimos a caminar.', fr:'Il pleuvait, et pourtant nous sommes sortis marcher.', o:['llovía','lloviera'], a:'llovía', why:'Aunque + indicatif : la pluie est un fait réel, et on est sorti malgré tout.'},
+    {t:'qcm', q:'Es obvio que el español <em>___</em> útil.', fr:"Il est évident que l'espagnol est utile.", o:['es','sea'], a:'es', why:'Es obvio, es verdad, es cierto que → indicatif : on affirme une certitude.'},
+    {t:'qcm', q:'Es posible que <em>___</em> tarde.', fr:"Il est possible que j'arrive en retard.", o:['llego','llegue'], a:'llegue', why:'Es posible, es probable que → subjonctif.'},
+    {t:'qcm', q:'Cuando <em>___</em> pequeña, vivía en Cali.', fr:'Quand j\'étais petite, je vivais à Cali.', o:['era','fuera'], a:'era', why:'Cuando + passé réel → indicatif. Le subjonctif ne sert qu\'avec une action à venir.'},
+    {t:'qcm', q:'Tengo una amiga que <em>___</em> chino.', fr:'J\'ai une amie qui parle chinois.', o:['habla','hable'], a:'habla', why:'Cette amie existe : indicatif. Comparez : « busco a alguien que hable chino » (une personne encore inconnue → subjonctif).'},
+    {t:'qcm', q:'Llámame en cuanto <em>___</em> la noticia.', fr:'Appelle-moi dès que tu as la nouvelle.', o:['sabes','sepas'], a:'sepas', why:'En cuanto + action à venir → subjonctif. Saber → sepa, sepas…'},
+    {t:'qcm', q:'Me alegra que <em>___</em> aquí.', fr:'Je suis content que tu sois là.', o:['estás','estés'], a:'estés', why:'Les sentiments (me alegra, me molesta, me sorprende que…) → subjonctif.'}
+  ],
+  si: [
+    {t:'qcm', q:'Si <em>___</em> tiempo mañana, te llamo.', fr:"Si j'ai le temps demain, je t'appelle.", o:['tenga','tengo','tuviera','tendré'], a:'tengo', why:'Condition possible : si + présent de l\'indicatif. Jamais de futur ni de subjonctif présent après si.'},
+    {t:'fill', q:'Si <em>___</em> (poder, yo), viviría en Medellín.', fr:'Si je pouvais, je vivrais à Medellín.', a:'pudiera', alt:['pudiese'], why:'Hypothèse irréelle au présent : si + subjonctif imparfait. Poder → pudieron → pudiera.'},
+    {t:'qcm', q:'Si hubieras estudiado, <em>___</em> el examen.', fr:"Si tu avais étudié, tu aurais réussi l'examen.", o:['habías pasado','pasarías','habrías pasado','pasaste'], a:'habrías pasado', why:'Irréel du passé : si + hubiera + participe, puis habría + participe.'},
+    {t:'fill', q:'Si <em>___</em> (llover), no salimos.', fr:"S'il pleut, nous ne sortons pas.", a:'llueve', why:'Condition réelle : si + présent. Llover diphtongue : llueve.'},
+    {t:'qcm', q:'Si yo <em>___</em> tú, aceptaría el trabajo.', fr:"Si j'étais toi, j'accepterais le travail.", o:['era','sería','fuera','soy'], a:'fuera', why:'« Si yo fuera tú » : la formule pour donner un conseil. Jamais « si sería ».'},
+    {t:'fill', q:'Si me <em>___</em> (decir, tú) la verdad, no me habría enojado.', fr:"Si tu m'avais dit la vérité, je ne me serais pas fâché.", a:'hubieras dicho', alt:['hubieses dicho'], why:'Irréel du passé : hubieras + participe irrégulier dicho.'},
+    {t:'qcm', q:'Si <em>___</em> a Bogotá, ponte una chaqueta: hace frío.', fr:'Si tu vas à Bogotá, mets une veste : il fait froid.', o:['vayas','fueras','vas','irás'], a:'vas', why:'Si + présent, puis un impératif : un conseil pour une situation possible.'},
+    {t:'fill', q:'Si <em>___</em> (saber, yo) bailar, iría contigo a la rumba.', fr:"Si je savais danser, j'irais avec toi en soirée.", a:'supiera', alt:['supiese'], why:'Saber → supieron → supiera. « La rumba » : la fête, la soirée, en Colombie.'}
+  ],
+  conectores: [
+    {t:'qcm', q:'Estudió mucho; <em>___</em>, no pasó el examen.', fr:"Il a beaucoup étudié ; pourtant, il n'a pas réussi l'examen.", o:['por lo tanto','sin embargo','es decir','además'], a:'sin embargo', why:'Sin embargo (cependant, pourtant) marque une opposition.'},
+    {t:'qcm', q:'Llovió toda la noche; <em>___</em>, cancelaron el partido.', fr:'Il a plu toute la nuit ; par conséquent, le match a été annulé.', o:['en cambio','aun así','por lo tanto','mientras'], a:'por lo tanto', why:'Por lo tanto (donc, par conséquent) introduit une conséquence.'},
+    {t:'qcm', q:'Te presto el carro <em>___</em> lo cuides.', fr:'Je te prête la voiture à condition que tu en prennes soin.', o:['porque','con tal de que','ya que','así que'], a:'con tal de que', why:'Con tal de que (à condition que) est toujours suivi du subjonctif.'},
+    {t:'qcm', q:'<em>___</em> no tengo tiempo, no voy a ir.', fr:"Comme je n'ai pas le temps, je ne vais pas y aller.", o:['Porque','Aunque','Como','Sino'], a:'Como', why:'En début de phrase, la cause se dit « como », pas « porque ».'},
+    {t:'qcm', q:'No es colombiano, <em>___</em> venezolano.', fr:"Il n'est pas colombien, mais vénézuélien.", o:['pero','sino','sin embargo','en cambio'], a:'sino', why:'Après une négation, pour corriger : sino (« mais plutôt »).'},
+    {t:'qcm', q:'A mí me encanta el café; mi hermana, <em>___</em>, prefiere el té.', fr:"Moi, j'adore le café ; ma sœur, en revanche, préfère le thé.", o:['por eso','o sea','en cambio','incluso'], a:'en cambio', why:'En cambio (en revanche) oppose deux personnes ou deux choses.'},
+    {t:'qcm', q:'Hace frío; <em>___</em>, voy a salir a correr.', fr:'Il fait froid ; malgré tout, je vais aller courir.', o:['así que','aun así','puesto que','o sea'], a:'aun así', why:'Aun así (malgré tout, quand même) : on le fait malgré l\'obstacle.'},
+    {t:'qcm', q:'Habla español, inglés e <em>___</em> un poco de japonés.', fr:'Il parle espagnol, anglais et même un peu de japonais.', o:['sino','en cambio','incluso','por lo tanto'], a:'incluso', why:'Incluso (même) ajoute un élément surprenant. Et « y » devient « e » devant un mot qui commence par i.'}
+  ],
+  indirecto: [
+    {t:'fill', q:'Ana: «Estoy cansada.» → Ana dijo que <em>___</em> (estar) cansada.', say:'Ana dijo que estaba cansada.', fr:"Ana a dit qu'elle était fatiguée.", a:'estaba', why:'Au discours rapporté au passé, le présent devient imparfait.'},
+    {t:'fill', q:'Luis: «Iré mañana.» → Luis dijo que <em>___</em> (ir) al día siguiente.', say:'Luis dijo que iría al día siguiente.', fr:"Luis a dit qu'il irait le lendemain.", a:'iría', why:'Le futur devient conditionnel. Et « mañana » devient « al día siguiente ».'},
+    {t:'fill', q:'Mi mamá: «Llama a tu abuela.» → Mi mamá me pidió que <em>___</em> (llamar) a mi abuela.', say:'Mi mamá me pidió que llamara a mi abuela.', fr:"Ma mère m'a demandé d'appeler ma grand-mère.", a:'llamara', alt:['llamase'], why:'Un ordre rapporté au passé → subjonctif imparfait.'},
+    {t:'fill', q:'Pedro: «He perdido las llaves.» → Pedro dijo que <em>___</em> (perder) las llaves.', say:'Pedro dijo que había perdido las llaves.', fr:"Pedro a dit qu'il avait perdu les clés.", a:'había perdido', why:'Le passé composé devient plus-que-parfait.'},
+    {t:'qcm', q:'El profe: «¿Entienden?» → El profe preguntó <em>___</em> entendíamos.', say:'El profe preguntó si entendíamos.', fr:'Le prof a demandé si nous comprenions.', o:['que','si','qué','cuál'], a:'si', why:'Une question fermée (réponse oui ou non) se rapporte avec « si ».'},
+    {t:'fill', q:'Carlos: «¿Dónde vives?» → Carlos me preguntó dónde <em>___</em> (vivir).', say:'Carlos me preguntó dónde vivía.', fr:"Carlos m'a demandé où je vivais.", a:'vivía', why:'Le mot interrogatif reste (dónde, avec son accent) et le présent devient imparfait.'},
+    {t:'fill', q:'Sofía: «Viví en Cali.» → Sofía contó que <em>___</em> (vivir) en Cali.', say:'Sofía contó que había vivido en Cali.', fr:"Sofía a raconté qu'elle avait vécu à Cali.", a:'había vivido', alt:['vivió'], why:'Le passé simple devient plus-que-parfait. À l\'oral, on le garde souvent : « contó que vivió en Cali ».'},
+    {t:'fill', q:'Juana: «No vengan tarde.» → Juana nos dijo que no <em>___</em> (venir) tarde.', say:'Juana nos dijo que no viniéramos tarde.', fr:'Juana nous a dit de ne pas venir tard.', a:'viniéramos', alt:['viniésemos'], why:'Un ordre rapporté au passé → subjonctif imparfait : viniéramos.'}
+  ],
+
+  // ——— Expressions : expresiones.html (options en français : ol:'fr') ———
+  modismos: [
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«estar en las nubes»</em>?', fr:'Mot à mot : être dans les nuages.', o:['être très heureux','être distrait, dans la lune','voyager en avion','avoir la tête dure'], a:'être distrait, dans la lune', why:'Estar en las nubes : ne pas faire attention, rêvasser.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«costar un ojo de la cara»</em>?', fr:"Mot à mot : coûter un œil du visage.", o:['faire très mal','être très beau','coûter les yeux de la tête','ne rien valoir'], a:'coûter les yeux de la tête', why:'Costar un ojo de la cara : coûter très cher. Le français dit presque pareil !'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«tomarle el pelo a alguien»</em>?', fr:'Mot à mot : prendre les cheveux à quelqu\'un.', o:["faire marcher quelqu'un","couper les cheveux de quelqu'un","se disputer avec quelqu'un","voler quelqu'un"], a:"faire marcher quelqu'un", why:'Tomar el pelo : faire croire une chose fausse pour rire. « ¿Me estás tomando el pelo? » : tu te moques de moi ?'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«no tener pelos en la lengua»</em>?', fr:'Mot à mot : ne pas avoir de poils sur la langue.', o:['ne pas savoir parler','être timide','mentir souvent','dire franchement ce qu\'on pense'], a:"dire franchement ce qu'on pense", why:'No tener pelos en la lengua : parler sans détour. En français : ne pas avoir la langue dans sa poche.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«ser pan comido»</em>?', fr:'Mot à mot : être du pain mangé.', o:['être très facile','avoir déjà mangé','être pauvre','être terminé'], a:'être très facile', why:'Ser pan comido : c\'est du gâteau, c\'est très facile.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«meter la pata»</em>?', fr:'Mot à mot : mettre la patte.', o:['se mêler de tout','faire une gaffe','marcher vite','se blesser au pied'], a:'faire une gaffe', why:'Meter la pata : faire une bêtise, une gaffe.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«echar una mano»</em>?', fr:'Mot à mot : jeter une main.', o:['frapper quelqu\'un','dire au revoir','donner un coup de main','abandonner'], a:'donner un coup de main', why:'Echar una mano : aider. « ¿Me echas una mano? » : tu me donnes un coup de main ?'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«ponerse las pilas»</em>?', fr:'Mot à mot : se mettre les piles.', o:["s'énerver",'être fatigué','se faire beau','se secouer, se mettre au travail'], a:'se secouer, se mettre au travail', why:'Ponerse las pilas : se motiver, s\'y mettre sérieusement. Très courant en Colombie.'}
+  ],
+  colombia: [
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«¡Qué pena con usted!»</em>?', fr:'Une phrase entendue partout en Colombie.', o:['Quelle tristesse pour vous !','Excusez-moi, je suis désolé.','Vous me faites de la peine.','Quelle honte !'], a:'Excusez-moi, je suis désolé.', why:'« Qué pena » sert à s\'excuser poliment, pas à parler de tristesse.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«¿Me regala un tinto?»</em>?', fr:'Au comptoir, le matin.', o:['Vous me servez un petit café noir ?',"Vous m'offrez un verre de vin rouge ?","Vous me donnez de l'encre ?",'Vous me faites un cadeau ?'], a:'Vous me servez un petit café noir ?', why:'En Colombie, « un tinto » est un petit café noir, et « me regala » est une façon polie de commander, même quand on paie.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«¿Qué más, parce?»</em>?', fr:'Entre amis, surtout à Medellín.', o:["Quoi d'autre, mon père ?",'Ça va, mon pote ?','Et ensuite, mon frère ?',"Tu veux quoi d'autre ?"], a:'Ça va, mon pote ?', why:'« ¿Qué más? » veut dire « ça va ? ». Parce (de parcero) : mon pote.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«¡Qué chévere!»</em>?', fr:'Une réaction très colombienne.', o:["C'est cher !",'Quel dommage !','Super, trop bien !','Quelle chaleur !'], a:'Super, trop bien !', why:'Chévere : génial, sympa. Très utilisé en Colombie et au Venezuela.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«Tengo un guayabo terrible»</em>?', fr:'Le lendemain d\'une rumba.', o:["J'ai très faim.","J'ai une sacrée gueule de bois.","J'ai un mal de dents terrible.","J'ai une énorme goyave."], a:"J'ai une sacrée gueule de bois.", why:'El guayabo : la gueule de bois. Ailleurs, on dit « la resaca » ou « la cruda ».'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«No dé papaya»</em>?', fr:'Un conseil que tout Colombien vous donnera.', o:['Ne mangez pas de papaye.','Ne soyez pas gourmand.','Ne tentez pas le diable, ne vous exposez pas.','Ne dites rien.'], a:'Ne tentez pas le diable, ne vous exposez pas.', why:'Dar papaya : se mettre en situation de se faire avoir, par exemple en laissant son téléphone à la vue de tous.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«Ese plan está bacano»</em>?', fr:'« Un plan » : une sortie, une activité.', o:['Cette sortie est risquée.','Cette sortie est trop chère.','Cette sortie est ennuyeuse.','Cette sortie est géniale.'], a:'Cette sortie est géniale.', why:'Bacano : très bien, génial. Et « un plan », c\'est ce qu\'on prévoit de faire.'},
+    {t:'qcm', ol:'fr', q:'¿Qué quiere decir <em>«¿Vamos? —¡De una!»</em>?', fr:'Une réponse enthousiaste.', o:['Allons-y, tout de suite !','Une seule fois !','Une seule personne !','Plus tard !'], a:'Allons-y, tout de suite !', why:'« De una » : tout de suite, sans hésiter.'}
+  ],
+  falsos: [
+    {t:'qcm', ol:'fr', q:'<em>Mi hermana está embarazada.</em>', fr:'Que veut dire « embarazada » ?', o:['embarrassée','enceinte','mariée','fatiguée'], a:'enceinte', why:'Embarazada : enceinte. Pour « embarrassé », on dit « avergonzado », ou « apenado » en Colombie.'},
+    {t:'qcm', ol:'fr', q:'<em>La película fue un éxito.</em>', fr:'Que veut dire « éxito » ?', o:['une sortie','un échec','un succès','une excitation'], a:'un succès', why:'Éxito : succès. La sortie se dit « la salida ».'},
+    {t:'qcm', ol:'fr', q:'<em>Estoy constipado.</em>', fr:'Que veut dire « constipado » ?', o:['enrhumé','constipé','fatigué','énervé'], a:'enrhumé', why:'Constipado : enrhumé. En Colombie, on dit plutôt « tengo gripa ».'},
+    {t:'qcm', ol:'fr', q:'<em>La calle es muy ancha.</em>', fr:'Que veut dire « ancha » ?', o:['longue','étroite','large','sale'], a:'large', why:'Ancho : large. Et « largo » veut dire long : un faux ami classique.'},
+    {t:'qcm', ol:'fr', q:'<em>Me molesta el ruido.</em>', fr:'Que veut dire « me molesta » ?', o:['me dérange','me rend malade','me fait peur','me plaît'], a:'me dérange', why:'Molestar : déranger, gêner. Rien à voir avec « molester » (brutaliser).'},
+    {t:'qcm', ol:'fr', q:'<em>Compré un carro nuevo.</em>', fr:'Que veut dire « carro » en Colombie ?', o:['un chariot','une voiture','un carreau','un char'], a:'une voiture', why:'En Colombie, « el carro » est la voiture. En Espagne, on dit « el coche ».'},
+    {t:'qcm', ol:'fr', q:'<em>¡Qué rico este jugo!</em>', fr:'Que veut dire « rico » ici ?', o:['riche','cher','sucré','délicieux'], a:'délicieux', why:'Pour la nourriture, « rico » veut dire délicieux. Pour une personne, c\'est bien « riche ».'},
+    {t:'qcm', ol:'fr', q:'<em>Voy a salir con mis amigos.</em>', fr:'Que veut dire « salir » ?', o:['salir, tacher','sortir','partir en voyage','sauter'], a:'sortir', why:'Salir : sortir. Pour « salir » au sens de tacher, on dit « ensuciar ».'}
   ]
+
 };
 
 const ACC = ['á','é','í','ó','ú','ñ','ü'];
@@ -152,7 +270,8 @@ function mount(box, Q){
     const pct = Math.round(i / Q.length * 100);
     let body;
     if(q.t === 'qcm'){
-      body = '<div class="opts">' + q.o.map(o => `<button class="opt" lang="es" data-v="${o}">${o}</button>`).join('') + '</div>';
+      // ol : langue des options (espagnol par défaut, français pour les questions de sens).
+      body = '<div class="opts">' + q.o.map(o => `<button class="opt" lang="${q.ol || 'es'}" data-v="${o}">${o}</button>`).join('') + '</div>';
     } else {
       body = `<form class="fill"><input lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Votre réponse" placeholder="Votre réponse"><button class="btn b" type="submit">Valider</button></form>
       <div class="acc" aria-label="Accents">${ACC.map(c => `<button type="button" data-c="${c}" aria-label="Insérer ${c}">${c}</button>`).join('')}</div>`;
@@ -206,17 +325,22 @@ function mount(box, Q){
     const q = Q[i], val = clean(v);
     if(!val) return;
     box.querySelectorAll('form input, form button, .acc button').forEach(el => el.disabled = true);
-    if(val === q.a){ score++; feedback('good', '¡Perfecto! ' + q.why); }
-    else if(plain(val) === plain(q.a)){ score++; feedback('mid', `Presque parfait : attention à l'accent, on écrit « ${q.a} ». ${q.why}`); }
+    // alt : autres réponses justes (par exemple « ayudase » à côté de « ayudara »).
+    const ok = [q.a, ...(q.alt || [])];
+    if(ok.includes(val)){ score++; feedback('good', '¡Perfecto! ' + q.why); }
+    else if(ok.some(a => plain(val) === plain(a))){ score++; feedback('mid', `Presque parfait : attention à l'accent, on écrit « ${ok.find(a => plain(val) === plain(a))} ». ${q.why}`); }
     else feedback('bad', `Pas tout à fait : c'était « ${q.a} ». ${q.why}`);
   }
 
-  // Le bloc d'exercice suivant sur la page, ou la liste de tous les exercices.
+  // Le bloc d'exercice suivant sur la page, puis la page indiquée par <body data-suite>,
+  // ou la liste de tous les exercices.
   function nextLink(){
     const all = [...document.querySelectorAll('[data-exo]')];
     const nxt = all[all.indexOf(box) + 1];
     const blk = nxt && nxt.closest('.exblock');
     if(blk && blk.id) return `<a class="btn y" href="#${blk.id}">Exercice suivant : ${blk.querySelector('h2').textContent}</a>`;
+    const b = document.body.dataset;
+    if(b.suite) return `<a class="btn y" href="${b.suite}">Pour continuer : ${b.suiteTitre || 'exercices suivants'}</a>`;
     return '<a class="btn y" href="exercices.html">Autres exercices</a>';
   }
 

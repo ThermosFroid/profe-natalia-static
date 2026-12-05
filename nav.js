@@ -1,3 +1,20 @@
+// Menu sur téléphone : le bouton à trois traits déplie ou replie le menu.
+{
+const btn = document.querySelector('.menu-btn');
+const menu = document.getElementById('menu-principal');
+if(btn && menu){
+  const set = open => {
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  };
+  btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+  // Un lien vers une ancre de la même page ne recharge rien : on referme le menu.
+  menu.addEventListener('click', e => { if(e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && menu.classList.contains('open')){ set(false); btn.focus(); } });
+}
+}
+
 // Sous-menu « Exercices » : ouvert au survol sur ordinateur, au bouton sur mobile et au clavier.
 {
 document.querySelectorAll('.has-sub').forEach(li => {

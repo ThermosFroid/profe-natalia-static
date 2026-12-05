@@ -41,10 +41,10 @@ MENU = [
 
 # Sous-menu « Exercices » : une entrée par catégorie (ancre de exercices.html).
 EXERCICES = [
-    ('conjugaison', 'Conjugaison', 'Présent, futur et temps du passé'),
-    ('grammaire', 'Grammaire', 'Gustar, hay, ser ou estar, por ou para'),
+    ('conjugaison', 'Conjugaison', 'Temps du passé, subjonctif, conditionnel'),
+    ('grammaire', 'Grammaire', 'Ser ou estar, por ou para, phrases avec si'),
     ('prononciation', 'Prononciation', 'Syllabes, accent tonique, r et rr'),
-    ('vocabulaire', 'Vocabulaire', 'Nombres, couleurs, corps, famille…'),
+    ('vocabulaire', 'Vocabulaire', 'Mots du quotidien, expressions colombiennes'),
     ('situations', 'Situations', 'Restaurant, aéroport, marché, hôtel'),
 ]
 
@@ -84,9 +84,14 @@ def entete(page):
                 f'<div class="submenu" id="sub-ex">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
-    return ('<header>\n<a class="skip" href="#contenu">Aller au contenu</a>\n<div class="top">\n'
+    # La classe js (posée tout de suite) permet de replier le menu sur téléphone ;
+    # sans JavaScript, le menu reste affiché en entier.
+    bouton = ('<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu">'
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
+    return ('<header>\n<script>document.documentElement.classList.add(\'js\')</script>\n'
+            '<a class="skip" href="#contenu">Aller au contenu</a>\n<div class="top">\n'
             '<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
-            '<nav aria-label="Navigation principale">\n' + '\n'.join(liens) + '\n</nav>\n</div>\n</header>')
+            + bouton + '\n<nav id="menu-principal" aria-label="Navigation principale">\n' + '\n'.join(liens) + '\n</nav>\n</div>\n</header>')
 
 
 def partage(page, h):
@@ -166,7 +171,7 @@ def main():
         h = open(page, encoding='utf-8').read()
         if page == '404.html':
             continue  # ses liens passent par <base>
-        for lien in re.findall(r'href="([^"]+)"', h):
+        for lien in re.findall(r'(?:href|data-suite)="([^"]+)"', h):
             if re.match(r'(https?:|mailto:|tel:)', lien) or lien.startswith(('assets/', 'style.css')):
                 continue
             cible, _, ancre = lien.partition('#')

@@ -22,19 +22,21 @@
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=799f711a">
+<link rel="stylesheet" href="style.css?v=4f1711d1">
 </head>
 <body>
 
 <header>
+<script>document.documentElement.classList.add('js')</script>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="top">
 <a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
-<nav aria-label="Navigation principale">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+<nav id="menu-principal" aria-label="Navigation principale">
 <a href="index.html">Accueil</a>
 <a href="a-propos.html">À propos</a>
 <a href="cours.html">Cours</a>
-<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugaison<small>Présent, futur et temps du passé</small></a><a href="exercices.html#grammaire">Grammaire<small>Gustar, hay, ser ou estar, por ou para</small></a><a href="exercices.html#prononciation">Prononciation<small>Syllabes, accent tonique, r et rr</small></a><a href="exercices.html#vocabulaire">Vocabulaire<small>Nombres, couleurs, corps, famille…</small></a><a href="exercices.html#situations">Situations<small>Restaurant, aéroport, marché, hôtel</small></a></div></div>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugaison<small>Temps du passé, subjonctif, conditionnel</small></a><a href="exercices.html#grammaire">Grammaire<small>Ser ou estar, por ou para, phrases avec si</small></a><a href="exercices.html#prononciation">Prononciation<small>Syllabes, accent tonique, r et rr</small></a><a href="exercices.html#vocabulaire">Vocabulaire<small>Mots du quotidien, expressions colombiennes</small></a><a href="exercices.html#situations">Situations<small>Restaurant, aéroport, marché, hôtel</small></a></div></div>
 <a href="contact.html">Contact</a>
 </nav>
 </div>
@@ -53,16 +55,18 @@
 <div class="wrap">
 <div class="eyebrow">Conjugación</div>
 <h2>Conjugaison</h2>
-<p class="muted" style="margin-top:8px">Le présent, le futur et les trois temps du passé.</p>
+<p class="muted" style="margin-top:8px">Le présent, le futur et les temps du passé, puis le subjonctif et le conditionnel.</p>
 <div class="excards"><a class="card" href="conjugacion.html#present"><h3>Le présent</h3><span class="muted">Verbes réguliers et irréguliers · A1–A2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion.html#futuro"><h3>Le futur</h3><span class="muted">Futur simple · A2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion.html#perfecto"><h3>Le passé composé</h3><span class="muted">Pretérito perfecto · A2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion.html#indefinido"><h3>Le passé simple</h3><span class="muted">Pretérito indefinido · A2–B1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion.html#imperfecto"><h3>L'imparfait</h3><span class="muted">Pretérito imperfecto · A2–B1</span><span class="btn b">Faire l'exercice</span></a></div>
+<h3 class="exsub">Niveau avancé · B1 à C1</h3><div class="excards"><a class="card" href="conjugacion-avanzada.html#subjpres"><h3>Le subjonctif présent</h3><span class="muted">Que tú vengas, ojalá… · B1–B2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion-avanzada.html#condicional"><h3>Le conditionnel</h3><span class="muted">Podría, diría, deberían · B1–B2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion-avanzada.html#subjimp"><h3>Le subjonctif imparfait</h3><span class="muted">Si yo fuera, como si… · B2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="conjugacion-avanzada.html#compuestos"><h3>Les temps composés</h3><span class="muted">Había, habré, habría, hubiera… · C1</span><span class="btn b">Faire l'exercice</span></a></div>
 </div>
 </section>
 <section class="" id="grammaire">
 <div class="wrap">
 <div class="eyebrow">Gramática</div>
 <h2>Grammaire</h2>
-<p class="muted" style="margin-top:8px">Les règles qui posent problème aux francophones.</p>
+<p class="muted" style="margin-top:8px">Les règles qui posent problème aux francophones, du niveau A1 au C1.</p>
 <div class="excards"><a class="card" href="gramatica.html#gustar"><h3>Me gusta, me gustan</h3><span class="muted">Le verbe gustar · A1–A2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica.html#hayestar"><h3>Hay ou estar ?</h3><span class="muted">« Il y a » ou « être » · A1–A2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica.html#serestar"><h3>Ser ou estar ?</h3><span class="muted">Les deux verbes « être » · A2–B1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica.html#porpara"><h3>Por ou para ?</h3><span class="muted">Deux façons de dire « pour » · B1</span><span class="btn b">Faire l'exercice</span></a></div>
+<h3 class="exsub">Niveau avancé · B2 à C1</h3><div class="excards"><a class="card" href="gramatica-avanzada.html#indsubj"><h3>Indicatif ou subjonctif ?</h3><span class="muted">Creo que tiene, no creo que tenga · B2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica-avanzada.html#si"><h3>Les phrases avec si</h3><span class="muted">Si tengo, si tuviera, si hubiera… · B2–C1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica-avanzada.html#conectores"><h3>Les connecteurs</h3><span class="muted">Sin embargo, sino, aun así… · B2–C1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="gramatica-avanzada.html#indirecto"><h3>Le discours rapporté</h3><span class="muted">Dijo que estaba… · C1</span><span class="btn b">Faire l'exercice</span></a></div>
 </div>
 </section>
 <section class="ex-band" id="prononciation">
@@ -77,8 +81,9 @@
 <div class="wrap">
 <div class="eyebrow">Vocabulario</div>
 <h2>Vocabulaire</h2>
-<p class="muted" style="margin-top:8px">Les mots du quotidien, en jouant.</p>
+<p class="muted" style="margin-top:8px">Les mots du quotidien en jouant, puis les expressions et le parler colombien.</p>
 <div class="excards"><a class="card" href="numeros.html"><h3>Los números</h3><span class="muted">Les nombres de 0 à 100 · A1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="colores.html"><h3>Los colores</h3><span class="muted">Les couleurs · glisser-déposer · A1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="saludos.html"><h3>Los saludos</h3><span class="muted">Saluer · relier les traductions · A1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="cuerpo.html"><h3>El cuerpo</h3><span class="muted">Les parties du corps · glisser-déposer · A1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="familia.html"><h3>La familia</h3><span class="muted">Les membres de la famille · A1–A2</span><span class="btn b">Faire l'exercice</span></a></div>
+<h3 class="exsub">Expressions · B1 à C1</h3><div class="excards"><a class="card" href="expresiones.html#falsos"><h3>Les faux amis</h3><span class="muted">Embarazada, éxito, constipado… · B1–B2</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="expresiones.html#modismos"><h3>Les expressions idiomatiques</h3><span class="muted">Meter la pata, ser pan comido… · B2–C1</span><span class="btn b">Faire l'exercice</span></a><a class="card" href="expresiones.html#colombia"><h3>Le parler colombien</h3><span class="muted">Tinto, parce, chévere, guayabo… · B1–C1</span><span class="btn b">Faire l'exercice</span></a></div>
 </div>
 </section>
 <section class="ex-band" id="situations">
@@ -98,6 +103,6 @@
 <span>Aucun cookie de suivi.</span>
 </div>
 </footer>
-<script src="nav.js?v=4486a435"></script>
+<script src="nav.js?v=961a6253"></script>
 </body>
 </html>
