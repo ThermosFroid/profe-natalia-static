@@ -80,6 +80,36 @@ const EXOS = {
     {t:'qcm', q:'Necesito el informe <em>___</em> el lunes.', fr:"J'ai besoin du rapport pour lundi.", o:['por','para'], a:'para', why:'Échéance, date limite : para.'},
     {t:'qcm', q:'Pagué cincuenta mil pesos <em>___</em> los zapatos.', fr:"J'ai payé cinquante mille pesos pour les chaussures.", o:['por','para'], a:'por', why:'Échange, prix : por.'}
   ],
+  tonica: [
+    {t:'qcm', q:'¿Dónde está el acento en <em>«casa»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['CA-sa','ca-SA'], a:'CA-sa', why:"Le mot finit par une voyelle : l'accent tombe sur l'avant-dernière syllabe."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«hablar»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['HA-blar','ha-BLAR'], a:'ha-BLAR', why:"Le mot finit par une consonne (sauf n ou s) : l'accent tombe sur la dernière syllabe."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«examen»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['E-xa-men','e-XA-men','e-xa-MEN'], a:'e-XA-men', why:"Le mot finit par n : l'accent tombe sur l'avant-dernière syllabe. Attention, un francophone a tendance à appuyer sur la fin."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«café»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['CA-fé','ca-FÉ'], a:'ca-FÉ', why:"L'accent écrit montre toujours la syllabe accentuée."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«reloj»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['RE-loj','re-LOJ'], a:'re-LOJ', why:"Le mot finit par j, une consonne : l'accent tombe sur la dernière syllabe."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«lápiz»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['LÁ-piz','lá-PIZ'], a:'LÁ-piz', why:"Sans accent écrit, on appuierait sur la fin (le mot finit par z). L'accent écrit sur le á change la règle."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«música»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['MÚ-si-ca','mú-SI-ca','mú-si-CA'], a:'MÚ-si-ca', why:"Accent sur l'antépénultième syllabe : dans ce cas, il est toujours écrit."},
+    {t:'qcm', q:'¿Dónde está el acento en <em>«ciudad»</em>?', fr:'Quelle syllabe se prononce plus fort ?', o:['CIU-dad','ciu-DAD'], a:'ciu-DAD', why:"Le mot finit par d, une consonne : l'accent tombe sur la dernière syllabe."}
+  ],
+  erre: [
+    {t:'qcm', q:'Complétez : <em>«pe_o»</em>', fr:'Le chien.', say:'perro', o:['r','rr'], a:'rr', why:"Perro : rr entre deux voyelles se roule fort, plusieurs battements de langue."},
+    {t:'qcm', q:'Complétez : <em>«pe_o»</em>', fr:'Mais.', say:'pero', o:['r','rr'], a:'r', why:"Pero : un seul r entre deux voyelles, la langue tape une seule fois, comme un d rapide."},
+    {t:'qcm', q:'Complétez : <em>«_osa»</em>', fr:'La rose.', say:'rosa', o:['r','rr'], a:'r', why:"Au début d'un mot, on écrit un seul r, mais il se roule fort comme rr."},
+    {t:'qcm', q:'Complétez : <em>«ca_o»</em>', fr:'Cher.', say:'caro', o:['r','rr'], a:'r', why:'Caro : r doux entre deux voyelles.'},
+    {t:'qcm', q:'Complétez : <em>«ca_o»</em>', fr:'La voiture (en Colombie).', say:'carro', o:['r','rr'], a:'rr', why:"Carro : rr roulé. Entre caro et carro, seul le r change le sens !"},
+    {t:'qcm', q:'Complétez : <em>«tie_a»</em>', fr:'La terre.', say:'tierra', o:['r','rr'], a:'rr', why:'Tierra : rr roulé entre deux voyelles.'},
+    {t:'qcm', q:'Complétez : <em>«pe_a»</em>', fr:'La poire.', say:'pera', o:['r','rr'], a:'r', why:'Pera : r doux, un seul battement.'},
+    {t:'qcm', q:'Complétez : <em>«En_ique»</em>', fr:'Henri.', say:'Enrique', o:['r','rr'], a:'r', why:"Après n, l ou s, on écrit un seul r, mais il se roule fort."}
+  ],
+  familia: [
+    {t:'qcm', q:'La madre de mi madre es mi <em>___</em>.', fr:'La mère de ma mère est ma grand-mère.', o:['abuela','tía','hermana','prima'], a:'abuela', why:'El abuelo, la abuela : les grands-parents, los abuelos.'},
+    {t:'qcm', q:'El hermano de mi padre es mi <em>___</em>.', fr:'Le frère de mon père est mon oncle.', o:['tío','primo','abuelo','sobrino'], a:'tío', why:'El tío, la tía : l\'oncle, la tante.'},
+    {t:'qcm', q:'La hija de mi tío es mi <em>___</em>.', fr:'La fille de mon oncle est ma cousine.', o:['prima','sobrina','tía','nieta'], a:'prima', why:'El primo, la prima : le cousin, la cousine.'},
+    {t:'qcm', q:'El hijo de mi hermana es mi <em>___</em>.', fr:'Le fils de ma sœur est mon neveu.', o:['sobrino','primo','nieto','tío'], a:'sobrino', why:'El sobrino, la sobrina : le neveu, la nièce.'},
+    {t:'fill', q:'El padre de mi padre es mi <em>___</em>.', fr:'Le père de mon père est mon grand-père.', a:'abuelo', why:'El abuelo : le grand-père.'},
+    {t:'fill', q:'La hija de mi hijo es mi <em>___</em>.', fr:'La fille de mon fils est ma petite-fille.', a:'nieta', why:'El nieto, la nieta : le petit-fils, la petite-fille.'},
+    {t:'qcm', q:'Los padres de mi esposo son mis <em>___</em>.', fr:'Les parents de mon mari sont mes beaux-parents.', o:['suegros','abuelos','tíos','cuñados'], a:'suegros', why:'El suegro, la suegra : le beau-père, la belle-mère.'},
+    {t:'qcm', q:'El esposo de mi hermana es mi <em>___</em>.', fr:'Le mari de ma sœur est mon beau-frère.', o:['cuñado','suegro','primo','sobrino'], a:'cuñado', why:'El cuñado, la cuñada : le beau-frère, la belle-sœur.'}
+  ],
   serestar: [
     {t:'qcm', q:'Mi madre <em>___</em> colombiana.', fr:'Ma mère est colombienne.', o:['es','está'], a:'es', why:'Origine et nationalité : ser.'},
     {t:'qcm', q:'Hoy <em>___</em> muy cansado.', fr:"Aujourd'hui je suis très fatigué.", o:['soy','estoy'], a:'estoy', why:'État passager : estar.'},
@@ -106,6 +136,7 @@ const plain = s => clean(s.normalize('NFD').replace(/[̀-ͯ]/g,''));
 // Ce qu'on lit à voix haute après la réponse : la phrase complétée (sans l'infinitif entre parenthèses),
 // ou seulement le mot entre « » pour les exercices de syllabes.
 const spoken = q => {
+  if(q.say) return q.say;
   const m = q.q.match(/«(.+?)»/);
   if(m) return m[1].replace(/<[^>]+>/g, '');
   return q.q.replace(/<em>_+<\/em>/, q.a).replace(/\s*\([^)]*\)/g, '').replace(/<[^>]+>/g, '');
@@ -180,6 +211,15 @@ function mount(box, Q){
     else feedback('bad', `Pas tout à fait : c'était « ${q.a} ». ${q.why}`);
   }
 
+  // Le bloc d'exercice suivant sur la page, ou la liste de tous les exercices.
+  function nextLink(){
+    const all = [...document.querySelectorAll('[data-exo]')];
+    const nxt = all[all.indexOf(box) + 1];
+    const blk = nxt && nxt.closest('.exblock');
+    if(blk && blk.id) return `<a class="btn y" href="#${blk.id}">Exercice suivant : ${blk.querySelector('h2').textContent}</a>`;
+    return '<a class="btn y" href="exercices.html">Autres exercices</a>';
+  }
+
   function end(){
     const n = Q.length;
     const msg = score === n ? '¡Excelente! Tout est juste.' : score >= n - 2 ? '¡Muy bien! Encore un petit effort.' : 'Un bon début : ça se travaille vite en cours.';
@@ -188,7 +228,8 @@ function mount(box, Q){
       <p class="q" style="font-size:24px">${msg}</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
         <button class="btn b again">Recommencer</button>
-        <a class="btn y" href="contact.html#reserver">Réserver un cours</a>
+        ${nextLink()}
+        <a class="btn o" href="contact.html#reserver">Réserver un cours</a>
       </div></div>`;
     box.querySelector('.again').addEventListener('click', () => { i = 0; score = 0; render(); });
   }

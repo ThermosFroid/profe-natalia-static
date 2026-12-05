@@ -26,7 +26,7 @@ function render(){
   box.replaceChildren();
   if(i >= order.length){
     box.append(el('div', 'end', null));
-    box.firstChild.append(el('span', 'score', `${order.length - errors}/${order.length}`), el('button', 'btn b', 'Recommencer', {type: 'button'}));
+    box.firstChild.append(el('span', 'score', `${order.length - errors}/${order.length}`), el('button', 'btn b', 'Recommencer', {type: 'button'}), el('a', 'btn y', 'Exercice suivant', {href: '#orden-b'}));
     box.querySelector('button').addEventListener('click', start);
     feedback(msg, 'good', [['lead', errors === 0 ? '¡Perfecto!' : '¡Muy bien!'], ['', errors === 0 ? 'Aucune erreur.' : `Terminé avec ${plural(errors)}.`]]);
     return;
@@ -86,7 +86,7 @@ function render(){
   box.replaceChildren();
   if(i >= S.length){
     const end = el('div', 'end', null);
-    end.append(el('span', 'score', `${S.length}/${S.length}`), el('p', null, errors === 0 ? 'Toutes les phrases du premier coup !' : `Terminé avec ${plural(errors)}.`), el('button', 'btn b', 'Recommencer', {type: 'button'}));
+    end.append(el('span', 'score', `${S.length}/${S.length}`), el('p', null, errors === 0 ? 'Toutes les phrases du premier coup !' : `Terminé avec ${plural(errors)}.`), el('button', 'btn b', 'Recommencer', {type: 'button'}), el('a', 'btn y', 'Exercice suivant', {href: '#dialogo-b'}));
     end.querySelector('button').addEventListener('click', start);
     box.append(end);
     feedback(msg, 'good', [['lead', '¡Excelente!'], ['', 'Toutes les phrases sont reconstruites.']]);
@@ -164,6 +164,12 @@ function turn(){
     bubble('m', SIT.bye[0], SIT.bye[1]);
     feedback(msg, 'good', [['lead', SIT.byeLead], ['', errors === 0 ? 'Dialogue réussi sans erreur.' : `Dialogue terminé avec ${plural(errors)}.`]]);
     again.hidden = false;
+    // Après le dialogue : vers les autres situations.
+    if(!document.getElementById('dialogo-next')){
+      const a = el('a', 'btn y', 'Autres situations', {href: 'exercices.html#situations', id: 'dialogo-next'});
+      a.style.alignSelf = 'flex-start';
+      again.after(a);
+    }
     return;
   }
   const d = D[i];

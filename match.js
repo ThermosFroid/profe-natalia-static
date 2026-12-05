@@ -70,6 +70,20 @@ SETS.hotel = [
   {w:'el televisor', fr:'la télévision', svg:`<rect x="10" y="16" width="80" height="56" rx="5" fill="#22304A" ${S}/><rect x="16" y="22" width="68" height="44" rx="2" fill="#9CC3E6"/><path d="M30 56l14-14 10 10 8-6 14 10z" fill="#2E8B3E"/><circle cx="68" cy="34" r="5" fill="#FFD428"/><path d="M50 72v12M36 86h28" fill="none" ${S}/>`}
 ];
 
+const SK = '#F2C29B'; // couleur de peau
+SETS.cuerpo = [
+  {w:'la cabeza', fr:'la tête', svg:`<path d="M24 58a26 30 0 0 0 52 0V48a26 30 0 0 0-52 0z" fill="${SK}" ${S}/><path d="M22 52c-2-24 12-38 28-38s32 12 28 38c-6-12-16-18-28-18s-22 6-28 18z" fill="#5A3A22" ${S}/><path d="M24 56c-6 0-8 10 0 12M76 56c6 0 8 10 0 12" fill="${SK}" ${S}/><circle cx="40" cy="58" r="3.5" fill="#22304A"/><circle cx="60" cy="58" r="3.5" fill="#22304A"/><path d="M42 74q8 6 16 0" fill="none" ${S}/>`},
+  {w:'el ojo', fr:"l'œil", svg:`<path d="M8 54Q50 18 92 54Q50 90 8 54z" fill="#fff" ${S}/><circle cx="50" cy="54" r="17" fill="#3465A4" ${S}/><circle cx="50" cy="54" r="7" fill="#22304A"/><circle cx="56" cy="48" r="3.5" fill="#fff"/><path d="M28 34l-5-9M50 27V16M72 34l5-9" fill="none" ${S}/>`},
+  {w:'la nariz', fr:'le nez', svg:`<path d="M50 10c-3 26-12 40-18 52-4 9 2 18 11 16 3 5 11 5 14 0 9 2 15-7 11-16-6-12-15-26-18-52z" fill="${SK}" ${S}/><path d="M41 72q3-4 6-1M53 71q3-3 6 1" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round"/>`},
+  {w:'la boca', fr:'la bouche', svg:`<path d="M10 50c10-12 22-20 32-15 4 2 12 2 16 0 10-5 22 3 32 15-12 18-26 26-40 26S22 68 10 50z" fill="#D9534F" ${S}/><path d="M10 50q40 10 80 0" fill="none" ${S}/><path d="M30 60q20 8 40 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`},
+  {w:'la oreja', fr:"l'oreille", svg:`<path d="M42 10c24-4 40 14 36 36-2 12-10 18-14 26-5 10-7 18-18 18-10 0-15-8-12-15 3-6 8-8 8-16 0-9-10-14-10-27 0-12 4-20 10-22z" fill="${SK}" ${S}/><path d="M48 26c12-3 19 6 16 16-2 7-9 9-9 16" fill="none" ${S}/>`},
+  {w:'el diente', fr:'la dent', svg:`<path d="M20 30c0-13 12-18 21-13 6 3 12 3 18 0 9-5 21 0 21 13 0 15-6 22-8 36-2 14-4 24-11 24-7 0-6-20-11-20s-4 20-11 20c-7 0-9-10-11-24-2-14-8-21-8-36z" fill="#fff" ${S}/><path d="M31 30q6-7 13-3" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/>`},
+  {w:'la mano', fr:'la main', svg:`<path d="M34 92C26 80 18 70 12 60c-4-6 3-12 8-8l10 9V26a6 6 0 0 1 12 0v22V16a6 6 0 0 1 12 0v32V20a6 6 0 0 1 12 0v30V30a6 6 0 0 1 12 0v34c0 14-6 22-14 28z" fill="${SK}" ${S}/>`},
+  {w:'el pie', fr:'le pied', svg:`<path d="M26 8h24v48c0 6 4 9 12 11l20 6c9 3 9 17-2 17H26c-6 0-8-6-8-12l4-36z" fill="${SK}" ${S}/><path d="M70 72v12M78 74v10" fill="none" stroke="#D99A6C" stroke-width="3" stroke-linecap="round"/>`},
+  {w:'el corazón', fr:'le cœur', svg:`<path d="M50 88C20 66 10 50 10 34a20 20 0 0 1 40-6 20 20 0 0 1 40 6c0 16-10 32-40 54z" fill="#C62828" ${S}/><path d="M24 32a10 10 0 0 1 10-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`},
+  {w:'el brazo', fr:'le bras', svg:`<path d="M6 64h28c6-12 22-14 30-6l2-28h20l-2 38c0 14-10 22-24 22H6z" fill="${SK}" ${S}/><rect x="62" y="10" width="28" height="24" rx="9" fill="${SK}" ${S}/><path d="M66 22h20M66 28h20" stroke="#D99A6C" stroke-width="2.5" stroke-linecap="round"/><path d="M36 66q14-8 26 2" fill="none" stroke="#D99A6C" stroke-width="3" stroke-linecap="round"/><path d="M6 64v26" stroke="#3465A4" stroke-width="8"/>`}
+];
+
 const board = document.getElementById('board');
 const bank = document.getElementById('bank');
 const status = document.getElementById('status');

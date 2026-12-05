@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thermosfroid.github.io/profe-natalia-static/sitemap.xml
