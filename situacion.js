@@ -5,6 +5,8 @@
 // 3. El diálogo : choisir la bonne réponse dans une conversation.
 const SIT = window.SITUACION;
 {
+// Si nav.js est une ancienne version (en cache), pas de voix : les exercices marchent quand même.
+const voz = window.voz || {ok: false, speak(){}, btn: () => document.createComment('voz')};
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const el = (tag, cls, txt, attrs = {}) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; for(const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 const shake = x => { x.classList.remove('no'); void x.offsetWidth; x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 600); };
