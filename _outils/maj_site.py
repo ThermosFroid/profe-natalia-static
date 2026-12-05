@@ -6,8 +6,9 @@
 Ce que fait le script, sur toutes les pages .html de la racine :
   1. réécrit l'en-tête (menu) et le pied de page à partir des modèles ci-dessous,
      en marquant le lien de la rubrique en cours (aria-current) ;
-  2. réécrit le bloc « partage » (aperçu WhatsApp / Facebook, adresse canonique)
-     à partir du <title> et de la description de chaque page ;
+  2. réécrit le bloc « partage » (aperçu WhatsApp / Facebook, adresse canonique,
+     icônes PNG) à partir du <title> et de la description de chaque page,
+     et ajoute l'ancre #contenu sur <main> pour le lien « Aller au contenu » ;
   3. met sur chaque CSS et JS local un numéro de version tiré de son contenu
      (?v=...), pour que les navigateurs rechargent un fichier dès qu'il change ;
   4. régénère sitemap.xml ;
@@ -83,7 +84,7 @@ def entete(page):
                 f'<div class="submenu" id="sub-ex">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
-    return ('<header>\n<div class="top">\n'
+    return ('<header>\n<a class="skip" href="#contenu">Aller au contenu</a>\n<div class="top">\n'
             '<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
             '<nav aria-label="Navigation principale">\n' + '\n'.join(liens) + '\n</nav>\n</div>\n</header>')
 
@@ -106,6 +107,8 @@ def partage(page, h):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Profe Natalia, cours d'espagnol avec une prof colombienne">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
 <!-- /partage -->'''
 
 
@@ -136,6 +139,7 @@ def main():
         avant = open(page, encoding='utf-8').read()
         h = remplace_un(r'<header>.*?</header>', entete(page), avant, page, 'en-tête')
         h = remplace_un(r'<footer>.*?</footer>', PIED, h, page, 'pied de page')
+        h = remplace_un(r'<main(?: id="contenu")?>', '<main id="contenu">', h, page, 'balise <main>')
         if page not in HORS_SITEMAP:
             h = re.sub(r'\n<!-- partage -->.*?<!-- /partage -->', '', h, flags=re.S)
             if '<meta name="description"' not in h:
