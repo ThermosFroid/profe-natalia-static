@@ -146,7 +146,8 @@ const bubble = (who, es, fr) => {
   b.append(el('span', 'who-l', who === 'm' ? SIT.speaker : 'Usted'), el('span', 'es-t', es, {lang: 'es'}));
   if(fr) b.append(el('span', 'fr-t', fr));
   chat.append(b);
-  b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  // Pas de défilement pour la première bulle : sinon la page saute au dialogue dès l'ouverture.
+  if(chat.children.length > 1) b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 };
 
 function start(){ i = 0; errors = 0; chat.replaceChildren(); again.hidden = true; turn(); }

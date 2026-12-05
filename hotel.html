@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En el hotel – Profe Natalia</title>
+<meta name="description" content="Exercices d'espagnol pour l'hôtel : vocabulaire de la chambre, phrases utiles et dialogue à la réception.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<div class="top">
+<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
+<nav aria-label="Navigation principale">
+<a href="index.html">Accueil</a>
+<a href="a-propos.html">À propos</a>
+<a href="cours.html">Cours</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugaison<small>Présent, futur et temps du passé</small></a><a href="exercices.html#grammaire">Grammaire<small>Gustar, hay, ser ou estar, por ou para</small></a><a href="exercices.html#prononciation">Prononciation<small>Les syllabes</small></a><a href="exercices.html#vocabulaire">Vocabulaire<small>Nombres, couleurs, salutations</small></a><a href="exercices.html#situations">Situations<small>Restaurant, aéroport, marché, hôtel</small></a></div></div>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="dark phead">
+<div class="wrap">
+<div class="eyebrow">Situación · A1–A2</div>
+<h1>En el hotel</h1>
+<p>Quatre exercices pour votre séjour : les objets de la chambre, les phrases du client et de la réception, puis un dialogue à l'arrivée.</p>
+</div>
+</section>
+<section class="ex-band">
+<div class="wrap">
+<nav class="tabs" aria-label="Exercices de la page"><a href="#vocab">Vocabulario</a><a href="#quien-b">¿Quién lo dice?</a><a href="#orden-b">Ordena la frase</a><a href="#dialogo-b">El diálogo</a></nav>
+<div class="exlist" style="margin-top:40px">
+<div class="exblock wide" id="vocab">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 1</div>
+<h2>Vocabulario</h2>
+<p>Glissez chaque mot sur l'objet de l'hôtel. Sur téléphone, touchez un mot puis l'image.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="rhead"><b style="font:700 20px var(--serif);color:var(--navy)">La habitación</b><span id="score" aria-live="polite"></span></div>
+<div class="board" id="board" data-set="hotel"></div>
+<p id="status" aria-live="polite"></p>
+<div class="bank" id="bank" aria-label="Mots à placer"></div>
+<div class="donebox" id="done" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminé</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Bienvenido!</b><span>Vous connaissez maintenant le vocabulaire de l'hôtel.</span></span>
+<span><button class="btn b" id="again" type="button">Recommencer</button></span>
+</div>
+<p class="note">Attention au faux ami : <span lang="es">el jabón</span> est le savon, pas le jambon (qui se dit <span lang="es">el jamón</span>).</p>
+</div>
+</div>
+<div class="exblock" id="quien-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 2</div>
+<h2>¿Quién lo dice?</h2>
+<p>Le client de l'hôtel ou la réceptionniste ? Pour chaque phrase, choisissez qui la dit.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="quien" style="display:flex;flex-direction:column;gap:16px"></div><p id="quien-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="orden-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 3</div>
+<h2>Ordena la frase</h2>
+<p>Touchez les mots dans le bon ordre pour reconstruire la phrase.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="orden" style="display:flex;flex-direction:column;gap:16px"></div><p id="orden-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="dialogo-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 4</div>
+<h2>El diálogo</h2>
+<p>Vous arrivez à la réception : répondez à la réceptionniste, de la réservation jusqu'à la clé de la chambre.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="chat" id="chat" aria-live="polite"></div><div id="dialogo-opts"></div><button class="btn b" id="dialogo-again" type="button" hidden style="align-self:flex-start">Recommencer le dialogue</button><p id="dialogo-msg" aria-live="polite"></p>
+</div>
+</div>
+</div>
+<p class="note" style="margin-top:40px">En Colombie, on parle de <span lang="es">la estadía</span> et de <span lang="es">la clave del wifi</span> ; en Espagne, on dit plutôt <span lang="es">la estancia</span> et <span lang="es">la contraseña</span>. L'étage se dit <span lang="es">el piso</span> en Colombie, <span lang="es">la planta</span> en Espagne.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>© Profe Natalia · profenatalia.fr</span>
+<a href="mentions-legales.html">Mentions légales</a>
+<span>Aucun cookie de suivi.</span>
+</div>
+</footer>
+<script src="nav.js"></script>
+<script src="hotel-data.js"></script>
+<script src="match.js"></script>
+<script src="situacion.js"></script>
+</body>
+</html>

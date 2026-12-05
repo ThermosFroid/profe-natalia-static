@@ -10,6 +10,76 @@ const EXOS = {
     {t:'fill', q:'Yo no <em>___</em> (saber) la respuesta.', fr:'Je ne connais pas la réponse.', a:'sé', why:'Saber est irrégulier à la 1re personne : yo sé, avec un accent.'},
     {t:'fill', q:'Ellos <em>___</em> (poder) venir mañana.', fr:'Ils peuvent venir demain.', a:'pueden', why:'Poder diphtongue : o → ue (puedo, puedes, pueden…).'}
   ],
+  perfecto: [
+    {t:'qcm', q:'Esta mañana yo <em>___</em> un café.', fr:"Ce matin, j'ai bu un café.", o:['he tomado','ha tomado','hemos tomado','han tomado'], a:'he tomado', why:'Haber au présent (yo he) + participe passé : -ar → -ado.'},
+    {t:'fill', q:'Hoy nosotros <em>___</em> (comer) en casa.', fr:"Aujourd'hui, nous avons mangé à la maison.", a:'hemos comido', why:'Nosotros hemos + participe : -er → -ido.'},
+    {t:'qcm', q:'¿Tú <em>___</em> alguna vez a Colombia?', fr:'Es-tu déjà allé en Colombie ?', o:['he ido','has ido','ha ido','han ido'], a:'has ido', why:"Tú has + ido. En espagnol, l'auxiliaire est toujours haber, même pour « aller »."},
+    {t:'fill', q:'Ellos todavía no <em>___</em> (hacer) los deberes.', fr:"Ils n'ont pas encore fait les devoirs.", a:'han hecho', why:'Participe irrégulier : hacer → hecho.'},
+    {t:'qcm', q:'Mi hermana me <em>___</em> una carta.', fr:"Ma sœur m'a écrit une lettre.", o:['ha escribido','ha escrito','he escrito','ha escribiendo'], a:'ha escrito', why:'Participe irrégulier : escribir → escrito.'},
+    {t:'fill', q:'¿Qué <em>___</em> (decir) usted?', fr:"Qu'avez-vous dit ?", a:'ha dicho', why:'Usted se conjugue comme él : ha. Et decir → dicho.'},
+    {t:'qcm', q:'Yo nunca <em>___</em> el mar.', fr:"Je n'ai jamais vu la mer.", o:['he visto','he veído','ha visto','he vido'], a:'he visto', why:'Participe irrégulier : ver → visto.'},
+    {t:'fill', q:'Vosotros <em>___</em> (abrir) la ventana.', fr:'Vous avez ouvert la fenêtre.', a:'habéis abierto', why:'Vosotros habéis, et abrir → abierto.'}
+  ],
+  indefinido: [
+    {t:'qcm', q:'Ayer yo <em>___</em> con mi madre.', fr:"Hier, j'ai parlé avec ma mère.", o:['hablé','habló','hablo','hablaba'], a:'hablé', why:"Verbe en -ar : yo → -é, avec un accent. Sans accent, « hablo » est le présent."},
+    {t:'qcm', q:'Él <em>___</em> a las ocho.', fr:'Il est arrivé à huit heures.', o:['llegué','llegó','llega','llegaste'], a:'llegó', why:'Verbe en -ar : él → -ó, avec un accent.'},
+    {t:'fill', q:'Nosotros <em>___</em> (vivir) en Medellín en 2020.', fr:'Nous avons vécu à Medellín en 2020.', a:'vivimos', why:"Avec -ar et -ir, nosotros est identique au présent : c'est « en 2020 » qui indique le passé."},
+    {t:'fill', q:'¿Tú <em>___</em> (comer) arepas en Colombia?', fr:'Tu as mangé des arepas en Colombie ?', a:'comiste', why:'Verbes en -er et -ir : tú → -iste.'},
+    {t:'qcm', q:'El año pasado ellos <em>___</em> a Cartagena.', fr:"L'année dernière, ils sont allés à Carthagène.", o:['fueron','fuimos','iban','van'], a:'fueron', why:'Ir (et ser) : fui, fuiste, fue, fuimos, fuisteis, fueron.'},
+    {t:'fill', q:'Yo <em>___</em> (tener) un problema con el carro.', fr:"J'ai eu un problème avec la voiture.", a:'tuve', why:'Tener → radical tuv- : tuve, tuviste, tuvo… sans accent.'},
+    {t:'qcm', q:'Anoche ella <em>___</em> la cena.', fr:'Hier soir, elle a préparé le dîner.', o:['hizo','hació','hice','hacía'], a:'hizo', why:'Hacer → radical hic- ; à la 3e personne, le c devient z : hizo.'},
+    {t:'fill', q:'Yo <em>___</em> (estar) en Bogotá la semana pasada.', fr:"J'étais à Bogotá la semaine dernière.", a:'estuve', why:'Estar → radical estuv- : estuve, estuviste, estuvo…'}
+  ],
+  imperfecto: [
+    {t:'qcm', q:'Cuando era niño, yo <em>___</em> al fútbol.', fr:'Quand j\'étais enfant, je jouais au foot.', o:['jugaba','jugué','juego','jugaría'], a:'jugaba', why:'Habitude dans le passé : imparfait. Verbe en -ar → -aba.'},
+    {t:'qcm', q:'Mis abuelos <em>___</em> en el campo.', fr:'Mes grands-parents vivaient à la campagne.', o:['vivían','vivieron','viven','vivirán'], a:'vivían', why:'Verbes en -er et -ir : -ía, -ías, -ía, -íamos, -íais, -ían.'},
+    {t:'fill', q:'Antes nosotros <em>___</em> (comer) a las siete.', fr:'Avant, nous mangions à sept heures.', a:'comíamos', why:'Nosotros → -íamos, avec un accent sur le í.'},
+    {t:'fill', q:'¿Qué hora <em>___</em> (ser)?', fr:'Quelle heure était-il ?', a:'era', why:"Ser est irrégulier à l'imparfait : era, eras, era, éramos, erais, eran."},
+    {t:'qcm', q:'Tú siempre <em>___</em> a la playa en verano.', fr:"Tu allais toujours à la plage en été.", o:['ibas','ías','fuiste','iba'], a:'ibas', why:'Ir est irrégulier : iba, ibas, iba, íbamos, ibais, iban.'},
+    {t:'fill', q:'Yo <em>___</em> (ver) la tele todos los días.', fr:'Je regardais la télé tous les jours.', a:'veía', why:'Ver garde son e : veía, veías, veía…'},
+    {t:'qcm', q:'La casa <em>___</em> grande y bonita.', fr:'La maison était grande et jolie.', o:['era','fue','es','estuvo'], a:'era', why:'Description dans le passé : imparfait.'},
+    {t:'fill', q:'Nosotros <em>___</em> (estar) muy cansados.', fr:'Nous étions très fatigués.', a:'estábamos', why:'Verbe en -ar : nosotros → -ábamos, avec un accent.'}
+  ],
+  futuro: [
+    {t:'qcm', q:'Mañana yo <em>___</em> a mi abuela.', fr:"Demain, j'appellerai ma grand-mère.", o:['llamaré','llamaría','llamo','llamé'], a:'llamaré', why:"Futur = infinitif + -é, -ás, -á, -emos, -éis, -án."},
+    {t:'qcm', q:'El próximo año ellos <em>___</em> en Colombia.', fr:"L'année prochaine, ils vivront en Colombie.", o:['vivirán','vivieron','viven','vivirían'], a:'vivirán', why:'Ellos → infinitif + -án.'},
+    {t:'fill', q:'Nosotros <em>___</em> (viajar) en julio.', fr:'Nous voyagerons en juillet.', a:'viajaremos', why:"Nosotros → infinitif + -emos, sans accent."},
+    {t:'fill', q:'¿Tú <em>___</em> (venir) a la fiesta?', fr:'Tu viendras à la fête ?', a:'vendrás', why:'Venir → radical vendr- : vendré, vendrás…'},
+    {t:'qcm', q:'Yo no <em>___</em> hacerlo.', fr:'Je ne pourrai pas le faire.', o:['podré','poderé','pudré','podría'], a:'podré', why:'Poder perd son e : podr- → podré.'},
+    {t:'fill', q:'Ella <em>___</em> (tener) treinta años en mayo.', fr:'Elle aura trente ans en mai.', a:'tendrá', why:'Tener → radical tendr- : tendré, tendrás, tendrá…'},
+    {t:'qcm', q:'¿Qué <em>___</em> vosotros el sábado?', fr:'Que ferez-vous samedi ?', o:['haréis','haceréis','haríais','hicisteis'], a:'haréis', why:'Hacer → radical har- : haré, harás, hará…'},
+    {t:'fill', q:'Yo te lo <em>___</em> (decir) mañana.', fr:'Je te le dirai demain.', a:'diré', why:'Decir → radical dir- : diré, dirás, dirá…'}
+  ],
+  gustar: [
+    {t:'qcm', q:'A mí <em>___</em> el café.', fr:"J'aime le café.", o:['me gusta','me gustan','gusto','me gusto'], a:'me gusta', why:'Ce qui plaît est le sujet : « el café », singulier → gusta.'},
+    {t:'qcm', q:'A mí <em>___</em> los perros.', fr:"J'aime les chiens.", o:['me gusta','me gustan'], a:'me gustan', why:'« Los perros » est pluriel → gustan.'},
+    {t:'qcm', q:'¿A ti <em>___</em> bailar?', fr:'Tu aimes danser ?', o:['te gusta','te gustan','gustas','le gusta'], a:'te gusta', why:'Devant un infinitif, toujours gusta au singulier.'},
+    {t:'qcm', q:'A mi madre <em>___</em> las flores.', fr:'Ma mère aime les fleurs.', o:['le gustan','me gustan','la gustan','le gusta'], a:'le gustan', why:'Pour elle ou lui : le. « Las flores » est pluriel → gustan.'},
+    {t:'fill', q:'A nosotros <em>___</em> (gustar) la música colombiana.', fr:'Nous aimons la musique colombienne.', a:'nos gusta', why:'Nosotros → nos ; « la música » est singulier → gusta.'},
+    {t:'fill', q:'A ellos no <em>___</em> (gustar) las verduras.', fr:"Ils n'aiment pas les légumes.", a:'les gustan', why:'Ellos → les ; « las verduras » est pluriel → gustan.'},
+    {t:'qcm', q:'A Juan y a mí <em>___</em> viajar.', fr:'Juan et moi aimons voyager.', o:['nos gusta','les gusta','nos gustan','me gusta'], a:'nos gusta', why:'« Juan y yo » = nosotros → nos. Infinitif → gusta.'},
+    {t:'qcm', q:'¿A usted <em>___</em> el pescado?', fr:'Vous aimez le poisson ?', o:['le gusta','te gusta','se gusta','le gustan'], a:'le gusta', why:'Usted se traite comme él / ella : le.'}
+  ],
+  hayestar: [
+    {t:'qcm', q:'En mi barrio <em>___</em> un parque.', fr:'Dans mon quartier, il y a un parc.', o:['hay','está'], a:'hay', why:"On annonce l'existence de quelque chose (un, una, des…) : hay."},
+    {t:'qcm', q:'El parque <em>___</em> cerca de mi casa.', fr:'Le parc est près de chez moi.', o:['hay','está'], a:'está', why:'On situe une chose précise (el, la, mi…) : estar.'},
+    {t:'qcm', q:'¿Dónde <em>___</em> las llaves?', fr:'Où sont les clés ?', o:['hay','están'], a:'están', why:'Les clés sont connues (las) : estar, au pluriel.'},
+    {t:'qcm', q:'<em>___</em> muchos turistas en Cartagena.', fr:'Il y a beaucoup de touristes à Carthagène.', o:['Hay','Están'], a:'Hay', why:'Avec une quantité (muchos, dos, algunos…) : hay, toujours invariable.'},
+    {t:'qcm', q:'¿<em>___</em> un banco por aquí?', fr:'Y a-t-il une banque par ici ?', o:['Hay','Está'], a:'Hay', why:'« Un banco », une banque quelconque : hay.'},
+    {t:'qcm', q:'Mis padres <em>___</em> en casa.', fr:'Mes parents sont à la maison.', o:['hay','están'], a:'están', why:'On dit où sont des personnes précises : estar.'},
+    {t:'qcm', q:'En la nevera no <em>___</em> leche.', fr:"Il n'y a pas de lait dans le frigo.", o:['hay','está'], a:'hay', why:'Nom sans article : hay.'},
+    {t:'qcm', q:'La farmacia <em>___</em> en la esquina.', fr:'La pharmacie est au coin de la rue.', o:['hay','está'], a:'está', why:'« La farmacia », un lieu précis : estar.'}
+  ],
+  porpara: [
+    {t:'qcm', q:'Este regalo es <em>___</em> ti.', fr:'Ce cadeau est pour toi.', o:['por','para'], a:'para', why:'Destinataire : para.'},
+    {t:'qcm', q:'Gracias <em>___</em> tu ayuda.', fr:'Merci pour ton aide.', o:['por','para'], a:'por', why:'Cause, raison : por. On dit toujours « gracias por ».'},
+    {t:'qcm', q:'Estudio español <em>___</em> viajar a Colombia.', fr:"J'étudie l'espagnol pour voyager en Colombie.", o:['por','para'], a:'para', why:'But, objectif (pour + infinitif) : para.'},
+    {t:'qcm', q:'Caminamos <em>___</em> el parque.', fr:'Nous nous promenons dans le parc.', o:['por','para'], a:'por', why:'Mouvement à travers un lieu : por.'},
+    {t:'qcm', q:'Mañana salgo <em>___</em> Bogotá.', fr:'Demain, je pars pour Bogotá.', o:['por','para'], a:'para', why:'Destination : para.'},
+    {t:'qcm', q:'Te llamo <em>___</em> teléfono.', fr:"Je t'appelle par téléphone.", o:['por','para'], a:'por', why:'Moyen : por.'},
+    {t:'qcm', q:'Necesito el informe <em>___</em> el lunes.', fr:"J'ai besoin du rapport pour lundi.", o:['por','para'], a:'para', why:'Échéance, date limite : para.'},
+    {t:'qcm', q:'Pagué cincuenta mil pesos <em>___</em> los zapatos.', fr:"J'ai payé cinquante mille pesos pour les chaussures.", o:['por','para'], a:'por', why:'Échange, prix : por.'}
+  ],
   serestar: [
     {t:'qcm', q:'Mi madre <em>___</em> colombiana.', fr:'Ma mère est colombienne.', o:['es','está'], a:'es', why:'Origine et nationalité : ser.'},
     {t:'qcm', q:'Hoy <em>___</em> muy cansado.', fr:"Aujourd'hui je suis très fatigué.", o:['soy','estoy'], a:'estoy', why:'État passager : estar.'},
@@ -29,7 +99,9 @@ const EXOS = {
 };
 
 const ACC = ['á','é','í','ó','ú','ñ','ü'];
-const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'').trim();
+// Les réponses peuvent contenir plusieurs mots (« he tomado ») : on réduit les espaces sans les supprimer.
+const clean = s => s.trim().toLowerCase().replace(/\s+/g,' ').replace(/ ?- ?/g,'-');
+const plain = s => clean(s.normalize('NFD').replace(/[̀-ͯ]/g,''));
 
 function mount(box, Q){
   let i = 0, score = 0, answered = false;
@@ -91,7 +163,7 @@ function mount(box, Q){
 
   function checkFill(v){
     if(answered) return;
-    const q = Q[i], val = v.trim().toLowerCase().replace(/\s+/g,'');
+    const q = Q[i], val = clean(v);
     if(!val) return;
     box.querySelectorAll('form input, form button, .acc button').forEach(el => el.disabled = true);
     if(val === q.a){ score++; feedback('good', '¡Perfecto! ' + q.why); }
