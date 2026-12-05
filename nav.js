@@ -23,3 +23,44 @@ window.feedback = (el, kind, parts) => {
     return s;
   }));
 };
+
+// Lecture à voix haute en espagnol, avec la synthèse vocale du navigateur (aucun fichier audio).
+// voz.speak(texte) lit un texte ; voz.btn(texte) crée un bouton haut-parleur, caché si le navigateur ne sait pas lire.
+// On préfère une voix colombienne, puis latino-américaine, puis d'Espagne.
+window.voz = (() => {
+  const ok = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  const PREF = ['es-co', 'es-419', 'es-mx', 'es-us', 'es-es'];
+  let voice = null;
+  const pick = () => {
+    const all = speechSynthesis.getVoices();
+    const vs = all.filter(v => /^es([-_]|$)/i.test(v.lang));
+    const norm = v => v.lang.replace('_', '-').toLowerCase();
+    voice = PREF.map(p => vs.find(v => norm(v) === p)).find(Boolean) || vs[0] || null;
+    // Des voix sont chargées mais aucune n'est espagnole : on cache les boutons plutôt que de lire avec un accent anglais.
+    document.documentElement.classList.toggle('sin-voz', all.length > 0 && !vs.length);
+  };
+  if(ok){ pick(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pick); }
+  const speak = t => {
+    if(!ok || !t) return;
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = voice ? voice.lang : 'es-CO';
+      if(voice) u.voice = voice;
+      u.rate = .9;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+  // texte : une chaîne, ou une fonction qui renvoie le texte au moment du clic.
+  const btn = (texte, label = 'Écouter') => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'voz'; b.hidden = !ok;
+    b.innerHTML = ICON;
+    b.title = label;
+    b.setAttribute('aria-label', label + ' en espagnol');
+    b.addEventListener('click', e => { e.stopPropagation(); speak(typeof texte === 'function' ? texte() : texte); });
+    return b;
+  };
+  return {ok, speak, btn};
+})();

@@ -31,9 +31,11 @@ function render(){
   }
   locked = false;
   const [es] = order[i];
+  const qrow = el('div', 'qrow', null);
+  qrow.append(el('p', 'q bubble-q', es, {lang: 'es'}), voz.btn(es, 'Écouter la phrase'));
   box.append(
     el('div', 'ex-head', null),
-    el('p', 'q bubble-q', es, {lang: 'es'}),
+    qrow,
     el('div', 'who', null)
   );
   box.querySelector('.ex-head').append(el('span', null, `Phrase ${i + 1} / ${order.length}`), el('span', 'bar', null), el('span', null, plural(errors)));
@@ -98,7 +100,8 @@ function render(){
   const row = el('div', 'orow', null);
   const reset = el('button', 'btn o', 'Effacer', {type: 'button'});
   const check = el('button', 'btn b', 'Vérifier', {type: 'button'});
-  row.append(reset, check);
+  // Écouter la phrase : une aide pour la reconstruire à l'oreille.
+  row.append(reset, check, voz.btn(s.full, 'Écouter la phrase'));
   box.append(head, el('p', 'hint', `Traduisez : « ${s.fr} »`), line, pool, row);
 
   shuffle(s.w.map((w, k) => [w, k])).forEach(([w, k]) => {
@@ -145,6 +148,7 @@ const bubble = (who, es, fr) => {
   const b = el('div', 'bub ' + who, null);
   b.append(el('span', 'who-l', who === 'm' ? SIT.speaker : 'Usted'), el('span', 'es-t', es, {lang: 'es'}));
   if(fr) b.append(el('span', 'fr-t', fr));
+  b.append(voz.btn(es, 'Écouter la réplique'));
   chat.append(b);
   // Pas de défilement pour la première bulle : sinon la page saute au dialogue dès l'ouverture.
   if(chat.children.length > 1) b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});

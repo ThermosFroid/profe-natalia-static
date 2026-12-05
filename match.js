@@ -87,7 +87,11 @@ function setup(){
       <span class="slot">?</span>
     </button>`).join('');
   bank.innerHTML = shuffle(ITEMS).map(it => `<button type="button" class="word" lang="es" data-w="${it.w}">${it.w}</button>`).join('');
-  board.querySelectorAll('.pic').forEach(p => p.addEventListener('click', () => { if(selected) drop(selected, p); }));
+  // Une image déjà trouvée redit son mot quand on la touche.
+  board.querySelectorAll('.pic').forEach(p => p.addEventListener('click', () => {
+    if(p.classList.contains('done')){ if(window.voz) voz.speak(p.dataset.w); }
+    else if(selected) drop(selected, p);
+  }));
   bank.querySelectorAll('.word').forEach(w => {
     w.addEventListener('pointerdown', startDrag);
     w.addEventListener('click', () => select(w));
@@ -117,6 +121,7 @@ function drop(w, pic){
     w.disabled = true; w.classList.add('used');
     placed++;
     feedback(status, 'good', [['lead', '¡Bien!'], ['es', w.dataset.w], ['sep', '→'], ['', ITEMS.find(it => it.w === w.dataset.w).fr]]);
+    if(window.voz) voz.speak(w.dataset.w);
     if(placed === ITEMS.length) finish();
   } else {
     errors++;

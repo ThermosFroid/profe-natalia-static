@@ -36,6 +36,7 @@ function setup(){
 
 function choose(b){
   if(b.disabled) return;
+  if(b.dataset.side === 'es' && window.voz) voz.speak(b.textContent);
   if(!pick || pick.dataset.side === b.dataset.side){
     if(pick) pick.classList.remove('sel');
     pick = pick === b ? null : b;

@@ -21,19 +21,8 @@ let targets = [], round = 0, errors = 0, missed = false;
 
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// Voix espagnole si disponible ; sinon le bouton reste caché.
-const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-function speak(t){
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'es-ES'; u.rate = .85;
-    const v = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
-    if(v) u.voice = v;
-    speechSynthesis.speak(u);
-  }catch(e){ say.hidden = true; }
-}
-if(canSpeak){ say.hidden = false; say.addEventListener('click', () => speak(prompt.textContent)); }
+// Voix espagnole (voz, dans nav.js) si le navigateur sait lire ; sinon le bouton reste caché.
+if(window.voz && voz.ok){ say.hidden = false; say.addEventListener('click', () => voz.speak(prompt.textContent)); }
 
 function setup(){
   const pairs = shuffle(POOL).slice(0, 6);

@@ -103,6 +103,14 @@ const ACC = ['á','é','í','ó','ú','ñ','ü'];
 const clean = s => s.trim().toLowerCase().replace(/\s+/g,' ').replace(/ ?- ?/g,'-');
 const plain = s => clean(s.normalize('NFD').replace(/[̀-ͯ]/g,''));
 
+// Ce qu'on lit à voix haute après la réponse : la phrase complétée (sans l'infinitif entre parenthèses),
+// ou seulement le mot entre « » pour les exercices de syllabes.
+const spoken = q => {
+  const m = q.q.match(/«(.+?)»/);
+  if(m) return m[1].replace(/<[^>]+>/g, '');
+  return q.q.replace(/<em>_+<\/em>/, q.a).replace(/\s*\([^)]*\)/g, '').replace(/<[^>]+>/g, '');
+};
+
 function mount(box, Q){
   let i = 0, score = 0, answered = false;
 
@@ -143,6 +151,7 @@ function mount(box, Q){
     const fb = box.querySelector('.fb');
     fb.className = 'fb show ' + kind;
     fb.textContent = msg;
+    if(window.voz) fb.append(voz.btn(spoken(Q[i]), 'Écouter la phrase'));
     answered = true;
     const n = box.querySelector('.next');
     n.style.display = 'inline-flex';
