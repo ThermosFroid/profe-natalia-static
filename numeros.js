@@ -10,6 +10,10 @@ const es = n => n < 30 ? U[n] : n === 100 ? 'cien' : T[Math.floor(n / 10)] + (n 
 // Des paires qui se confondent facilement : 15/50, 16/60, 17/70, 12/20, 13/30…
 const POOL = [[12,20],[13,30],[14,40],[15,50],[16,60],[17,70],[18,80],[19,90],[22,32],[44,54],[67,76],[98,89],[100,10],[71,61]];
 const ROUNDS = 10;
+// Version espagnole (pages de es/) : consignes en espagnol.
+const ES = document.documentElement.lang === 'es';
+const tr = (fr, es) => ES ? es : fr;
+const err = () => ES ? `${errors} error${errors === 1 ? '' : 'es'}` : `${errors} erreur${errors > 1 ? 's' : ''}`;
 
 const grid = document.getElementById('grid');
 const prompt = document.getElementById('prompt');
@@ -39,8 +43,8 @@ function next(){
   missed = false;
   if(round >= ROUNDS) return finish();
   prompt.textContent = es(targets[round]);
-  scoreEl.textContent = `Nombre ${round + 1} / ${ROUNDS} · ${errors} erreur${errors > 1 ? 's' : ''}`;
-  feedback(status, 'info', [['', 'Touchez le bon nombre sur la grille.']]);
+  scoreEl.textContent = `${tr('Nombre', 'Número')} ${round + 1} / ${ROUNDS} · ${err()}`;
+  feedback(status, 'info', [['', tr('Touchez le bon nombre sur la grille.', 'Toca el número correcto en la cuadrícula.')]]);
 }
 
 function pick(c){
@@ -55,15 +59,15 @@ function pick(c){
   } else {
     errors++; missed = true;
     c.classList.remove('miss'); void c.offsetWidth; c.classList.add('miss'); setTimeout(() => c.classList.remove('miss'), 600);
-    feedback(status, 'bad', [['lead', 'No'], ['', `${n} se dit`], ['es', es(n)], ['', '· regardez bien la fin du mot.']]);
-    scoreEl.textContent = `Nombre ${round + 1} / ${ROUNDS} · ${errors} erreur${errors > 1 ? 's' : ''}`;
+    feedback(status, 'bad', [['lead', 'No'], ['', tr(`${n} se dit`, `${n} se dice`)], ['es', es(n)], ['', tr('· regardez bien la fin du mot.', '· fíjate bien en el final de la palabra.')]]);
+    scoreEl.textContent = `${tr('Nombre', 'Número')} ${round + 1} / ${ROUNDS} · ${err()}`;
   }
 }
 
 function finish(){
   prompt.textContent = '¡Bingo!';
-  scoreEl.textContent = `${ROUNDS} / ${ROUNDS} · ${errors} erreur${errors > 1 ? 's' : ''}`;
-  feedback(status, 'good', [['lead', '¡Bingo!'], ['', errors === 0 ? 'Aucune erreur, ¡excelente!' : errors <= 3 ? 'Très bien, quelques confusions seulement.' : 'Les dizaines se confondent facilement : recommencez pour les fixer.']]);
+  scoreEl.textContent = `${ROUNDS} / ${ROUNDS} · ${err()}`;
+  feedback(status, 'good', [['lead', '¡Bingo!'], ['', errors === 0 ? tr('Aucune erreur, ¡excelente!', 'Ningún error, ¡excelente!') : errors <= 3 ? tr('Très bien, quelques confusions seulement.', 'Muy bien, solo unas pocas confusiones.') : tr('Les dizaines se confondent facilement : recommencez pour les fixer.', 'Las decenas se confunden fácilmente: vuelve a empezar para fijarlas.')]]);
   done.hidden = false;
 }
 

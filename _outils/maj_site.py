@@ -3,9 +3,11 @@
 
     python3 _outils/maj_site.py
 
-Ce que fait le script, sur toutes les pages .html de la racine :
-  1. réécrit l'en-tête (menu) et le pied de page à partir des modèles ci-dessous,
-     en marquant le lien de la rubrique en cours (aria-current) ;
+Ce que fait le script, sur toutes les pages .html de la racine (en français)
+et du dossier es/ (en espagnol, mêmes noms de fichiers) :
+  1. réécrit l'en-tête (menu, bouton FR / ES) et le pied de page à partir des
+     modèles ci-dessous, dans la langue de la page, en marquant le lien de la
+     rubrique en cours (aria-current) ;
   2. réécrit le bloc « partage » (aperçu WhatsApp / Facebook, adresse canonique,
      icônes PNG) à partir du <title> et de la description de chaque page,
      et ajoute l'ancre #contenu sur <main> pour le lien « Aller au contenu » ;
@@ -16,7 +18,7 @@ Ce que fait le script, sur toutes les pages .html de la racine :
      appelés par data-exo / data-set.
 
 Pour ajouter une page ou une catégorie d'exercices au menu : modifier MENU ou
-EXERCICES ci-dessous, puis relancer le script. Le dossier _outils n'est pas
+EXERCICES ci-dessous (les deux langues), puis relancer le script. Le dossier _outils n'est pas
 publié par GitHub Pages (les dossiers qui commencent par _ sont ignorés).
 """
 import datetime
@@ -30,92 +32,179 @@ import sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://thermosfroid.github.io/profe-natalia-static/'
 
+# Les deux langues du site. Les pages espagnoles sont dans es/, avec les mêmes
+# noms de fichiers que les pages françaises : le bouton FR / ES passe de l'une à l'autre.
+LANGUES = ['fr', 'es']
+DOSSIER = {'fr': '', 'es': 'es/'}
+
 # Menu principal : (page, libellé). « Exercices » porte le sous-menu.
-MENU = [
-    ('index.html', 'Accueil'),
-    ('a-propos.html', 'À propos'),
-    ('cours.html', 'Cours'),
-    ('exercices.html', 'Exercices'),
-    ('contact.html', 'Contact'),
-]
+MENU = {
+    'fr': [
+        ('index.html', 'Accueil'),
+        ('a-propos.html', 'À propos'),
+        ('cours.html', 'Cours'),
+        ('exercices.html', 'Exercices'),
+        ('contact.html', 'Contact'),
+    ],
+    'es': [
+        ('index.html', 'Inicio'),
+        ('a-propos.html', 'Sobre mí'),
+        ('cours.html', 'Clases'),
+        ('exercices.html', 'Ejercicios'),
+        ('contact.html', 'Contacto'),
+    ],
+}
 
 # Sous-menu « Exercices » : une entrée par catégorie (ancre de exercices.html).
-EXERCICES = [
-    ('conjugaison', 'Conjugaison', 'Temps du passé, subjonctif, conditionnel'),
-    ('grammaire', 'Grammaire', 'Ser ou estar, por ou para, phrases avec si'),
-    ('prononciation', 'Prononciation', 'Syllabes, accent tonique, r et rr'),
-    ('vocabulaire', 'Vocabulaire', 'Mots du quotidien, expressions colombiennes'),
-    ('situations', 'Situations', 'Restaurant, hôtel, médecin, entretien…'),
-]
+EXERCICES = {
+    'fr': [
+        ('conjugaison', 'Conjugaison', 'Temps du passé, subjonctif, conditionnel'),
+        ('grammaire', 'Grammaire', 'Ser ou estar, por ou para, phrases avec si'),
+        ('prononciation', 'Prononciation', 'Syllabes, accent tonique, r et rr'),
+        ('vocabulaire', 'Vocabulaire', 'Mots du quotidien, expressions colombiennes'),
+        ('situations', 'Situations', 'Restaurant, hôtel, médecin, entretien…'),
+    ],
+    'es': [
+        ('conjugaison', 'Conjugación', 'Tiempos del pasado, subjuntivo, condicional'),
+        ('grammaire', 'Gramática', 'Ser o estar, por o para, frases con si'),
+        ('prononciation', 'Pronunciación', 'Sílabas, acento, r y rr'),
+        ('vocabulaire', 'Vocabulario', 'Palabras de todos los días, expresiones colombianas'),
+        ('situations', 'Situaciones', 'Restaurante, hotel, médico, entrevista…'),
+    ],
+}
+
+# Les petits textes de l'en-tête, du pied de page et de l'aperçu de partage.
+TEXTES = {
+    'fr': dict(skip='Aller au contenu', nav='Navigation principale', menu='Ouvrir le menu',
+               sous='Ouvrir la liste des exercices', langues='Langue du site',
+               nom='Français', locale='fr_FR',
+               image="Profe Natalia, cours d'espagnol avec une prof colombienne",
+               pied=('Mentions légales', 'Aucun cookie de suivi.')),
+    'es': dict(skip='Ir al contenido', nav='Navegación principal', menu='Abrir el menú',
+               sous='Abrir la lista de ejercicios', langues='Idioma del sitio',
+               nom='Español', locale='es_CO',
+               image='Profe Natalia, clases de español con una profe colombiana',
+               pied=('Aviso legal', 'Sin cookies de seguimiento.')),
+}
 
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
 SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
 HORS_SITEMAP = {'404.html'}
 
-PIED = '''<footer>
+
+def langue(chemin):
+    return 'es' if chemin.startswith('es/') else 'fr'
+
+
+def pied(lang):
+    legal, cookies = TEXTES[lang]['pied']
+    return f'''<footer>
 <div class="wrap">
 <span>© Profe Natalia · profenatalia.fr</span>
-<a href="mentions-legales.html">Mentions légales</a>
-<span>Aucun cookie de suivi.</span>
+<a href="mentions-legales.html">{legal}</a>
+<span>{cookies}</span>
 </div>
 </footer>'''
+
+
+def traduction(chemin, lang):
+    """La même page dans l'autre langue (son chemin depuis la racine), ou son accueil si elle n'existe pas."""
+    page = os.path.basename(chemin)
+    autre = DOSSIER[lang] + page
+    return autre if os.path.exists(autre) else DOSSIER[lang] + 'index.html'
+
+
+def relatif(depuis, cible):
+    """Lien de la page « depuis » vers le fichier « cible » (chemins depuis la racine)."""
+    return os.path.relpath(cible, os.path.dirname(depuis) or '.').replace(os.sep, '/')
 
 
 def rubrique(page):
     """Le lien du menu à marquer comme actif pour cette page."""
     if page in SANS_RUBRIQUE:
         return None
-    if page in dict(MENU):
+    if page in dict(MENU['fr']):
         return page
     return 'exercices.html'  # toutes les pages d'exercices
 
 
-def entete(page):
+def entete(chemin):
+    lang, page = langue(chemin), os.path.basename(chemin)
+    t = TEXTES[lang]
+    pre = relatif(chemin, '.') + '/' if '/' in chemin else ''  # « ../ » pour les pages de es/
     actif = rubrique(page)
     cur = lambda href: ' aria-current="page"' if href == actif else ''
-    sous = ''.join(f'<a href="exercices.html#{k}">{t}<small>{d}</small></a>' for k, t, d in EXERCICES)
+    sous = ''.join(f'<a href="exercices.html#{k}">{x}<small>{d}</small></a>' for k, x, d in EXERCICES[lang])
     liens = []
-    for href, label in MENU:
+    for href, label in MENU[lang]:
         if href == 'exercices.html':
             liens.append(
                 f'<div class="has-sub"><a href="{href}"{cur(href)}>{label}</a>'
                 '<button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" '
-                'aria-label="Ouvrir la liste des exercices">▾</button>'
+                f'aria-label="{t["sous"]}">▾</button>'
                 f'<div class="submenu" id="sub-ex">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
+    # Bouton de langue, en haut à droite : la langue en cours, et un lien vers la même page dans l'autre langue.
+    choix = []
+    for l in LANGUES:
+        nom = TEXTES[l]['nom']
+        if l == lang:
+            choix.append(f'<span aria-current="true" title="{nom}" lang="{l}">{l.upper()}</span>')
+        else:
+            choix.append(f'<a href="{relatif(chemin, traduction(chemin, l))}" hreflang="{l}" lang="{l}" title="{nom}" '
+                         f'aria-label="{nom}">{l.upper()}</a>')
+    langues = f'<div class="langs" role="group" aria-label="{t["langues"]}">' + ''.join(choix) + '</div>'
     # La classe js (posée tout de suite) permet de replier le menu sur téléphone ;
     # sans JavaScript, le menu reste affiché en entier.
-    bouton = ('<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu">'
+    bouton = (f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="{t["menu"]}">'
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
     return ('<header>\n<script>document.documentElement.classList.add(\'js\')</script>\n'
-            '<a class="skip" href="#contenu">Aller au contenu</a>\n<div class="top">\n'
-            '<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
-            + bouton + '\n<nav id="menu-principal" aria-label="Navigation principale">\n' + '\n'.join(liens) + '\n</nav>\n</div>\n</header>')
+            f'<a class="skip" href="#contenu">{t["skip"]}</a>\n<div class="top">\n'
+            f'<a class="logo" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
+            + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
+            + langues + '\n</div>\n</header>')
 
 
-def partage(page, h):
+def adresse(chemin):
+    return BASE + (chemin[:-len('index.html')] if chemin.endswith('index.html') else chemin)
+
+
+def partage(chemin, h):
+    lang = langue(chemin)
+    t = TEXTES[lang]
+    pre = relatif(chemin, '.') + '/' if '/' in chemin else ''
     titre = html.unescape(re.search(r'<title>(.*?)</title>', h)[1])
     desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', h)[1])
-    url = BASE if page == 'index.html' else BASE + page
+    url = adresse(chemin)
     q = lambda s: html.escape(s, quote=True)
+    # Versions dans les deux langues, pour que Google montre la bonne à chacun.
+    page = os.path.basename(chemin)
+    alternates = ''.join(f'<link rel="alternate" hreflang="{l}" href="{adresse(DOSSIER[l] + page)}">\n'
+                         for l in LANGUES if os.path.exists(DOSSIER[l] + page))
+    if alternates.count('hreflang') > 1:
+        alternates += f'<link rel="alternate" hreflang="x-default" href="{adresse(page)}">\n'
+    else:
+        alternates = ''
+    autres = ''.join(f'<meta property="og:locale:alternate" content="{TEXTES[l]["locale"]}">\n'
+                     for l in LANGUES if l != lang and alternates)
     return f'''<!-- partage -->
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+{alternates}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Profe Natalia">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="{q(titre)}">
+<meta property="og:locale" content="{t['locale']}">
+{autres}<meta property="og:title" content="{q(titre)}">
 <meta property="og:description" content="{q(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}assets/apercu.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Profe Natalia, cours d'espagnol avec une prof colombienne">
+<meta property="og:image:alt" content="{q(t['image'])}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icone-180.png">
-<link rel="preload" href="assets/polices/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{pre}assets/icone-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{pre}assets/icone-180.png">
+<link rel="preload" href="{pre}assets/polices/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{pre}assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
 <!-- /partage -->'''
 
 
@@ -136,18 +225,23 @@ def remplace_un(motif, nouveau, texte, page, quoi):
 
 def main():
     os.chdir(RACINE)
-    pages = sorted(glob.glob('*.html'))
+    pages = sorted(glob.glob('*.html')) + sorted(glob.glob('es/*.html'))
     modifiees = []
     problemes = {}  # message -> pages concernées
     signale = lambda page, msg: problemes.setdefault(msg, []).append(page)
     ids = {}
 
     for page in pages:
+        nom = os.path.basename(page)
+        dossier = os.path.dirname(page)
         avant = open(page, encoding='utf-8').read()
+        attendu = langue(page)
+        if not re.search(rf'<html lang="{attendu}">', avant):
+            signale(page, f'la balise <html> doit porter lang="{attendu}"')
         h = remplace_un(r'<header>.*?</header>', entete(page), avant, page, 'en-tête')
-        h = remplace_un(r'<footer>.*?</footer>', PIED, h, page, 'pied de page')
+        h = remplace_un(r'<footer>.*?</footer>', pied(attendu), h, page, 'pied de page')
         h = remplace_un(r'<main(?: id="contenu")?>', '<main id="contenu">', h, page, 'balise <main>')
-        if page not in HORS_SITEMAP:
+        if nom not in HORS_SITEMAP:
             h = re.sub(r'\n<!-- partage -->.*?<!-- /partage -->', '', h, flags=re.S)
             if '<meta name="description"' not in h:
                 sys.exit(f'{page} : description introuvable, page non modifiée.')
@@ -155,11 +249,11 @@ def main():
                        lambda m: m[1] + '\n' + partage(page, h), h, count=1)
 
         def avec_version(m):
-            fichier = m[2]
+            fichier = os.path.normpath(os.path.join(dossier, m[2]))
             if not os.path.exists(fichier):
-                signale(page, f'fichier {fichier} introuvable')
+                signale(page, f'fichier {m[2]} introuvable')
                 return m[0]
-            return f'{m[1]}{fichier}?v={version(fichier)}"'
+            return f'{m[1]}{m[2]}?v={version(fichier)}"'
         h = re.sub(r'((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?v=\w+)?"', avec_version, h)
 
         if h != avant:
@@ -167,18 +261,31 @@ def main():
             modifiees.append(page)
         ids[page] = set(re.findall(r'\bid="([^"]+)"', h))
 
+    # Pages présentes dans une seule langue.
+    for page in pages:
+        nom = os.path.basename(page)
+        if nom in HORS_SITEMAP:
+            continue
+        for l in LANGUES:
+            if not os.path.exists(DOSSIER[l] + nom):
+                signale(page, f'pas de version {TEXTES[l]["nom"].lower()} ({DOSSIER[l]}{nom})')
+
     # Vérifications : liens internes, ancres, exercices appelés.
     exos = open('exercices.js', encoding='utf-8').read() + open('match.js', encoding='utf-8').read()
     for page in pages:
         h = open(page, encoding='utf-8').read()
-        if page == '404.html':
+        if os.path.basename(page) == '404.html':
             continue  # ses liens passent par <base>
+        dossier = os.path.dirname(page)
         for lien in re.findall(r'(?:href|data-suite)="([^"]+)"', h):
-            if re.match(r'(https?:|mailto:|tel:)', lien) or lien.startswith(('assets/', 'style.css')):
+            if re.match(r'(https?:|mailto:|tel:)', lien):
                 continue
             cible, _, ancre = lien.partition('#')
-            cible = cible or page
-            if cible not in ids:
+            cible = os.path.normpath(os.path.join(dossier, cible)) if cible else page
+            if not cible.endswith('.html'):
+                if not os.path.exists(cible.split('?')[0]):
+                    signale(page, f'lien vers {lien} : fichier introuvable')
+            elif cible not in ids:
                 signale(page, f'lien vers {lien} : page introuvable')
             elif ancre and ancre not in ids[cible]:
                 signale(page, f'lien vers {lien} : ancre introuvable')
@@ -191,7 +298,7 @@ def main():
 
     # Sitemap.
     jour = datetime.date.today().isoformat()
-    urls = [BASE if p == 'index.html' else BASE + p for p in pages if p not in HORS_SITEMAP]
+    urls = [adresse(p) for p in pages if os.path.basename(p) not in HORS_SITEMAP]
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')

@@ -34,7 +34,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 
 header{background:var(--navy);color:#fff}
 .top{max-width:1160px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px var(--serif)}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px var(--serif);margin-right:auto}
+/* Bouton de langue FR / ES, en haut à droite (sur téléphone, juste avant le bouton du menu) */
+.langs{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.12);font:700 13px/1 var(--sans);letter-spacing:.06em}
+.langs>*{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:32px;padding:0 10px;border-radius:999px;color:#fff;text-decoration:none}
+.langs a{opacity:.8}
+.langs a:hover{opacity:1;color:var(--yel)}
+.langs [aria-current]{background:var(--yel);color:var(--navy)}
+@media(max-width:720px){.top{column-gap:12px}.js .langs{order:1}.js .menu-btn{order:2}.js header nav{order:3}}
+@media(max-width:380px){.top{column-gap:8px}.logo{font-size:18px;gap:6px}.logo img{width:32px;height:32px}.langs>*{min-width:32px;padding:0 7px}}
 .dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%}
 nav{display:flex;flex-wrap:wrap;gap:0 20px}
 header nav a{color:#fff;text-decoration:none;padding:10px 0;font-weight:700;opacity:.85}

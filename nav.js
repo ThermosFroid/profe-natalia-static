@@ -1,3 +1,7 @@
+// Langue de la page : les pages de es/ portent <html lang="es">. Les scripts d'exercices
+// choisissent leurs textes (consignes, corrections) d'après cette langue.
+window.ES = document.documentElement.lang === 'es';
+
 // Menu sur téléphone : le bouton à trois traits déplie ou replie le menu.
 {
 const btn = document.querySelector('.menu-btn');
@@ -6,7 +10,7 @@ if(btn && menu){
   const set = open => {
     menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open);
-    btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    btn.setAttribute('aria-label', ES ? (open ? 'Cerrar el menú' : 'Abrir el menú') : (open ? 'Fermer le menu' : 'Ouvrir le menu'));
   };
   btn.addEventListener('click', () => set(!menu.classList.contains('open')));
   // Un lien vers une ancre de la même page ne recharge rien : on referme le menu.
@@ -29,13 +33,13 @@ document.querySelectorAll('.has-sub').forEach(li => {
 }
 
 // Message de correction des exercices, construit sans HTML injecté.
-// parts : [[classe, texte], …] avec les classes lead (exclamation), es (mot espagnol), sep (flèche).
+// parts : [[classe, texte], …] avec les classes lead (exclamation), es (mot espagnol), fr (traduction française), sep (flèche).
 window.feedback = (el, kind, parts) => {
   el.className = 'msg ' + kind;
   el.replaceChildren(...parts.map(([cls, txt]) => {
     const s = document.createElement('span');
     if(cls) s.className = cls;
-    if(cls === 'es') s.lang = 'es';
+    if(cls === 'es' || cls === 'fr') s.lang = cls;
     s.textContent = txt;
     return s;
   }));
@@ -70,12 +74,12 @@ window.voz = (() => {
   };
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
   // texte : une chaîne, ou une fonction qui renvoie le texte au moment du clic.
-  const btn = (texte, label = 'Écouter') => {
+  const btn = (texte, label = ES ? 'Escuchar' : 'Écouter') => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'voz'; b.hidden = !ok;
     b.innerHTML = ICON;
     b.title = label;
-    b.setAttribute('aria-label', label + ' en espagnol');
+    b.setAttribute('aria-label', ES ? label : label + ' en espagnol');
     b.addEventListener('click', e => { e.stopPropagation(); speak(typeof texte === 'function' ? texte() : texte); });
     return b;
   };

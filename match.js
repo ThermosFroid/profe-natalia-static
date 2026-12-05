@@ -123,6 +123,9 @@ SETS.cuerpo = [
   {w:'el brazo', fr:'le bras', svg:`<path d="M6 64h28c6-12 22-14 30-6l2-28h20l-2 38c0 14-10 22-24 22H6z" fill="${SK}" ${S}/><rect x="62" y="10" width="28" height="24" rx="9" fill="${SK}" ${S}/><path d="M66 22h20M66 28h20" stroke="#D99A6C" stroke-width="2.5" stroke-linecap="round"/><path d="M36 66q14-8 26 2" fill="none" stroke="#D99A6C" stroke-width="3" stroke-linecap="round"/><path d="M6 64v26" stroke="#3465A4" stroke-width="8"/>`}
 ];
 
+// Version espagnole (pages de es/) : consignes en espagnol, la traduction française reste en aide.
+const ES = document.documentElement.lang === 'es';
+const T = (fr, es) => ES ? es : fr;
 const board = document.getElementById('board');
 const bank = document.getElementById('bank');
 const status = document.getElementById('status');
@@ -135,7 +138,7 @@ const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ con
 function setup(){
   placed = 0; errors = 0; selected = null;
   board.innerHTML = shuffle(ITEMS).map(it => `
-    <button type="button" class="pic" data-w="${it.w}" aria-label="Image : ${it.fr}. Déposer un mot ici">
+    <button type="button" class="pic" data-w="${it.w}" aria-label="${T(`Image : ${it.fr}. Déposer un mot ici`, `Imagen: ${it.fr}. Suelta una palabra aquí`)}">
       <svg viewBox="0 0 100 100" aria-hidden="true">${it.svg}</svg>
       <span class="slot">?</span>
     </button>`).join('');
@@ -150,18 +153,18 @@ function setup(){
     w.addEventListener('click', () => select(w));
   });
   update();
-  say('Glissez un mot sur son image, ou touchez un mot puis l\'image.');
+  say(T('Glissez un mot sur son image, ou touchez un mot puis l\'image.', 'Arrastra cada palabra a su imagen, o toca una palabra y luego la imagen.'));
 }
 
 function say(t){ feedback(status, 'info', [['', t]]); }
-function update(){ scoreEl.textContent = `${placed} / ${ITEMS.length} · ${errors} erreur${errors > 1 ? 's' : ''}`; }
+function update(){ scoreEl.textContent = `${placed} / ${ITEMS.length} · ` + (ES ? `${errors} error${errors === 1 ? '' : 'es'}` : `${errors} erreur${errors > 1 ? 's' : ''}`); }
 
 function select(w){
   if(w.disabled) return;
   if(w.dataset.dragged){ delete w.dataset.dragged; return; } // le clic qui suit un glisser
   if(selected) selected.classList.remove('sel');
   selected = selected === w ? null : w;
-  if(selected){ selected.classList.add('sel'); feedback(status, 'info', [['es', w.textContent], ['', 'choisi : touchez l\'image correspondante.']]); }
+  if(selected){ selected.classList.add('sel'); feedback(status, 'info', [['es', w.textContent], ['', T('choisi : touchez l\'image correspondante.', 'elegida: toca la imagen que corresponde.')]]); }
 }
 
 function drop(w, pic){
@@ -170,16 +173,16 @@ function drop(w, pic){
   if(w.dataset.w === pic.dataset.w){
     pic.classList.add('done');
     pic.querySelector('.slot').textContent = w.dataset.w;
-    pic.setAttribute('aria-label', `Trouvé : ${w.dataset.w}`);
+    pic.setAttribute('aria-label', T(`Trouvé : ${w.dataset.w}`, `Encontrada: ${w.dataset.w}`));
     w.disabled = true; w.classList.add('used');
     placed++;
-    feedback(status, 'good', [['lead', '¡Bien!'], ['es', w.dataset.w], ['sep', '→'], ['', ITEMS.find(it => it.w === w.dataset.w).fr]]);
+    feedback(status, 'good', [['lead', '¡Bien!'], ['es', w.dataset.w], ['sep', '→'], ['fr', ITEMS.find(it => it.w === w.dataset.w).fr]]);
     if(window.voz) voz.speak(w.dataset.w);
     if(placed === ITEMS.length) finish();
   } else {
     errors++;
     pic.classList.remove('no'); void pic.offsetWidth; pic.classList.add('no');
-    feedback(status, 'bad', [['lead', 'No'], ['es', w.dataset.w], ['', 'ne va pas sur cette image. Essayez encore.']]);
+    feedback(status, 'bad', [['lead', 'No'], ['es', w.dataset.w], ['', T('ne va pas sur cette image. Essayez encore.', 'no va en esta imagen. Inténtalo otra vez.')]]);
   }
   update();
 }
@@ -225,7 +228,7 @@ function cleanup(){
 }
 
 function finish(){
-  const msg = errors === 0 ? '¡Excelente! Tout juste du premier coup.' : errors <= 3 ? '¡Muy bien! Toutes les paires sont trouvées.' : 'Toutes les paires sont trouvées. Recommencez pour faire moins d\'erreurs !';
+  const msg = errors === 0 ? T('¡Excelente! Tout juste du premier coup.', '¡Excelente! Todo bien al primer intento.') : errors <= 3 ? T('¡Muy bien! Toutes les paires sont trouvées.', '¡Muy bien! Encontraste todas las parejas.') : T('Toutes les paires sont trouvées. Recommencez pour faire moins d\'erreurs !', 'Encontraste todas las parejas. ¡Vuelve a empezar para cometer menos errores!');
   feedback(status, 'good', [['', msg]]);
   document.getElementById('done').hidden = false;
   bank.hidden = true;
