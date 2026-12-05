@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Profe Natalia">
+  <!-- Bulle de parole jaune : on parle espagnol -->
+  <path d="M32 4C16.5 4 5 14.6 5 28c0 7.4 3.5 13.9 9.1 18.3L11 58l13.3-6.6c2.4.6 5 .9 7.7.9 15.5 0 27-10.6 27-24.3S47.5 4 32 4z" fill="#FFD428"/>
+  <!-- Ñ : la lettre de l'espagnol, et le N de Natalia -->
+  <text x="32" y="41" text-anchor="middle" font-family="Cambria, Caladea, 'Noto Serif', Georgia, serif" font-weight="700" font-size="30" fill="#22304A">N</text>
+  <path d="M22.5 15.2c2.2-2.6 4.6-2.6 7-1.1 2.6 1.6 5 1.7 7.4-.9" fill="none" stroke="#22304A" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Les ronds bleu et rouge de la charte -->
+  <circle cx="54" cy="52" r="6" fill="#3465A4"/>
+  <circle cx="44.5" cy="58.5" r="3.5" fill="#BF2E00"/>
+</svg>

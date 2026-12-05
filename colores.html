@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los colores – Profe Natalia</title>
+<meta name="description" content="Exercice de vocabulaire espagnol : associez le nom de chaque couleur à sa tache de peinture.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<div class="top">
+<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
+<nav aria-label="Navigation principale">
+<a href="index.html">Accueil</a>
+<a href="a-propos.html">À propos</a>
+<a href="cours.html">Cours</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><div class="subgrp"><span class="subcat">Conjugaison</span><a href="conjugacion.html#present">Le présent<small>Verbes réguliers et irréguliers · A1–A2</small></a></div><div class="subgrp"><span class="subcat">Grammaire</span><a href="gramatica.html#serestar">Ser ou estar ?<small>Les deux verbes « être » · A2–B1</small></a></div><div class="subgrp"><span class="subcat">Prononciation</span><a href="pronunciacion.html#silabas">Las sílabas<small>Compter et séparer les syllabes · A1</small></a></div><div class="subgrp"><span class="subcat">Vocabulaire</span><a href="numeros.html">Los números<small>Les nombres de 0 à 100 · A1</small></a><a href="colores.html" aria-current="page">Los colores<small>Les couleurs · glisser-déposer · A1</small></a><a href="saludos.html">Los saludos<small>Saluer · relier les traductions · A1</small></a></div><div class="subgrp"><span class="subcat">Situations</span><a href="restaurante.html">En el restaurante<small>Vocabulaire, phrases et dialogue · A1–A2</small></a><a href="aeropuerto.html">En el aeropuerto<small>Vocabulaire, phrases et dialogue · A1–A2</small></a></div></div></div>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="dark phead">
+<div class="wrap">
+<div class="eyebrow">Vocabulario · A1</div>
+<h1>Los colores</h1>
+<p>Glissez chaque mot sur la bonne couleur. Sur téléphone, touchez un mot puis la couleur.</p>
+</div>
+</section>
+<section class="ex-band">
+<div class="wrap resto">
+<div class="rhead">
+<h2 style="font-size:26px">La paleta</h2>
+<span id="score" aria-live="polite"></span>
+</div>
+<div class="board" id="board" data-set="colores"></div>
+<p id="status" aria-live="polite"></p>
+<div class="bank" id="bank" aria-label="Mots à placer"></div>
+<div class="donebox" id="done" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminé</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Qué colorido!</b><span>Vous connaissez maintenant les couleurs de base.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn b" id="again" type="button">Recommencer</button><a class="btn y" href="exercices.html">Autres exercices</a></span>
+</div>
+<p class="note">Astuce : la couleur s'accorde avec le nom quand elle finit par -o. On dit <span lang="es">un coche rojo</span> mais <span lang="es">una mesa roja</span>. <span lang="es">Naranja</span> et <span lang="es">rosa</span>, eux, ne changent pas.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>© Profe Natalia · profenatalia.fr</span>
+<a href="mentions-legales.html">Mentions légales</a>
+<span>Aucun cookie de suivi.</span>
+</div>
+</footer>
+<script src="nav.js"></script>
+<script src="match.js"></script>
+</body>
+</html>

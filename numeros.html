@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los números – Profe Natalia</title>
+<meta name="description" content="Exercice d'espagnol sur les nombres de 0 à 100 : retrouvez sur la grille le nombre annoncé en lettres.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<div class="top">
+<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
+<nav aria-label="Navigation principale">
+<a href="index.html">Accueil</a>
+<a href="a-propos.html">À propos</a>
+<a href="cours.html">Cours</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><div class="subgrp"><span class="subcat">Conjugaison</span><a href="conjugacion.html#present">Le présent<small>Verbes réguliers et irréguliers · A1–A2</small></a></div><div class="subgrp"><span class="subcat">Grammaire</span><a href="gramatica.html#serestar">Ser ou estar ?<small>Les deux verbes « être » · A2–B1</small></a></div><div class="subgrp"><span class="subcat">Prononciation</span><a href="pronunciacion.html#silabas">Las sílabas<small>Compter et séparer les syllabes · A1</small></a></div><div class="subgrp"><span class="subcat">Vocabulaire</span><a href="numeros.html" aria-current="page">Los números<small>Les nombres de 0 à 100 · A1</small></a><a href="colores.html">Los colores<small>Les couleurs · glisser-déposer · A1</small></a><a href="saludos.html">Los saludos<small>Saluer · relier les traductions · A1</small></a></div><div class="subgrp"><span class="subcat">Situations</span><a href="restaurante.html">En el restaurante<small>Vocabulaire, phrases et dialogue · A1–A2</small></a><a href="aeropuerto.html">En el aeropuerto<small>Vocabulaire, phrases et dialogue · A1–A2</small></a></div></div></div>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="dark phead">
+<div class="wrap">
+<div class="eyebrow">Números · A1</div>
+<h1>Los números</h1>
+<p>Un nombre s'affiche en toutes lettres : touchez-le sur la grille. Attention aux pièges comme quince et cincuenta !</p>
+</div>
+</section>
+<section class="ex-band">
+<div class="wrap resto">
+<div class="loto">
+<div class="call" aria-live="polite">
+<div class="eyebrow">Lotería</div>
+<p id="prompt" lang="es"></p>
+<button class="btn y say" id="say" type="button" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Écouter</button>
+<span id="nscore"></span>
+</div>
+<div class="grid" id="grid" aria-label="Grille de nombres"></div>
+</div>
+<p id="nstatus" aria-live="polite"></p>
+<div class="donebox" id="ndone" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminé</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Bingo!</b><span>Les dix nombres sont trouvés.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn b" id="nagain" type="button">Nouvelle grille</button><a class="btn y" href="exercices.html">Autres exercices</a></span>
+</div>
+<p class="note">Astuce : de 16 à 29 on écrit en un seul mot (<span lang="es">dieciséis, veintidós</span>) ; à partir de 31, avec « y » (<span lang="es">treinta y uno</span>).</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>© Profe Natalia · profenatalia.fr</span>
+<a href="mentions-legales.html">Mentions légales</a>
+<span>Aucun cookie de suivi.</span>
+</div>
+</footer>
+<script src="nav.js"></script>
+<script src="numeros.js"></script>
+</body>
+</html>

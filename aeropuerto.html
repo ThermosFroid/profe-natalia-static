@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En el aeropuerto – Profe Natalia</title>
+<meta name="description" content="Exercices d'espagnol pour l'aéroport : vocabulaire du voyage, phrases utiles et dialogue à l'enregistrement.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<div class="top">
+<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
+<nav aria-label="Navigation principale">
+<a href="index.html">Accueil</a>
+<a href="a-propos.html">À propos</a>
+<a href="cours.html">Cours</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><div class="subgrp"><span class="subcat">Conjugaison</span><a href="conjugacion.html#present">Le présent<small>Verbes réguliers et irréguliers · A1–A2</small></a></div><div class="subgrp"><span class="subcat">Grammaire</span><a href="gramatica.html#serestar">Ser ou estar ?<small>Les deux verbes « être » · A2–B1</small></a></div><div class="subgrp"><span class="subcat">Prononciation</span><a href="pronunciacion.html#silabas">Las sílabas<small>Compter et séparer les syllabes · A1</small></a></div><div class="subgrp"><span class="subcat">Vocabulaire</span><a href="numeros.html">Los números<small>Les nombres de 0 à 100 · A1</small></a><a href="colores.html">Los colores<small>Les couleurs · glisser-déposer · A1</small></a><a href="saludos.html">Los saludos<small>Saluer · relier les traductions · A1</small></a></div><div class="subgrp"><span class="subcat">Situations</span><a href="restaurante.html">En el restaurante<small>Vocabulaire, phrases et dialogue · A1–A2</small></a><a href="aeropuerto.html" aria-current="page">En el aeropuerto<small>Vocabulaire, phrases et dialogue · A1–A2</small></a></div></div></div>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="dark phead">
+<div class="wrap">
+<div class="eyebrow">Situación · A1–A2</div>
+<h1>En el aeropuerto</h1>
+<p>Quatre exercices pour prendre l'avion : les objets du voyage, les phrases du passager et de l'agent, puis un dialogue à l'enregistrement.</p>
+</div>
+</section>
+<section class="ex-band">
+<div class="wrap">
+<nav class="tabs" aria-label="Exercices de la page"><a href="#vocab">Vocabulario</a><a href="#quien-b">¿Quién lo dice?</a><a href="#orden-b">Ordena la frase</a><a href="#dialogo-b">El diálogo</a></nav>
+<div class="exlist" style="margin-top:40px">
+<div class="exblock wide" id="vocab">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 1</div>
+<h2>Vocabulario</h2>
+<p>Glissez chaque mot sur l'objet du voyage. Sur téléphone, touchez un mot puis l'image.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="rhead"><b style="font:700 20px var(--serif);color:var(--navy)">El viaje</b><span id="score" aria-live="polite"></span></div>
+<div class="board" id="board" data-set="aeropuerto"></div>
+<p id="status" aria-live="polite"></p>
+<div class="bank" id="bank" aria-label="Mots à placer"></div>
+<div class="donebox" id="done" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminé</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Buen viaje!</b><span>Vous connaissez maintenant le vocabulaire de l'aéroport.</span></span>
+<span><button class="btn b" id="again" type="button">Recommencer</button></span>
+</div>
+<p class="note">Astuce : <span lang="es">el avión</span> et <span lang="es">el pasaporte</span> sont masculins, <span lang="es">la maleta</span> et <span lang="es">la ventanilla</span> féminins.</p>
+</div>
+</div>
+<div class="exblock" id="quien-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 2</div>
+<h2>¿Quién lo dice?</h2>
+<p>Le passager ou l'agent de la compagnie ? Pour chaque phrase, choisissez qui la dit.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="quien" style="display:flex;flex-direction:column;gap:16px"></div><p id="quien-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="orden-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 3</div>
+<h2>Ordena la frase</h2>
+<p>Touchez les mots dans le bon ordre pour reconstruire la phrase.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="orden" style="display:flex;flex-direction:column;gap:16px"></div><p id="orden-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="dialogo-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 4</div>
+<h2>El diálogo</h2>
+<p>Vous êtes au comptoir d'enregistrement : répondez à l'agent, du passeport à la porte d'embarquement.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="chat" id="chat" aria-live="polite"></div><div id="dialogo-opts"></div><button class="btn b" id="dialogo-again" type="button" hidden style="align-self:flex-start">Recommencer le dialogue</button><p id="dialogo-msg" aria-live="polite"></p>
+</div>
+</div>
+</div>
+<p class="note" style="margin-top:40px">En Colombie, la carte d'embarquement est <span lang="es">el pasabordo</span> et le billet <span lang="es">el tiquete</span> ; en Espagne, on dit <span lang="es">la tarjeta de embarque</span> et <span lang="es">el billete</span>.</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>© Profe Natalia · profenatalia.fr</span>
+<a href="mentions-legales.html">Mentions légales</a>
+<span>Aucun cookie de suivi.</span>
+</div>
+</footer>
+<script src="nav.js"></script>
+<script src="aero-data.js"></script>
+<script src="match.js"></script>
+<script src="situacion.js"></script>
+</body>
+</html>
