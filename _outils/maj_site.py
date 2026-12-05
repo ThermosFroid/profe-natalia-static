@@ -45,7 +45,7 @@ EXERCICES = [
     ('grammaire', 'Grammaire', 'Ser ou estar, por ou para, phrases avec si'),
     ('prononciation', 'Prononciation', 'Syllabes, accent tonique, r et rr'),
     ('vocabulaire', 'Vocabulaire', 'Mots du quotidien, expressions colombiennes'),
-    ('situations', 'Situations', 'Restaurant, aéroport, marché, hôtel'),
+    ('situations', 'Situations', 'Restaurant, hôtel, médecin, entretien…'),
 ]
 
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.

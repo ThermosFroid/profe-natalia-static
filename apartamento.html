@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscando apartamento – Profe Natalia</title>
+<meta name="description" content="Exercices d'espagnol pour louer un appartement, niveau B1 : vocabulaire du logement, phrases utiles et dialogue avec la propriétaire.">
+<!-- partage -->
+<link rel="canonical" href="https://thermosfroid.github.io/profe-natalia-static/apartamento.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Profe Natalia">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Buscando apartamento – Profe Natalia">
+<meta property="og:description" content="Exercices d&#x27;espagnol pour louer un appartement, niveau B1 : vocabulaire du logement, phrases utiles et dialogue avec la propriétaire.">
+<meta property="og:url" content="https://thermosfroid.github.io/profe-natalia-static/apartamento.html">
+<meta property="og:image" content="https://thermosfroid.github.io/profe-natalia-static/assets/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Profe Natalia, cours d'espagnol avec une prof colombienne">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<!-- /partage -->
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4f1711d1">
+</head>
+<body>
+
+<header>
+<script>document.documentElement.classList.add('js')</script>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="top">
+<a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+<nav id="menu-principal" aria-label="Navigation principale">
+<a href="index.html">Accueil</a>
+<a href="a-propos.html">À propos</a>
+<a href="cours.html">Cours</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugaison<small>Temps du passé, subjonctif, conditionnel</small></a><a href="exercices.html#grammaire">Grammaire<small>Ser ou estar, por ou para, phrases avec si</small></a><a href="exercices.html#prononciation">Prononciation<small>Syllabes, accent tonique, r et rr</small></a><a href="exercices.html#vocabulaire">Vocabulaire<small>Mots du quotidien, expressions colombiennes</small></a><a href="exercices.html#situations">Situations<small>Restaurant, hôtel, médecin, entretien…</small></a></div></div>
+<a href="contact.html">Contact</a>
+</nav>
+</div>
+</header>
+
+<main id="contenu">
+<section class="dark phead">
+<div class="wrap">
+<div class="eyebrow">Situación · B1</div>
+<h1>Buscando apartamento</h1>
+<p>Quatre exercices pour louer un logement : le vocabulaire de l'appartement, les phrases du locataire et de la propriétaire, puis une visite jusqu'à la signature du bail.</p>
+</div>
+</section>
+<section class="ex-band">
+<div class="wrap">
+<nav class="tabs" aria-label="Exercices de la page"><a href="#vocab">Vocabulario</a><a href="#quien-b">¿Quién lo dice?</a><a href="#orden-b">Ordena la frase</a><a href="#dialogo-b">El diálogo</a></nav>
+<div class="exlist" style="margin-top:40px">
+<div class="exblock wide" id="vocab">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 1</div>
+<h2>Vocabulario</h2>
+<p>Glissez chaque mot sur le bon élément de l'appartement. Sur téléphone, touchez un mot puis l'image.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="rhead"><b style="font:700 20px var(--serif);color:var(--navy)">El apartamento</b><span id="score" aria-live="polite"></span></div>
+<div class="board" id="board" data-set="apartamento"></div>
+<p id="status" aria-live="polite"></p>
+<div class="bank" id="bank" aria-label="Mots à placer"></div>
+<div class="donebox" id="done" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminé</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Bienvenido a casa!</b><span>Vous connaissez maintenant le vocabulaire du logement.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn b" id="again" type="button">Recommencer</button><a class="btn y" href="#quien-b">Exercice suivant</a></span>
+</div>
+<p class="note"><span lang="es">La cocina</span> est la pièce (la cuisine) ; l'appareil pour cuisiner s'appelle <span lang="es">la estufa</span> en Colombie.</p>
+</div>
+</div>
+<div class="exblock" id="quien-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 2</div>
+<h2>¿Quién lo dice?</h2>
+<p>Le futur locataire ou la propriétaire ? Pour chaque phrase, choisissez qui la dit.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="quien" style="display:flex;flex-direction:column;gap:16px"></div><p id="quien-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="orden-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 3</div>
+<h2>Ordena la frase</h2>
+<p>Touchez les mots dans le bon ordre pour reconstruire la phrase.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div id="orden" style="display:flex;flex-direction:column;gap:16px"></div><p id="orden-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="dialogo-b">
+<div class="ex-side">
+<div class="eyebrow" style="margin:0">Ejercicio 4</div>
+<h2>El diálogo</h2>
+<p>Vous visitez un appartement : répondez à la propriétaire, de la visite jusqu'à la remise des clés.</p>
+</div>
+<div class="card ex" style="gap:16px">
+<div class="chat" id="chat" aria-live="polite"></div><div id="dialogo-opts"></div><button class="btn b" id="dialogo-again" type="button" hidden style="align-self:flex-start">Recommencer le dialogue</button><p id="dialogo-msg" aria-live="polite"></p>
+</div>
+</div>
+</div>
+<p class="note" style="margin-top:40px">En Colombie, le loyer se dit <span lang="es">el arriendo</span> (en Espagne, <span lang="es">el alquiler</span>), le placard <span lang="es">el clóset</span> (<span lang="es">el armario</span>), les charges <span lang="es">la administración</span> et les factures d'eau, d'électricité et de gaz <span lang="es">los servicios</span>. Meublé se dit <span lang="es">amoblado</span> (<span lang="es">amueblado</span> en Espagne).</p>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<span>© Profe Natalia · profenatalia.fr</span>
+<a href="mentions-legales.html">Mentions légales</a>
+<span>Aucun cookie de suivi.</span>
+</div>
+</footer>
+<script src="nav.js?v=961a6253"></script>
+<script src="apartamento-data.js?v=d1ea9ca3"></script>
+<script src="match.js?v=91928599"></script>
+<script src="situacion.js?v=a4c91f11"></script>
+</body>
+</html>
