@@ -30,7 +30,7 @@ import re
 import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = 'https://thermosfroid.github.io/profe-natalia-static/'
+BASE = 'https://profenatalia.fr/'
 
 # Les deux langues du site. Les pages espagnoles sont dans es/, avec les mêmes
 # noms de fichiers que les pages françaises : le bouton FR / ES passe de l'une à l'autre.
