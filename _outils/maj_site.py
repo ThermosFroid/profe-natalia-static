@@ -10,6 +10,7 @@ et du dossier es/ (en espagnol, mêmes noms de fichiers) :
      rubrique en cours (aria-current) ;
   2. réécrit le bloc « partage » (aperçu WhatsApp / Facebook, adresse canonique,
      icônes PNG) à partir du <title> et de la description de chaque page,
+     ajoute le script de mesure d'audience Umami (UMAMI ci-dessous),
      et ajoute l'ancre #contenu sur <main> pour le lien « Aller au contenu » ;
   3. met sur chaque CSS et JS local un numéro de version tiré de son contenu
      (?v=...), pour que les navigateurs rechargent un fichier dès qu'il change ;
@@ -92,6 +93,10 @@ TEXTES = {
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
 SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
 HORS_SITEMAP = {'404.html'}
+
+# Mesure d'audience Umami (sans cookie). data-domains : rien n'est compté en local.
+UMAMI = ('<script defer src="https://cloud.umami.is/script.js" '
+         'data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr"></script>')
 
 
 def langue(chemin):
@@ -207,6 +212,7 @@ def partage(chemin, h):
 <link rel="apple-touch-icon" href="{pre}assets/icone-180.png">
 <link rel="preload" href="{pre}assets/polices/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{pre}assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+{UMAMI}
 <!-- /partage -->'''
 
 

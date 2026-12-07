@@ -11,7 +11,7 @@ python3 _outils/maj_site.py
 Le script met à jour toutes les pages `.html`, en français (racine) et en espagnol (`es/`) :
 
 - **le menu et le pied de page**, identiques partout dans chaque langue, avec la rubrique en cours mise en avant, et le **bouton FR / ES** en haut à droite ;
-- **l'aperçu de partage** (WhatsApp, Facebook) à partir du titre et de la description de chaque page, et les liens `hreflang` qui indiquent à Google la version de l'autre langue ;
+- **l'aperçu de partage** (WhatsApp, Facebook) à partir du titre et de la description de chaque page, et les liens `hreflang` qui indiquent à Google la version de l'autre langue, ainsi que le script de mesure d'audience Umami (constante `UMAMI`) ;
 - **le numéro de version des CSS et JS** (`?v=…`), calculé à partir du contenu de chaque fichier : un fichier modifié est rechargé par les navigateurs, un fichier inchangé reste en cache ;
 - **`sitemap.xml`**, avec toutes les pages des deux langues sauf la 404.
 
