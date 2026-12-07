@@ -32,7 +32,7 @@ Le bouton FR / ES passe de l'une à l'autre. Une modification de texte se fait d
 
 Le menu est décrit en haut de `maj_site.py`, en français et en espagnol :
 
-- `MENU` : les liens principaux (Accueil, À propos, Cours, Exercices, Contact) ;
+- `MENU` : les liens principaux (Accueil, À propos, Cours, Tarifs, Exercices, Contact) ;
 - `EXERCICES` : les catégories du sous-menu « Exercices », chacune liée à sa section de `exercices.html`.
 
 Modifier la liste dans les deux langues, puis relancer le script : toutes les pages sont mises à jour.
