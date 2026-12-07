@@ -107,7 +107,9 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .res h2{color:#fff;font-size:clamp(30px,4vw,44px)}
 .res .big{font:700 clamp(54px,7vw,80px)/1 var(--serif);color:var(--yel)}
 .res p{font-size:18px;color:#E8EEF7;margin-top:10px}
-.plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;flex:1 1 320px}
+.res-txt{flex:1 1 360px}
+.plats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1 1 420px}
+.plats .btn{padding:0 12px}
 
 .faq .wrap{max-width:840px}
 details{background:#fff;border-radius:10px;padding:16px 20px;margin-top:12px;box-shadow:0 1px 3px rgba(34,48,74,.08)}
