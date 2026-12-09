@@ -47,6 +47,7 @@ MENU = {
         ('tarifs.html', 'Tarifs'),
         ('exercices.html', 'Exercices'),
         ('contact.html', 'Contact'),
+        ('espace.html', 'Espace élève'),
     ],
     'es': [
         ('index.html', 'Inicio'),
@@ -55,6 +56,7 @@ MENU = {
         ('tarifs.html', 'Tarifas'),
         ('exercices.html', 'Ejercicios'),
         ('contact.html', 'Contacto'),
+        ('espace.html', 'Mi espacio'),
     ],
 }
 
@@ -91,8 +93,14 @@ TEXTES = {
 }
 
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
-SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
+SANS_RUBRIQUE = {'mentions-legales.html', '404.html', 'admin.html'}
 HORS_SITEMAP = {'404.html'}
+# Pages normales (menu, aperçu de partage…) mais absentes du sitemap (elles portent aussi <meta name="robots" content="noindex">).
+NON_INDEXEES = {'espace.html', 'admin.html'}
+
+# Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
+# mais envoyé vers Firebase par _outils/publier-exercices.html. Sert ici à vérifier les pages.
+CONTENU = '_prive/contenu'
 
 # Mesure d'audience Umami (sans cookie). data-domains : rien n'est compté en local.
 UMAMI = ('<script defer src="https://cloud.umami.is/script.js" '
@@ -224,6 +232,27 @@ def version(fichier, cache={}):
     return cache[fichier]
 
 
+def versions_modules():
+    """Les modules JavaScript (espace.js, admin.js…) s'importent entre eux (from './firebase.js') :
+    on met aussi un numéro de version sur ces imports. On recommence tant que quelque chose change,
+    car le numéro d'un module dépend de ceux qu'il importe."""
+    modifies = set()
+    for _ in range(5):
+        change = False
+        for js in sorted(glob.glob('*.js')):
+            avant = open(js, encoding='utf-8').read()
+            def avec_version(m):
+                return f"{m[1]}./{m[2]}?v={hashlib.sha1(open(m[2], 'rb').read()).hexdigest()[:8]}{m[3]}"
+            apres = re.sub(r"(from ')\./([\w-]+\.js)(?:\?v=\w+)?(')", avec_version, avant)
+            if apres != avant:
+                open(js, 'w', encoding='utf-8').write(apres)
+                modifies.add(js)
+                change = True
+        if not change:
+            return sorted(modifies)
+    sys.exit('versions des modules : les imports tournent en rond.')
+
+
 def remplace_un(motif, nouveau, texte, page, quoi):
     resultat, n = re.subn(motif, lambda _: nouveau, texte, count=1, flags=re.S)
     if n != 1:
@@ -234,7 +263,7 @@ def remplace_un(motif, nouveau, texte, page, quoi):
 def main():
     os.chdir(RACINE)
     pages = sorted(glob.glob('*.html')) + sorted(glob.glob('es/*.html'))
-    modifiees = []
+    modifiees = versions_modules()
     problemes = {}  # message -> pages concernées
     signale = lambda page, msg: problemes.setdefault(msg, []).append(page)
     ids = {}
@@ -279,7 +308,8 @@ def main():
                 signale(page, f'pas de version {TEXTES[l]["nom"].lower()} ({DOSSIER[l]}{nom})')
 
     # Vérifications : liens internes, ancres, exercices appelés.
-    exos = open('exercices.js', encoding='utf-8').read() + open('match.js', encoding='utf-8').read()
+    prive = os.path.isdir(CONTENU)
+    exos = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(CONTENU + '/*.js')) if prive else ''
     for page in pages:
         h = open(page, encoding='utf-8').read()
         if os.path.basename(page) == '404.html':
@@ -297,16 +327,20 @@ def main():
                 signale(page, f'lien vers {lien} : page introuvable')
             elif ancre and ancre not in ids[cible]:
                 signale(page, f'lien vers {lien} : ancre introuvable')
+        if not prive:
+            continue
         for cle in re.findall(r'data-exo="(\w+)"', h):
             if not re.search(rf'\b{cle}: \[', exos):
-                signale(page, f'exercice « {cle} » absent de exercices.js')
+                signale(page, f'exercice « {cle} » absent de {CONTENU}/exos.js')
         for cle in re.findall(r'data-set="(\w+)"', h):
             if f'SETS.{cle} =' not in exos:
-                signale(page, f'jeu d\'images « {cle} » absent de match.js')
+                signale(page, f'jeu d\'images « {cle} » absent de {CONTENU}/images.js')
+            if 'id="quien"' in h and f'situaciones.{cle} =' not in exos:
+                signale(page, f'situation « {cle} » absente de {CONTENU}/situacion-{cle}.js')
 
     # Sitemap.
     jour = datetime.date.today().isoformat()
-    urls = [adresse(p) for p in pages if os.path.basename(p) not in HORS_SITEMAP]
+    urls = [adresse(p) for p in pages if os.path.basename(p) not in HORS_SITEMAP | NON_INDEXEES]
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
@@ -315,6 +349,8 @@ def main():
         modifiees.append('sitemap.xml')
 
     print(f'{len(pages)} pages vues, {len(modifiees)} fichiers modifiés' + (' : ' + ', '.join(modifiees) if modifiees else '.'))
+    if not prive:
+        print(f'(dossier {CONTENU} absent : contenu des exercices non vérifié)')
     if problemes:
         print('\nÀ corriger :')
         for msg, ou in problemes.items():

@@ -24,8 +24,8 @@ Le bouton FR / ES passe de l'une à l'autre. Une modification de texte se fait d
 
 - Les pages de `es/` portent `<html lang="es">` et appellent les fichiers communs avec `../` (`../style.css`, `../assets/…`, `../exercices.js`).
 - Les scripts d'exercices sont communs aux deux langues : ils lisent la langue de la page et choisissent leurs textes.
-  - `exercices.js` : chaque question peut avoir un objet `es:{…}` qui remplace ses champs en espagnol (`why`, et `fr` quand l'indice n'est pas une traduction). Sans `es.fr`, l'indice reste la traduction française.
-  - fichiers `*-data.js` des situations : `whoHintEs`, `toWhoEs`, l'indice espagnol en 5e élément de chaque phrase de `quien`, l'explication espagnole en 3e élément de chaque mauvaise réponse du dialogue.
+  - questions de `exercices.js` (dans `_prive/contenu/exos.js`) : chaque question peut avoir un objet `es:{…}` qui remplace ses champs en espagnol (`why`, et `fr` quand l'indice n'est pas une traduction). Sans `es.fr`, l'indice reste la traduction française.
+  - situations (`_prive/contenu/situacion-*.js`) : `whoHintEs`, `toWhoEs`, l'indice espagnol en 5e élément de chaque phrase de `quien`, l'explication espagnole en 3e élément de chaque mauvaise réponse du dialogue.
 - La 404 n'existe qu'en français (GitHub Pages n'en sert qu'une).
 
 ## Modifier le menu
@@ -47,3 +47,52 @@ Les polices sont hébergées dans `assets/polices/` (licence SIL OFL 1.1, fichie
 Fraunces pour les titres, Nunito Sans pour le texte, Caveat pour la touche manuscrite de l'accueil.
 Elles ne contiennent que les caractères latins (français, espagnol). Le script ajoute dans chaque page
 le préchargement de Fraunces et de Nunito Sans.
+
+## Espace élève (Firebase)
+
+Les exercices sont réservés aux élèves connectés. Le site reste sur GitHub Pages ; les comptes, le contenu
+des exercices et les résultats sont dans Firebase (projet `profe-natalia`, formule gratuite Spark).
+
+- `firebase.js` : la connexion au projet (configuration publique, pas un secret).
+- `espace.js` : formulaire de connexion, ouverture des exercices, enregistrement des résultats. Chargé sur
+  toutes les pages d'exercices, sur `espace.html` (« Mon espace ») et `admin.html`.
+- `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats).
+- `firestore.rules` : les règles de sécurité, à copier dans la console (voir plus bas).
+- Les moteurs (`exercices.js`, `match.js`, `situacion.js`, `numeros.js`, `saludos.js`) sont publics mais
+  ne contiennent plus les questions : ils s'inscrivent dans `window.LANCEURS` et `espace.js` les lance avec
+  le contenu de la page lu dans Firestore (`contenu/<page>`).
+
+### Le contenu des exercices : `_prive/`
+
+Les questions, images et dialogues sont dans `_prive/contenu/` : ce dossier est **exclu du dépôt**
+(`.gitignore`), puisque le dépôt GitHub est public. **Il n'existe que sur cet ordinateur : le sauvegarder**
+(idéalement dans un dépôt GitHub *privé* à part).
+
+Après toute modification d'un exercice :
+
+1. lancer le serveur local, puis ouvrir `http://localhost:8765/_outils/publier-exercices.html` ;
+2. vérifier le tableau (« Tout est cohérent »), se connecter avec un compte administrateur, cliquer sur « Publier ».
+
+Ajouter un exercice : sa question dans `_prive/contenu/exos.js` (ou son jeu dans `images.js`, sa situation
+dans `situacion-<nom>.js`), son bloc dans la page (`data-exo`, `data-set`), puis `maj_site.py` et la publication.
+
+### Réglages dans la console Firebase (une fois)
+
+1. **Authentication > Mode de connexion** : « Adresse e-mail/Mot de passe » activé.
+   **Paramètres > Domaines autorisés** : `profenatalia.fr` (et `localhost`, présent par défaut).
+2. **Firestore Database > Règles** : coller le contenu de `firestore.rules`, puis « Publier ».
+3. **Comptes administrateurs** : *Authentication > Utilisateurs > Ajouter un utilisateur* (e-mail + mot de passe
+   provisoire), copier son « UID utilisateur », puis *Firestore > Commencer une collection* `admins`,
+   document dont l'ID est cet UID (un champ au choix, par exemple `nom`). Le mot de passe se change ensuite
+   avec « Mot de passe oublié ? » sur la page Espace élève.
+4. **Authentication > Modèles > Réinitialisation du mot de passe** : c'est l'e-mail que reçoit une nouvelle élève
+   (et celui du mot de passe oublié). Nom de l'expéditeur : `Profe Natalia`. Objet et texte conseillés :
+   « Profe Natalia : choisissez votre mot de passe » / « ¡Hola! Pour accéder aux exercices de Profe Natalia,
+   choisissez votre mot de passe en cliquant sur ce lien : %LINK% … Si vous n'avez rien demandé, ignorez ce message. »
+
+### Gestion des élèves
+
+Page `admin.html` (lien « Administration » une fois connecté) : ajouter une élève (nom, e-mail, langue de l'e-mail)
+crée son compte et lui envoie l'e-mail pour choisir son mot de passe. « Suspendre » coupe l'accès sans rien effacer ;
+« Supprimer » efface l'élève et ses résultats (son compte de connexion reste dans *Authentication*, à supprimer à la main).
+Les mentions légales annoncent une suppression des données un an après la fin des cours.

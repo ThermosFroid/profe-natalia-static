@@ -332,3 +332,46 @@ nav a[aria-current=page]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--ye
 .prix .pres{margin-top:8px;padding-top:8px;border-top:1px solid var(--sand);font-size:15px}.prix .pres b{font:700 20px var(--serif);color:var(--navy)}
 .prix .dep{font-size:13px;color:var(--grey)}
 .prix-note b{color:var(--navy)}
+
+/* Espace élève (espace.js) : connexion, barre de l'élève connectée, page Administration (admin.js) */
+/* Sur une page d'exercices, les exercices restent cachés tant que l'élève n'est pas connectée et que leur contenu n'est pas arrivé. */
+html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.phead):not(.acces){display:none}
+.acces{background:var(--sky)}
+.acces .wrap{padding-block:32px}
+.acces.connecte{background:var(--cream);border-bottom:1px solid var(--sand)}
+.acces.connecte .wrap{padding-block:12px}
+.acces-card{max-width:560px;gap:14px}
+.acces-card h2{font-size:clamp(24px,3vw,30px)}
+.login{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.login label,.ajout label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.login input,.ajout input,.ajout select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.login input:focus,.ajout input:focus,.ajout select:focus{border-color:var(--blue)}
+.login-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.login-btns .btn{margin-top:0}
+.lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
+.lien.rouge{color:var(--red)}
+.acces-msg:empty{display:none}
+.acces-msg{padding:10px 14px;border-radius:8px;font-weight:700}
+.acces-msg.ok{background:#E6F2E8;color:var(--ok)}
+.acces-msg.non{background:#F8E4DD;color:var(--red)}
+.acces-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;font-size:16px}
+.acces-barre > span{margin-right:auto}
+.acces-barre a{font-weight:700}
+/* Administration */
+.ajout{gap:16px;margin:20px 0 28px;max-width:none}
+.ajout .champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.ajout .btn{margin-top:0}
+.tab-wrap{overflow-x:auto;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(34,48,74,.08)}
+.tab{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+.tab th,.tab td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--sand);vertical-align:top}
+.tab th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--grey)}
+.tab tr:last-child td{border-bottom:0}
+.tab .actions{display:flex;flex-wrap:wrap;gap:4px 14px}
+.tab b.oui,.etat.oui{color:var(--ok)}
+.tab b.non,.etat.non{color:var(--red)}
+.etat{font-weight:700}
+.tab summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.erreurs{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px;min-width:240px}
+.erreurs s{color:var(--red)}
+.res-titre{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:12px 0 16px}
+#mes-resultats .tab{border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(34,48,74,.08)}

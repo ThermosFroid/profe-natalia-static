@@ -1,0 +1,58 @@
+// Règles de sécurité de la base Firestore du projet « profe-natalia ».
+// À copier dans la console Firebase : Firestore Database > Règles > Publier (voir _outils/LISEZMOI.md).
+//
+//   admins/{uid}        les comptes qui ont accès à la page Administration (créés à la main dans la console)
+//   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout
+//   contenu/{page}      le contenu des exercices de chaque page (envoyé par _outils/publier-exercices.html)
+//   resultats/{id}      un document par exercice terminé : élève, score, erreurs
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() { return request.auth != null; }
+    function email() { return request.auth.token.email.lower(); }
+    function admin() {
+      return connecte() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function eleve() {
+      return connecte() && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/eleves/$(email()))
+        && get(/databases/$(database)/documents/eleves/$(email())).data.actif == true;
+    }
+
+    match /admins/{uid} {
+      allow get: if connecte() && request.auth.uid == uid;
+    }
+
+    match /eleves/{mail} {
+      allow get: if admin() || (connecte() && email() == mail);
+      allow list, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
+        && request.resource.data.actif is bool
+        && mail == mail.lower();
+    }
+
+    match /contenu/{page} {
+      allow read: if admin() || eleve();
+      allow write: if admin();
+    }
+
+    match /resultats/{id} {
+      allow create: if (eleve() || admin())
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'page', 'cle', 'titre', 'score', 'total', 'erreurs', 'langue', 'date'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == email()
+        && request.resource.data.date == request.time
+        && request.resource.data.score is int && request.resource.data.total is int
+        && request.resource.data.total > 0 && request.resource.data.total <= 100
+        && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total
+        && request.resource.data.page is string && request.resource.data.page.size() <= 60
+        && request.resource.data.titre is string && request.resource.data.titre.size() <= 300
+        && request.resource.data.erreurs is list && request.resource.data.erreurs.size() <= 50;
+      allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      allow delete: if admin();
+    }
+  }
+}

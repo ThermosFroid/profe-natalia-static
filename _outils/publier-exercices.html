@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Publier les exercices – outil local</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  body{padding:32px max(4vw,16px);max-width:1000px;margin:0 auto}
+  h1{margin-bottom:12px} h2{font-size:24px;margin:32px 0 12px}
+  .ok{color:var(--ok)} .non{color:var(--red)}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--sand);vertical-align:top}
+  form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  label{display:flex;flex-direction:column;font-weight:700;font-size:14px;gap:4px}
+  input{min-height:44px;padding:0 12px;font:16px var(--sans);border:2px solid var(--sand);border-radius:8px}
+  #journal{white-space:pre-wrap;font:14px/1.5 monospace;background:#fff;padding:12px;border-radius:8px;min-height:2em}
+</style>
+</head>
+<body>
+<h1>Publier les exercices vers Firebase</h1>
+<p>Outil local : il lit le contenu des exercices dans <code>_prive/contenu/</code> et les pages du site, puis envoie
+un document par page dans Firestore (<code>contenu/&lt;page&gt;</code>). Ouvrir avec le serveur local
+(<code>http://localhost:8765/_outils/publier-exercices.html</code>), se connecter avec un compte administrateur, puis « Publier ».</p>
+
+<h2>1. Ce qui sera envoyé</h2>
+<div id="resume"><p class="muted">Lecture des fichiers…</p></div>
+
+<h2>2. Connexion (compte administrateur)</h2>
+<form id="login">
+  <label>Adresse e-mail<input type="email" name="email" autocomplete="username" required></label>
+  <label>Mot de passe<input type="password" name="mdp" autocomplete="current-password" required></label>
+  <button class="btn b" type="submit">Se connecter</button>
+</form>
+<p id="qui" class="muted"></p>
+
+<h2>3. Publication</h2>
+<button class="btn y" id="publier" type="button" disabled>Publier</button>
+<p style="margin-top:12px" id="journal"></p>
+
+<script type="module">
+import { auth, db, onAuthStateChanged, signInWithEmailAndPassword, doc, getDoc, setDoc, serverTimestamp } from '../firebase.js';
+
+const $ = s => document.querySelector(s);
+const journal = t => { $('#journal').textContent += t + '\n'; };
+let docs = null, erreurs = [];
+
+// 1. Charge tous les fichiers de _prive/contenu/ (la liste vient du serveur local).
+async function chargerContenu(){
+  const r = await fetch('../_prive/contenu/');
+  if(!r.ok) throw new Error('dossier _prive/contenu/ introuvable : ouvrir cette page avec le serveur local');
+  const fichiers = [...(await r.text()).matchAll(/href="([^"]+\.js)"/g)].map(m => m[1]);
+  window.CONTENU = {};
+  for(const f of fichiers){
+    await new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = '../_prive/contenu/' + f + '?t=' + Date.now();
+      s.onload = ok; s.onerror = () => ko(new Error('erreur dans ' + f));
+      document.head.append(s);
+    });
+  }
+  return {C: window.CONTENU, fichiers};
+}
+
+// 2. Les pages d'exercices : celles vers lesquelles pointe exercices.html et qui chargent espace.js.
+async function pagesExercices(){
+  const h = await (await fetch('../exercices.html')).text();
+  const noms = [...new Set([...h.matchAll(/href="([\w-]+)\.html[#"]/g)].map(m => m[1]))];
+  const pages = {};
+  for(const p of noms){
+    const t = await (await fetch('../' + p + '.html')).text();
+    if(/src="espace\.js/.test(t) && /window\.LANCEURS|src="(exercices|match|situacion|numeros|saludos)\.js/.test(t)) pages[p] = t;
+  }
+  return pages;
+}
+
+function construire(C, pages){
+  const out = {};
+  for(const [p, h] of Object.entries(pages)){
+    const d = {};
+    const exos = [...h.matchAll(/data-exo="(\w+)"/g)].map(m => m[1]);
+    if(exos.length){
+      d.exos = {};
+      for(const k of exos){ if(C.exos && C.exos[k]) d.exos[k] = C.exos[k]; else erreurs.push(`${p} : exercice « ${k} » absent de _prive/contenu/exos.js`); }
+    }
+    const set = (h.match(/data-set="(\w+)"/) || [])[1];
+    if(set){
+      if(C.images && C.images[set]) d.images = {[set]: C.images[set]};
+      else erreurs.push(`${p} : jeu d'images « ${set} » absent de _prive/contenu/images.js`);
+      if(/id="quien"/.test(h)){
+        if(C.situaciones && C.situaciones[set]) d.situacion = C.situaciones[set];
+        else erreurs.push(`${p} : situation « ${set} » absente (_prive/contenu/situacion-${set}.js)`);
+      }
+    }
+    if(/id="col-es"/.test(h)){ if(C.saludos) d.saludos = C.saludos; else erreurs.push(`${p} : _prive/contenu/saludos.js manquant`); }
+    if(!Object.keys(d).length && !/id="grid"/.test(h)) erreurs.push(`${p} : aucun exercice reconnu dans la page`);
+    out[p] = JSON.stringify(d);
+  }
+  return out;
+}
+
+try {
+  const [{C, fichiers}, pages] = await Promise.all([chargerContenu(), pagesExercices()]);
+  docs = construire(C, pages);
+  $('#resume').innerHTML = `<p>${fichiers.length} fichiers de contenu lus : ${fichiers.join(', ')}.</p>
+    <table><thead><tr><th>Page</th><th>Contenu</th><th>Taille</th></tr></thead><tbody>${Object.entries(docs).map(([p, j]) => {
+      const d = JSON.parse(j);
+      const quoi = [d.exos && Object.keys(d.exos).join(', '), d.images && 'images', d.situacion && 'situation', d.saludos && 'saludos'].filter(Boolean).join(' · ') || '(aucune donnée : exercice généré par son script)';
+      return `<tr><td>${p}</td><td>${quoi}</td><td>${(j.length / 1024).toFixed(1)} Ko</td></tr>`;
+    }).join('')}</tbody></table>`
+    + (erreurs.length ? `<p class="non"><b>À corriger avant de publier :</b><br>${erreurs.join('<br>')}</p>` : '<p class="ok">Tout est cohérent.</p>');
+} catch(e){
+  $('#resume').innerHTML = `<p class="non">${e.message}</p>`;
+}
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await signInWithEmailAndPassword(auth, e.target.email.value, e.target.mdp.value); }
+  catch(err){ $('#qui').textContent = 'Connexion impossible : ' + (err.code || err.message); }
+});
+
+onAuthStateChanged(auth, async u => {
+  if(!u){ $('#qui').textContent = 'Personne n\'est connecté.'; $('#publier').disabled = true; return; }
+  const admin = await getDoc(doc(db, 'admins', u.uid)).then(d => d.exists()).catch(() => false);
+  $('#qui').innerHTML = admin ? `Connecté : <b>${u.email}</b> (administrateur).` : `<span class="non">${u.email} n'est pas administrateur (collection admins).</span>`;
+  $('#publier').disabled = !admin || !docs || erreurs.length > 0;
+});
+
+$('#publier').addEventListener('click', async () => {
+  $('#publier').disabled = true;
+  $('#journal').textContent = '';
+  let n = 0;
+  for(const [p, json] of Object.entries(docs)){
+    try { await setDoc(doc(db, 'contenu', p), {json, maj: serverTimestamp()}); journal('✓ ' + p); n++; }
+    catch(err){ journal('✗ ' + p + ' : ' + (err.code || err.message)); }
+  }
+  journal(`\n${n} / ${Object.keys(docs).length} pages publiées.`);
+  $('#publier').disabled = false;
+});
+</script>
+</body>
+</html>

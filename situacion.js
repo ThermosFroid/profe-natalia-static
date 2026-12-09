@@ -1,12 +1,12 @@
 // Exercices de situation (restaurant, aéroport…) : trois exercices sur la même page.
-// Les phrases viennent de window.SITUACION, défini dans le fichier de données de la page.
+// Les phrases viennent de C.situacion : _prive/contenu/situacion-*.js, envoyé vers Firebase (voir espace.js).
 // 1. ¿Quién lo dice? : qui prononce la phrase ? (chaque phrase a son indice, montré après une erreur)
 // 2. Ordena la frase : remettre les mots dans l'ordre.
 // 3. El diálogo : choisir la bonne réponse dans une conversation.
 // Version espagnole (pages de es/) : whoHintEs et toWhoEs, l'indice espagnol en 5e élément de chaque
 // phrase de « quien », et l'explication espagnole en 3e élément de chaque mauvaise réponse du dialogue.
-const SIT = window.SITUACION;
-{
+(window.LANCEURS = window.LANCEURS || []).push(C => {
+const SIT = C.situacion;
 const ES = document.documentElement.lang === 'es';
 const T = (fr, es) => ES ? es : fr;
 // Si nav.js est une ancienne version (en cache), pas de voix : les exercices marchent quand même.
@@ -22,13 +22,14 @@ const P = SIT.quien;
 const WHO = SIT.who;
 const box = document.getElementById('quien');
 const msg = document.getElementById('quien-msg');
-let order, i, errors, locked;
+let order, i, errors, locked, errs;
 
-function start(){ order = shuffle(P); i = 0; errors = 0; render(); feedback(msg, 'info', [['', T('Qui prononce cette phrase ?', '¿Quién dice esta frase?')]]); }
+function start(){ order = shuffle(P); i = 0; errors = 0; errs = []; render(); feedback(msg, 'info', [['', T('Qui prononce cette phrase ?', '¿Quién dice esta frase?')]]); }
 
 function render(){
   box.replaceChildren();
   if(i >= order.length){
+    if(window.suivi) suivi.fin({cle: 'quien', el: box, score: order.length - new Set(errs.map(e => e.q)).size, total: order.length, erreurs: errs});
     box.append(el('div', 'end', null));
     box.firstChild.append(el('span', 'score', `${order.length - errors}/${order.length}`), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#orden-b'}));
     box.querySelector('button').addEventListener('click', start);
@@ -67,7 +68,7 @@ function answer(k, b){
     i++;
     setTimeout(render, 1300);
   } else {
-    errors++; shake(b);
+    errors++; shake(b); errs.push({q: es, rep: WHO[k], ok: WHO[who]});
     // Indice propre à la phrase (4e élément), sinon l'indice général de la situation.
     feedback(msg, 'bad', [['lead', 'Casi…'], ['', ES ? 'Pista: ' + (order[i][4] || SIT.whoHintEs) : 'Indice : ' + (order[i][3] || SIT.whoHint)]]);
     box.querySelector('.ex-head span:last-child').textContent = plural(errors);
@@ -82,14 +83,15 @@ start();
 const S = SIT.orden;
 const box = document.getElementById('orden');
 const msg = document.getElementById('orden-msg');
-let i, errors, built;
+let i, errors, built, errs;
 const norm = a => a.map(x => x.toLowerCase().replace(/[¿?.,]/g, '')).join(' ');
 
-function start(){ i = 0; errors = 0; render(); }
+function start(){ i = 0; errors = 0; errs = []; render(); }
 
 function render(){
   box.replaceChildren();
   if(i >= S.length){
+    if(window.suivi) suivi.fin({cle: 'orden', el: box, score: S.length - new Set(errs.map(e => e.ok)).size, total: S.length, erreurs: errs});
     const end = el('div', 'end', null);
     end.append(el('span', 'score', `${S.length}/${S.length}`), el('p', null, errors === 0 ? T('Toutes les phrases du premier coup !', '¡Todas las frases al primer intento!') : T(`Terminé avec ${plural(errors)}.`, `Terminado con ${plural(errors)}.`)), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#dialogo-b'}));
     end.querySelector('button').addEventListener('click', start);
@@ -134,7 +136,7 @@ function render(){
       i++;
       setTimeout(render, 1600);
     } else {
-      errors++; shake(line);
+      errors++; shake(line); errs.push({q: s.fr, rep: built.map(c => c.textContent).join(' '), ok: s.full});
       feedback(msg, 'bad', [['lead', 'Casi…'], ['', T('L\'ordre n\'est pas encore le bon. Touchez un mot pour le retirer.', 'El orden todavía no es el correcto. Toca una palabra para quitarla.')]]);
       head.querySelector('span:last-child').textContent = plural(errors);
     }
@@ -151,7 +153,7 @@ const chat = document.getElementById('chat');
 const opts = document.getElementById('dialogo-opts');
 const msg = document.getElementById('dialogo-msg');
 const again = document.getElementById('dialogo-again');
-let i, errors;
+let i, errors, errs;
 
 const bubble = (who, es, fr) => {
   const b = el('div', 'bub ' + who, null);
@@ -163,11 +165,12 @@ const bubble = (who, es, fr) => {
   if(chat.children.length > 1) b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 };
 
-function start(){ i = 0; errors = 0; chat.replaceChildren(); again.hidden = true; turn(); }
+function start(){ i = 0; errors = 0; errs = []; chat.replaceChildren(); again.hidden = true; turn(); }
 
 function turn(){
   opts.replaceChildren();
   if(i >= D.length){
+    if(window.suivi) suivi.fin({cle: 'dialogo', el: chat, score: D.length - new Set(errs.map(e => e.q)).size, total: D.length, erreurs: errs});
     bubble('m', SIT.bye[0], SIT.bye[1]);
     feedback(msg, 'good', [['lead', SIT.byeLead], ['', errors === 0 ? T('Dialogue réussi sans erreur.', 'Diálogo logrado sin errores.') : T(`Dialogue terminé avec ${plural(errors)}.`, `Diálogo terminado con ${plural(errors)}.`)]]);
     again.hidden = false;
@@ -189,7 +192,7 @@ function turn(){
         feedback(msg, 'good', [['lead', '¡Eso es!'], ['es', t]]);
         i++; turn();
       } else {
-        errors++; b.disabled = true; b.classList.add('bad');
+        errors++; b.disabled = true; b.classList.add('bad'); errs.push({q: d.m, rep: t, ok: d.ok});
         feedback(msg, 'bad', [['lead', 'No'], ['es', t], ['', '· ' + why]]);
       }
     });
@@ -200,4 +203,4 @@ function turn(){
 again.addEventListener('click', start);
 start();
 }
-}
+});

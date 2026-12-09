@@ -1,6 +1,6 @@
 // Exercice « Los números » : un nombre est annoncé en lettres (et à l'oral si le navigateur sait le dire),
 // on touche la bonne case de la grille, comme à la lotería.
-{
+(window.LANCEURS = window.LANCEURS || []).push(C => {
 const U = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince',
   'dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco',
   'veintiséis','veintisiete','veintiocho','veintinueve'];
@@ -21,7 +21,7 @@ const say = document.getElementById('say');
 const status = document.getElementById('nstatus');
 const scoreEl = document.getElementById('nscore');
 const done = document.getElementById('ndone');
-let targets = [], round = 0, errors = 0, missed = false;
+let targets = [], round = 0, errors = 0, missed = false, errs = [];
 
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -29,6 +29,7 @@ const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ con
 if(window.voz && voz.ok){ say.hidden = false; say.addEventListener('click', () => voz.speak(prompt.textContent)); }
 
 function setup(){
+  errs = [];
   const pairs = shuffle(POOL).slice(0, 6);
   const nums = shuffle(pairs.flat());              // 12 cases : chaque nombre a son « piège » sur la grille
   targets = shuffle(nums).slice(0, ROUNDS);
@@ -57,7 +58,7 @@ function pick(c){
     round++;
     setTimeout(next, 700);
   } else {
-    errors++; missed = true;
+    errors++; missed = true; errs.push({q: es(want), rep: String(n), ok: String(want)});
     c.classList.remove('miss'); void c.offsetWidth; c.classList.add('miss'); setTimeout(() => c.classList.remove('miss'), 600);
     feedback(status, 'bad', [['lead', 'No'], ['', tr(`${n} se dit`, `${n} se dice`)], ['es', es(n)], ['', tr('· regardez bien la fin du mot.', '· fíjate bien en el final de la palabra.')]]);
     scoreEl.textContent = `${tr('Nombre', 'Número')} ${round + 1} / ${ROUNDS} · ${err()}`;
@@ -65,6 +66,7 @@ function pick(c){
 }
 
 function finish(){
+  if(window.suivi) suivi.fin({cle: 'numeros', el: grid, score: ROUNDS - new Set(errs.map(e => e.ok)).size, total: ROUNDS, erreurs: errs});
   prompt.textContent = '¡Bingo!';
   scoreEl.textContent = `${ROUNDS} / ${ROUNDS} · ${err()}`;
   feedback(status, 'good', [['lead', '¡Bingo!'], ['', errors === 0 ? tr('Aucune erreur, ¡excelente!', 'Ningún error, ¡excelente!') : errors <= 3 ? tr('Très bien, quelques confusions seulement.', 'Muy bien, solo unas pocas confusiones.') : tr('Les dizaines se confondent facilement : recommencez pour les fixer.', 'Las decenas se confunden fácilmente: vuelve a empezar para fijarlas.')]]);
@@ -73,4 +75,4 @@ function finish(){
 
 document.getElementById('nagain').addEventListener('click', setup);
 setup();
-}
+});
