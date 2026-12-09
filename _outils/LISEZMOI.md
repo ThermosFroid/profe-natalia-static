@@ -65,13 +65,15 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 ### Le contenu des exercices : `_prive/`
 
 Les questions, images et dialogues sont dans `_prive/contenu/` : ce dossier est **exclu du dépôt**
-(`.gitignore`), puisque le dépôt GitHub est public. **Il n'existe que sur cet ordinateur : le sauvegarder**
-(idéalement dans un dépôt GitHub *privé* à part).
+(`.gitignore`), puisque le dépôt GitHub est public. Il a son propre dépôt **privé** :
+`ThermosFroid/profe-natalia-prive` (`_prive/` est un dépôt git à part, avec son `LISEZMOI.md`).
+Sur un autre ordinateur, après avoir cloné le site : `git clone https://github.com/ThermosFroid/profe-natalia-prive.git _prive`.
 
 Après toute modification d'un exercice :
 
 1. lancer le serveur local, puis ouvrir `http://localhost:8765/_outils/publier-exercices.html` ;
 2. vérifier le tableau (« Tout est cohérent »), se connecter avec un compte administrateur, cliquer sur « Publier ».
+3. enregistrer dans le dépôt privé : `cd _prive && git add -A && git commit -m "…" && git push`.
 
 Ajouter un exercice : sa question dans `_prive/contenu/exos.js` (ou son jeu dans `images.js`, sa situation
 dans `situacion-<nom>.js`), son bloc dans la page (`data-exo`, `data-set`), puis `maj_site.py` et la publication.
