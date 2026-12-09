@@ -6,9 +6,9 @@
 // (contenu/<page>, envoyé par _outils/publier-exercices.html) et lance les moteurs avec ce contenu.
 // À la fin de chaque exercice, les moteurs appellent suivi.fin(…), qui enregistre le résultat.
 import {
-  auth, db, T, esc, date, erreur, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+  auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=97c721d1';
+} from './firebase.js?v=078723ba';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -31,19 +31,44 @@ zone.innerHTML = '<div class="wrap"></div>';
 const box = zone.firstChild;
 box.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
 
+// Texte d'accueil du formulaire, selon la page.
+function intro(){
+  if(PAGE === 'admin') return {
+    eyebrow: 'Administración', titre: T('Connexion', 'Iniciar sesión'),
+    texte: T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.'), liste: [], pied: ''
+  };
+  return {
+    eyebrow: EXOS ? 'Práctica' : 'Bienvenidos',
+    titre: EXOS ? T('Exercices réservés aux élèves', 'Ejercicios reservados a los alumnos') : T('Connectez-vous à votre espace', 'Entra en tu espacio'),
+    texte: T('Les exercices sont compris dans vos cours avec Profe Natalia. Connectez-vous avec l\'adresse e-mail que vous lui avez donnée.', 'Los ejercicios están incluidos en tus clases con Profe Natalia. Entra con el correo que le diste.'),
+    liste: [
+      T('Des exercices courts, corrigés tout de suite, du niveau A1 au C1', 'Ejercicios cortos, corregidos al instante, del nivel A1 al C1'),
+      T('Vos résultats gardés dans votre espace, pour suivre vos progrès', 'Tus resultados guardados en tu espacio, para seguir tu progreso'),
+      T('Des cours qui partent de vos erreurs : Profe Natalia voit ce qui vous résiste', 'Clases que parten de tus errores: Profe Natalia ve lo que más te cuesta')
+    ],
+    pied: T('Pas encore élève ? <a href="contact.html#reserver">Réservez un premier cours</a> : l\'accès aux exercices est compris.', '¿Todavía no eres alumno? <a href="contact.html#reserver">Reserva una primera clase</a>: el acceso a los ejercicios está incluido.')
+  };
+}
+
 function formulaire(){
   zone.classList.remove('connecte');
-  box.innerHTML = `<div class="card acces-card">
-    <h2>${EXOS ? T('Exercices réservés aux élèves', 'Ejercicios reservados a los alumnos') : T('Connexion', 'Iniciar sesión')}</h2>
-    <p>${T('Connectez-vous avec l\'adresse e-mail que vous avez donnée à Profe Natalia.', 'Inicia sesión con el correo que le diste a Profe Natalia.')}</p>
-    <form class="login">
+  const i = intro();
+  box.innerHTML = `<div class="acces-grid">
+    <div class="acces-intro">
+      <div class="eyebrow">${i.eyebrow}</div>
+      <h2>${i.titre}</h2>
+      <p>${i.texte}</p>
+      ${i.liste.length ? `<ul class="acces-liste">${i.liste.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+      ${i.pied ? `<p class="note">${i.pied}</p>` : ''}
+    </div>
+    <form class="card login">
+      <h3>${T('Se connecter', 'Iniciar sesión')}</h3>
       <label>${T('Adresse e-mail', 'Correo electrónico')}<input type="email" name="email" autocomplete="username" required></label>
       <label>${T('Mot de passe', 'Contraseña')}<input type="password" name="mdp" autocomplete="current-password" required></label>
-      <div class="login-btns"><button class="btn b" type="submit">${T('Se connecter', 'Entrar')}</button>
-      <button class="lien" type="button" data-oubli>${T('Mot de passe oublié ?', '¿Olvidaste tu contraseña?')}</button></div>
+      <button class="btn b" type="submit">${T('Se connecter', 'Entrar')}</button>
+      <button class="lien" type="button" data-oubli>${T('Mot de passe oublié ?', '¿Olvidaste tu contraseña?')}</button>
+      <p class="acces-msg" aria-live="polite"></p>
     </form>
-    <p class="acces-msg" aria-live="polite"></p>
-    ${PAGE === 'admin' ? '' : `<p class="muted">${T('Pas encore élève ? <a href="contact.html#reserver">Réservez un premier cours</a> : l\'accès aux exercices est compris.', '¿Todavía no eres alumno? <a href="contact.html#reserver">Reserva una primera clase</a>: el acceso a los ejercicios está incluido.')}</p>`}
   </div>`;
   const form = box.querySelector('form'), msg = box.querySelector('.acces-msg');
   const dire = (t, ok) => { msg.textContent = t; msg.className = 'acces-msg ' + (ok ? 'ok' : 'non'); };
@@ -71,13 +96,14 @@ function formulaire(){
 function barre(){
   zone.classList.add('connecte');
   const liens = [];
-  if(PAGE !== 'espace') liens.push(`<a href="espace.html">${T('Mon espace', 'Mi espacio')}</a>`);
-  if(session.admin && PAGE !== 'admin') liens.push(`<a href="admin.html">${T('Administration', 'Administración')}</a>`);
-  if(PAGE === 'espace' || PAGE === 'admin') liens.push(`<a href="exercices.html">${T('Les exercices', 'Los ejercicios')}</a>`);
+  if(PAGE !== 'espace') liens.push(`<a class="btn o" href="espace.html">${T('Mon espace', 'Mi espacio')}</a>`);
+  if(PAGE === 'espace' || PAGE === 'admin') liens.push(`<a class="btn o" href="exercices.html">${T('Les exercices', 'Los ejercicios')}</a>`);
+  if(session.admin && PAGE !== 'admin') liens.push(`<a class="btn o" href="admin.html">${T('Administration', 'Administración')}</a>`);
+  // Petite touche d'espagnol, comme sur le reste du site : « ¡Hola, Maria! ».
   box.innerHTML = `<div class="acces-barre">
-    <span>${session.nom ? T('Bonjour ', 'Hola, ') + `<b>${esc(session.nom)}</b>` : `<b>${esc(session.email)}</b>`}</span>
-    ${liens.join('')}
-    <button class="lien" type="button" data-sortir>${T('Se déconnecter', 'Cerrar sesión')}</button>
+    <p class="salut">¡Hola${session.nom ? `, <b>${esc(session.nom)}</b>` : ''}!${session.nom ? '' : ` <span class="muted">${esc(session.email)}</span>`}</p>
+    <div class="acces-liens">${liens.join('')}
+    <button class="lien" type="button" data-sortir>${T('Se déconnecter', 'Cerrar sesión')}</button></div>
   </div>`;
   box.querySelector('[data-sortir]').addEventListener('click', async () => { await signOut(auth); location.reload(); });
 }
@@ -85,6 +111,7 @@ function barre(){
 function refus(){
   zone.classList.remove('connecte');
   box.innerHTML = `<div class="card acces-card">
+    <div class="eyebrow">${T('Accès', 'Acceso')}</div>
     <h2>${T('Accès non actif', 'Acceso no activo')}</h2>
     <p>${T(`Le compte <b>${esc(auth.currentUser.email)}</b> n'a pas (ou plus) accès aux exercices. Pour toute question, <a href="contact.html">écrivez à Profe Natalia</a>.`, `La cuenta <b>${esc(auth.currentUser.email)}</b> no tiene (o ya no tiene) acceso a los ejercicios. Si tienes preguntas, <a href="contact.html">escríbele a Profe Natalia</a>.`)}</p>
     <button class="btn o" type="button" data-sortir>${T('Se déconnecter', 'Cerrar sesión')}</button>
@@ -146,27 +173,48 @@ window.suivi = {
 
 // Page « Mon espace » : les résultats de l'élève.
 async function mesResultats(){
-  let sec = document.getElementById('mes-resultats');
+  const sec = document.getElementById('mes-resultats');
   if(!sec) return;
   sec.hidden = false;
   const liste = sec.querySelector('.liste');
+  liste.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
   try {
     const snap = await getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid)));
     const r = snap.docs.map(d => d.data()).sort((a, b) => (b.date?.toMillis() || 0) - (a.date?.toMillis() || 0));
-    if(!r.length){ liste.innerHTML = `<p class="muted">${T('Pas encore d\'exercice terminé. <a href="exercices.html">C\'est parti !</a>', 'Todavía no has terminado ningún ejercicio. <a href="exercices.html">¡Vamos!</a>')}</p>`; return; }
-    liste.innerHTML = `<table class="tab"><thead><tr><th>${T('Date', 'Fecha')}</th><th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th></tr></thead><tbody>`
-      + r.map(x => `<tr><td>${date(x.date)}</td><td><a href="${esc(x.page)}.html">${esc(x.titre)}</a></td><td><b>${x.score}/${x.total}</b></td></tr>`).join('')
-      + '</tbody></table>';
+    if(!r.length){
+      liste.innerHTML = `<div class="card vide"><h3>${T('Pas encore d\'exercice terminé', 'Todavía no has terminado ningún ejercicio')}</h3>
+        <p>${T('Chaque exercice que vous terminez apparaîtra ici, avec votre score.', 'Cada ejercicio que termines aparecerá aquí, con tu puntaje.')}</p>
+        <a class="btn y" href="exercices.html">${T('Voir les exercices', 'Ver los ejercicios')}</a></div>`;
+      return;
+    }
+    const moy = Math.round(r.reduce((s, x) => s + x.score / x.total, 0) / r.length * 100);
+    const parfaits = r.filter(x => x.score === x.total).length;
+    liste.innerHTML = `<div class="lv stats">
+        <div class="card"><small>${T('Exercices terminés', 'Ejercicios terminados')}</small><strong>${r.length}</strong></div>
+        <div class="card"><small>${T('Réussite moyenne', 'Promedio de aciertos')}</small><strong>${moy} %</strong></div>
+        <div class="card"><small>${T('Sans faute', 'Sin errores')}</small><strong>${parfaits}</strong></div>
+      </div>
+      <div class="tab-wrap"><table class="tab"><thead><tr><th>${T('Date', 'Fecha')}</th><th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th></tr></thead><tbody>`
+      + r.map(x => `<tr><td class="date">${date(x.date)}</td><td><a href="${esc(x.page)}.html">${esc(x.titre)}</a><span class="page">${esc(nomPage(x.page))}</span></td><td>${pastille(x.score, x.total)}</td><td>${listeErreurs(x.erreurs)}</td></tr>`).join('')
+      + '</tbody></table></div>';
   } catch(err){ liste.innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; }
 }
 
+// Le menu Exercices n'est affiché qu'aux élèves connectés : on le note dans le navigateur pour que
+// toutes les pages (même sans ce script) le sachent dès leur affichage (voir l'en-tête, dans maj_site.py).
+function noter(oui){
+  try { oui ? localStorage.setItem('pn-connecte', '1') : localStorage.removeItem('pn-connecte'); } catch(e){}
+  document.documentElement.classList.toggle('connecte', oui);
+}
+
 onAuthStateChanged(auth, async user => {
-  if(!user){ session = null; formulaire(); pret(null); return; }
+  if(!user){ session = null; noter(false); formulaire(); pret(null); return; }
   const email = (user.email || '').toLowerCase();
   const lire = p => getDoc(p).then(d => d.exists() ? d.data() : null).catch(() => null);
   const [el, ad] = await Promise.all([lire(doc(db, 'eleves', email)), lire(doc(db, 'admins', user.uid))]);
   session = {user, email, nom: el ? el.nom : '', actif: !!(el && el.actif), admin: !!ad};
-  if(!session.actif && !session.admin){ refus(); pret(null); return; }
+  if(!session.actif && !session.admin){ noter(false); refus(); pret(null); return; }
+  noter(true);
   barre();
   if(EXOS) await ouvrir();
   if(PAGE === 'espace') mesResultats();

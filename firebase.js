@@ -46,5 +46,29 @@ export const erreur = e => {
   if(c === 'auth/too-many-requests') return T('Trop d\'essais. Réessayez dans quelques minutes.', 'Demasiados intentos. Vuelve a intentarlo en unos minutos.');
   if(c === 'auth/network-request-failed' || c === 'unavailable') return T('Pas de connexion à Internet ?', '¿Sin conexión a Internet?');
   if(c === 'permission-denied') return T('Accès refusé.', 'Acceso denegado.');
-  return T('Une erreur est survenue', 'Ocurrió un error') + (c ? ` (${c}).` : '.');
+  if(!c) console.error(e);
+  return T('Une erreur est survenue', 'Ocurrió un error') + (c ? ` (${c}).` : e && e.message ? ` : ${e.message}` : '.');
 };
+
+// Nom de la page d'exercices (pour les tableaux de résultats), dans la langue du site.
+const PAGES = {
+  conjugacion: ['Conjugaison', 'Conjugación'], 'conjugacion-avanzada': ['Conjugaison avancée', 'Conjugación avanzada'],
+  gramatica: ['Grammaire', 'Gramática'], 'gramatica-avanzada': ['Grammaire avancée', 'Gramática avanzada'],
+  pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
+  familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], numeros: ['Los números'], saludos: ['Los saludos'],
+  restaurante: ['En el restaurante'], aeropuerto: ['En el aeropuerto'], mercado: ['En el mercado'], hotel: ['En el hotel'],
+  medico: ['En el consultorio'], apartamento: ['Buscando apartamento'], entrevista: ['La entrevista de trabajo']
+};
+export const nomPage = p => { const n = PAGES[p]; return n ? (ES && n[1] ? n[1] : n[0]) : p; };
+
+// Score sous forme de pastille : verte si tout est juste, jaune à partir de la moitié, rouge en dessous.
+export const pastille = (score, total) => {
+  const c = score === total ? 'oui' : score / total >= .5 ? 'moyen' : 'non';
+  return `<span class="note-score ${c}">${score}/${total}</span>`;
+};
+
+// Détail des erreurs d'un exercice, repliable : la question, la réponse donnée (barrée) → la bonne réponse.
+export const listeErreurs = erreurs => erreurs && erreurs.length
+  ? `<details><summary>${erreurs.length} ${T(erreurs.length > 1 ? 'erreurs' : 'erreur', erreurs.length > 1 ? 'errores' : 'error')}</summary><ul class="erreurs">${erreurs.map(e =>
+      `<li>${e.q ? `<span class="err-q" lang="es">${esc(e.q)}</span>` : ''}<span><s>${esc(e.rep)}</s> → <b lang="es">${esc(e.ok)}</b>${e.accent ? ` <span class="muted">(${T('accent', 'tilde')})</span>` : ''}</span></li>`).join('')}</ul></details>`
+  : `<span class="muted">${T('Aucune', 'Ninguno')}</span>`;

@@ -29,12 +29,12 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr"></script>
 <!-- /partage -->
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=e631528d">
+<link rel="stylesheet" href="../style.css?v=d9363f92">
 </head>
 <body>
 
 <header>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('pn-connecte'))document.documentElement.classList.add('connecte')}catch(e){}</script>
 <a class="skip" href="#contenu">Ir al contenido</a>
 <div class="top">
 <a class="logo" href="index.html"><img src="../assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
@@ -44,8 +44,8 @@
 <a href="a-propos.html">Sobre mí</a>
 <a href="cours.html">Clases</a>
 <a href="tarifs.html">Tarifas</a>
-<div class="has-sub"><a href="exercices.html" aria-current="page">Ejercicios</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Abrir la lista de ejercicios">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugación<small>Tiempos del pasado, subjuntivo, condicional</small></a><a href="exercices.html#grammaire">Gramática<small>Ser o estar, por o para, frases con si</small></a><a href="exercices.html#prononciation">Pronunciación<small>Sílabas, acento, r y rr</small></a><a href="exercices.html#vocabulaire">Vocabulario<small>Palabras de todos los días, expresiones colombianas</small></a><a href="exercices.html#situations">Situaciones<small>Restaurante, hotel, médico, entrevista…</small></a></div></div>
 <a href="contact.html">Contacto</a>
+<div class="has-sub"><a href="exercices.html" aria-current="page">Ejercicios</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Abrir la lista de ejercicios">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugación<small>Tiempos del pasado, subjuntivo, condicional</small></a><a href="exercices.html#grammaire">Gramática<small>Ser o estar, por o para, frases con si</small></a><a href="exercices.html#prononciation">Pronunciación<small>Sílabas, acento, r y rr</small></a><a href="exercices.html#vocabulaire">Vocabulario<small>Palabras de todos los días, expresiones colombianas</small></a><a href="exercices.html#situations">Situaciones<small>Restaurante, hotel, médico, entrevista…</small></a></div></div>
 <a href="espace.html">Mi espacio</a>
 </nav>
 <div class="langs" role="group" aria-label="Idioma del sitio"><a href="../exercices.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a><span aria-current="true" title="Español" lang="es">ES</span></div>
@@ -57,10 +57,23 @@
 <div class="wrap">
 <div class="eyebrow">Práctica</div>
 <h1>Ejercicios</h1>
-<p>Ejercicios cortos, corregidos al instante. Están reservados a los alumnos: entra en tu <a href="espace.html" style="color:var(--yel)">espacio</a> para hacerlos y seguir tu progreso.</p>
+<p>Ejercicios cortos, corregidos al instante.<span class="hors-connexion"> Están reservados a los alumnos: entra en tu <a href="espace.html" style="color:var(--yel)">espacio</a> para hacerlos y seguir tu progreso.</span><span class="si-connecte"> Tus resultados se guardan en tu <a href="espace.html" style="color:var(--yel)">espacio</a>.</span></p>
 </div>
 </section>
 <section style="background:var(--navy)"><div class="wrap" style="padding-block:0 28px"><nav class="tabs" aria-label="Categorías" style="margin:0"><a href="#conjugaison">Conjugación</a><a href="#grammaire">Gramática</a><a href="#prononciation">Pronunciación</a><a href="#vocabulaire">Vocabulario</a><a href="#situations">Situaciones</a></nav></div></section>
+<section class="pub-bandeau hors-connexion">
+<div class="wrap">
+<div class="card pub-carte">
+<img src="../assets/espace-exercice-es.webp" alt="Un ejercicio en el celular: la respuesta equivocada en rojo, la correcta en verde, con la explicación" width="585" height="1104" loading="lazy">
+<div>
+<div class="eyebrow">Para mis alumnos</div>
+<h2>Estos ejercicios están reservados a mis alumnos</h2>
+<p>Cuando tomas clases conmigo, te abro un acceso personal, sin costo adicional: haces los ejercicios, tus resultados quedan guardados y los uso para preparar nuestras clases.</p>
+<div class="pub-btns"><a class="btn b" href="index.html#reserver">Reservar una primera clase</a><a class="lien" href="espace.html">¿Ya eres alumno? Iniciar sesión →</a></div>
+</div>
+</div>
+</div>
+</section>
 <section class="ex-band" id="conjugaison">
 <div class="wrap">
 <div class="eyebrow">Conjugación</div>

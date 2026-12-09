@@ -9,6 +9,9 @@
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+/* Pied de page toujours en bas de l'écran, même sur une page courte */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1;text-wrap:balance;margin:0;color:var(--navy)}
 h2{font-size:clamp(28px,3.6vw,38px)}
 h3{font-size:20px}
@@ -337,41 +340,117 @@ nav a[aria-current=page]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--ye
 /* Sur une page d'exercices, les exercices restent cachés tant que l'élève n'est pas connectée et que leur contenu n'est pas arrivé. */
 html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.phead):not(.acces){display:none}
 .acces{background:var(--sky)}
-.acces .wrap{padding-block:32px}
-.acces.connecte{background:var(--cream);border-bottom:1px solid var(--sand)}
-.acces.connecte .wrap{padding-block:12px}
-.acces-card{max-width:560px;gap:14px}
-.acces-card h2{font-size:clamp(24px,3vw,30px)}
-.login{display:flex;flex-direction:column;gap:14px;margin-top:4px}
-.login label,.ajout label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.login input,.ajout input,.ajout select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
-.login input:focus,.ajout input:focus,.ajout select:focus{border-color:var(--blue)}
-.login-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.login-btns .btn{margin-top:0}
+.acces.connecte{background:#fff;border-bottom:1px solid var(--sand)}
+.acces.connecte .wrap{padding-block:14px}
+/* Connexion : présentation à gauche, formulaire à droite (l'un sous l'autre sur téléphone) */
+.acces-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 64px;align-items:center}
+.acces-intro{display:flex;flex-direction:column;gap:14px;max-width:34em}
+.acces-intro .eyebrow{margin-bottom:0}
+.acces-intro .note{font-size:15px;margin-top:4px}
+.acces-liste{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.acces-liste li{position:relative;padding-left:28px}
+.acces-liste li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--yel)}
+.acces-liste li:nth-child(2)::before{background:var(--blue)}
+.acces-liste li:nth-child(3)::before{background:var(--red)}
+.login{display:flex;flex-direction:column;gap:18px;padding:32px;max-width:460px;width:100%;justify-self:end}
+.login h3{font-size:24px}
+.login .btn{margin-top:6px;width:100%}
+.login .lien{align-self:center}
+.acces-card{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:32px}
+.acces-card .eyebrow{margin-bottom:0}
+.acces-card .btn{align-self:flex-start}
+.login label,.ajout label,.filtre{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.login input,.ajout input,.ajout select,.filtre select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.login input:focus,.ajout input:focus,.ajout select:focus,.filtre select:focus{outline:none;border-color:var(--blue)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
 .acces-msg:empty{display:none}
-.acces-msg{padding:10px 14px;border-radius:8px;font-weight:700}
+.acces-msg{padding:12px 16px;border-radius:8px;font-weight:700;font-size:16px}
 .acces-msg.ok{background:#E6F2E8;color:var(--ok)}
 .acces-msg.non{background:#F8E4DD;color:var(--red)}
-.acces-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;font-size:16px}
-.acces-barre > span{margin-right:auto}
-.acces-barre a{font-weight:700}
-/* Administration */
-.ajout{gap:16px;margin:20px 0 28px;max-width:none}
-.ajout .champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
-.ajout .btn{margin-top:0}
+/* Barre de l'élève connectée */
+.acces-barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.salut{font:700 22px var(--serif);color:var(--navy)}
+.salut b{color:var(--blue)}
+.salut .muted{font:15px var(--sans)}
+.acces-liens{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.btn.petit{min-height:38px;padding:0 14px;font-size:15px}
+.acces-liens .btn{min-height:40px;padding:0 16px;font-size:15px}
+/* Résultats (Mon espace et Administration) */
+.stats{margin:24px 0}
+.stats .card{gap:6px}
+.stats strong.petit{font-size:20px;line-height:1.3}
 .tab-wrap{overflow-x:auto;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(34,48,74,.08)}
-.tab{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
-.tab th,.tab td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--sand);vertical-align:top}
-.tab th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--grey)}
+.liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap{margin-top:24px}
+.stats + .tab-wrap{margin-top:0!important}
+.tab{width:100%;border-collapse:collapse;font-size:16px}
+.tab th,.tab td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--sand);vertical-align:top}
+.tab th{font:700 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);background:var(--cream)}
 .tab tr:last-child td{border-bottom:0}
-.tab .actions{display:flex;flex-wrap:wrap;gap:4px 14px}
-.tab b.oui,.etat.oui{color:var(--ok)}
-.tab b.non,.etat.non{color:var(--red)}
-.etat{font-weight:700}
-.tab summary{cursor:pointer;font-weight:700;color:var(--blue)}
-.erreurs{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px;min-width:240px}
+.tab td.date{white-space:nowrap;color:var(--grey);font-size:15px}
+.tab .page{display:block;font-size:14px;color:var(--grey)}
+.tab .nom{color:var(--navy)}
+.tab a{font-weight:700;text-decoration:none}
+.tab a:hover{text-decoration:underline}
+.note-score{display:inline-block;padding:3px 12px;border-radius:999px;font:700 15px/1.4 var(--sans);white-space:nowrap}
+.note-score.oui{background:#E6F2E8;color:var(--ok)}
+.note-score.moyen{background:#FFF3BF;color:#6B5200}
+.note-score.non{background:#F8E4DD;color:var(--red)}
+.note-score.gris{background:var(--sand);color:var(--grey)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.renommer{display:flex;flex-direction:column;gap:6px;min-width:220px}
+.renommer input{min-height:42px;padding:0 12px;font:700 16px var(--sans);color:var(--navy);border:2px solid var(--blue);border-radius:8px;background:#fff}
+.renommer .actions{margin-top:4px}
+.tab details{background:none;padding:0;margin:0;box-shadow:none;border-radius:0}
+.tab summary{cursor:pointer;font-weight:700;color:var(--blue);white-space:nowrap}
+.erreurs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:260px;font-size:15px}
+.erreurs li{padding-left:12px;border-left:3px solid var(--sand);display:flex;flex-direction:column;gap:2px}
+.erreurs .err-q{color:var(--grey)}
 .erreurs s{color:var(--red)}
-.res-titre{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:12px 0 16px}
-#mes-resultats .tab{border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(34,48,74,.08)}
+.erreurs b{color:var(--ok)}
+.card.vide{margin-top:24px;gap:14px;align-items:flex-start;display:flex;flex-direction:column}
+.card.vide .btn{margin-top:4px}
+/* Administration */
+.ajout{display:flex;flex-direction:column;gap:12px;margin:24px 0 0;padding:28px}
+.ajout .champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end;margin-top:6px}
+.ajout .btn{margin-top:0;min-height:50px}
+.res-tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.filtre{flex-direction:row;align-items:center;gap:12px}
+.filtre select{min-width:min(100%,280px)}
+#admin-resultats .resultats{margin-top:8px}
+/* Sur téléphone : chiffres côte à côte, et chaque ligne de tableau devient un petit bloc */
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stats .card{padding:12px}
+  .stats small{font-size:12px;line-height:1.2}
+  .stats strong{font-size:24px}
+  .stats strong.petit{font-size:14px}
+  .tab thead{display:none}
+  .tab,.tab tbody,.tab tr,.tab td{display:block}
+  .tab tr{padding:14px 16px;border-bottom:1px solid var(--sand)}
+  .tab tr:last-child{border-bottom:0}
+  .tab td,.tab tr:last-child td{padding:3px 0;border:0}
+  .tab td.date{font-size:14px}
+  .login{padding:24px}
+  .acces-card{padding:24px}
+}
+/* Présentation de l'espace élève (accueil, page Exercices) */
+.pub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 56px;align-items:center}
+.pub-txt{display:flex;flex-direction:column;gap:14px}
+.pub-txt .eyebrow{margin-bottom:0}
+.pub-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:10px}
+.pub-vis{position:relative;padding:0 0 48px 0}
+.pub-vis::before{content:"";position:absolute;left:-5%;top:-10%;width:32%;aspect-ratio:1;border-radius:50%;background:var(--yel)}
+.pub-vis img{position:relative;display:block;height:auto}
+.pub-ordi{width:88%;border-radius:12px;box-shadow:0 14px 36px rgba(34,48,74,.18)}
+.pub-tel{position:absolute!important;right:0;bottom:0;width:31%;border-radius:20px;border:6px solid var(--navy);box-shadow:0 14px 36px rgba(34,48,74,.25)}
+.pub-carte{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px 36px;align-items:center;padding:28px 32px}
+.pub-carte img{width:100%;height:auto;border-radius:16px;border:5px solid var(--navy)}
+.pub-carte h2{font-size:clamp(24px,3vw,32px)}
+.pub-carte p{margin-top:10px}
+html.connecte .hors-connexion{display:none}
+@media(max-width:860px){.pub{grid-template-columns:1fr}.pub-vis{max-width:560px}}
+@media(max-width:600px){.pub-carte{grid-template-columns:1fr;padding:24px}.pub-carte img{display:none}}
+
+/* Menu Exercices (et liens marqués si-connecte) : seulement pour les élèves connectés (classe posée par l'en-tête et espace.js) */
+html.js:not(.connecte) .has-sub,html.js:not(.connecte) .si-connecte{display:none}

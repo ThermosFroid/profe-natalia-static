@@ -45,8 +45,8 @@ MENU = {
         ('a-propos.html', 'À propos'),
         ('cours.html', 'Cours'),
         ('tarifs.html', 'Tarifs'),
-        ('exercices.html', 'Exercices'),
         ('contact.html', 'Contact'),
+        ('exercices.html', 'Exercices'),
         ('espace.html', 'Espace élève'),
     ],
     'es': [
@@ -54,8 +54,8 @@ MENU = {
         ('a-propos.html', 'Sobre mí'),
         ('cours.html', 'Clases'),
         ('tarifs.html', 'Tarifas'),
-        ('exercices.html', 'Ejercicios'),
         ('contact.html', 'Contacto'),
+        ('exercices.html', 'Ejercicios'),
         ('espace.html', 'Mi espacio'),
     ],
 }
@@ -172,9 +172,12 @@ def entete(chemin):
     langues = f'<div class="langs" role="group" aria-label="{t["langues"]}">' + ''.join(choix) + '</div>'
     # La classe js (posée tout de suite) permet de replier le menu sur téléphone ;
     # sans JavaScript, le menu reste affiché en entier.
+    # La classe connecte (même script) affiche le menu Exercices : espace.js note dans le navigateur
+    # (localStorage « pn-connecte ») qu'une élève est connectée, et l'efface à la déconnexion.
     bouton = (f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="{t["menu"]}">'
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
-    return ('<header>\n<script>document.documentElement.classList.add(\'js\')</script>\n'
+    return ('<header>\n<script>document.documentElement.classList.add(\'js\');'
+            'try{if(localStorage.getItem(\'pn-connecte\'))document.documentElement.classList.add(\'connecte\')}catch(e){}</script>\n'
             f'<a class="skip" href="#contenu">{t["skip"]}</a>\n<div class="top">\n'
             f'<a class="logo" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
             + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
