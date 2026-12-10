@@ -253,7 +253,7 @@ def partage(chemin, h):
 {autres}<meta property="og:title" content="{q(titre)}">
 <meta property="og:description" content="{q(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}assets/apercu.jpg">
+<meta property="og:image" content="{BASE}assets/apercu.jpg?v={version('assets/apercu.jpg')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{q(t['image'])}">

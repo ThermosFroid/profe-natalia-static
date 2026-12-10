@@ -30,9 +30,11 @@ function start(){ order = shuffle(P); i = 0; errors = 0; errs = []; render(); fe
 function render(){
   box.replaceChildren();
   if(i >= order.length){
-    if(window.suivi) suivi.fin({cle: 'quien', el: box, score: order.length - new Set(errs.map(e => e.q)).size, total: order.length, erreurs: errs});
+    // Score : phrases réussies du premier coup (une phrase ratée plusieurs fois ne compte qu'une fois), comme dans « Mes résultats ».
+    const score = order.length - new Set(errs.map(e => e.q)).size;
+    if(window.suivi) suivi.fin({cle: 'quien', el: box, score, total: order.length, erreurs: errs});
     box.append(el('div', 'end', null));
-    box.firstChild.append(el('span', 'score', `${order.length - errors}/${order.length}`), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#orden-b'}));
+    box.firstChild.append(el('span', 'score', `${score}/${order.length}`), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#orden-b'}));
     box.querySelector('button').addEventListener('click', start);
     feedback(msg, 'good', [['lead', errors === 0 ? '¡Perfecto!' : '¡Muy bien!'], ['', errors === 0 ? T('Aucune erreur.', 'Ningún error.') : T(`Terminé avec ${plural(errors)}.`, `Terminado con ${plural(errors)}.`)]]);
     return;
@@ -92,9 +94,11 @@ function start(){ i = 0; errors = 0; errs = []; render(); }
 function render(){
   box.replaceChildren();
   if(i >= S.length){
-    if(window.suivi) suivi.fin({cle: 'orden', el: box, score: S.length - new Set(errs.map(e => e.ok)).size, total: S.length, erreurs: errs});
+    // Même score que celui enregistré dans « Mes résultats ».
+    const score = S.length - new Set(errs.map(e => e.ok)).size;
+    if(window.suivi) suivi.fin({cle: 'orden', el: box, score, total: S.length, erreurs: errs});
     const end = el('div', 'end', null);
-    end.append(el('span', 'score', `${S.length}/${S.length}`), el('p', null, errors === 0 ? T('Toutes les phrases du premier coup !', '¡Todas las frases al primer intento!') : T(`Terminé avec ${plural(errors)}.`, `Terminado con ${plural(errors)}.`)), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#dialogo-b'}));
+    end.append(el('span', 'score', `${score}/${S.length}`), el('p', null, errors === 0 ? T('Toutes les phrases du premier coup !', '¡Todas las frases al primer intento!') : T(`Terminé avec ${plural(errors)}.`, `Terminado con ${plural(errors)}.`)), el('button', 'btn b', T('Recommencer', 'Volver a empezar'), {type: 'button'}), el('a', 'btn y', T('Exercice suivant', 'Siguiente ejercicio'), {href: '#dialogo-b'}));
     end.querySelector('button').addEventListener('click', start);
     box.append(end);
     feedback(msg, 'good', [['lead', '¡Excelente!'], ['', T('Toutes les phrases sont reconstruites.', 'Todas las frases están armadas.')]]);
