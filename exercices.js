@@ -135,7 +135,6 @@ function mount(box, Q0){
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
         <button class="btn b again">${T('Recommencer', 'Volver a empezar')}</button>
         ${nextLink()}
-        <a class="btn o" href="contact.html#reserver">${T('Réserver un cours', 'Reservar una clase')}</a>
       </div></div>`;
     box.querySelector('.again').addEventListener('click', () => { i = 0; score = 0; errs = []; render(); });
   }
