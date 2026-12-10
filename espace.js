@@ -171,6 +171,8 @@ async function mesResultats(){
   const sec = document.getElementById('mes-resultats');
   if(!sec) return;
   sec.hidden = false;
+  // Lien « Mes résultats » du menu (espace.html#mes-resultats) : la section était cachée, on y descend maintenant.
+  if(location.hash === '#mes-resultats') sec.scrollIntoView();
   const liste = sec.querySelector('.liste');
   liste.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
   try {
@@ -195,7 +197,7 @@ async function mesResultats(){
   } catch(err){ liste.innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; }
 }
 
-// Le menu Exercices n'est affiché qu'aux élèves connectés : on le note dans le navigateur pour que
+// Le sous-menu de l'espace élève n'est affiché qu'aux élèves connectées : on le note dans le navigateur pour que
 // toutes les pages (même sans ce script) le sachent dès leur affichage (voir l'en-tête, dans maj_site.py).
 function noter(oui, admin = false){
   try {

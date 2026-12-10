@@ -48,12 +48,8 @@ header{background:var(--navy);color:#fff}
 .langs a{opacity:.8}
 .langs a:hover{opacity:1;color:var(--yel)}
 .langs [aria-current]{background:var(--yel);color:var(--navy)}
-/* Langue et déconnexion, ensemble à droite. Pour un administrateur (lien en plus), le menu se resserre un peu. */
+/* Outils à droite de l'en-tête (bouton de langue) */
 .outils{display:flex;align-items:center;gap:6px}
-@media(min-width:721px){html.admin .top{column-gap:16px}html.admin header nav{column-gap:10px;font-size:16px}}
-.sortir{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .15s}
-.sortir:hover{background:var(--yel);color:var(--navy)}
-.sortir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:720px){.top{column-gap:12px}.js .outils{order:1}.js .menu-btn{order:2}.js header nav{order:3}}
 @media(max-width:380px){.top{column-gap:8px}.logo{font-size:18px;gap:6px}.logo img{width:32px;height:32px}.langs>*{min-width:32px;padding:0 7px}}
 nav{display:flex;flex-wrap:wrap;gap:0 20px}
@@ -139,7 +135,7 @@ footer a{color:#fff}
 @media(max-width:600px){.plats{grid-template-columns:1fr}.hero-pic{order:-1}.portrait{width:min(70%,260px)}}
 
 /* Multipage */
-nav a[aria-current=page]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
+nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .phead .wrap{padding-block:clamp(36px,5vw,60px)}
 .phead h1{font-size:clamp(34px,4.6vw,52px)}
 .phead p{margin-top:12px;font-size:19px;color:#E4E8EF;max-width:36em}
@@ -175,6 +171,9 @@ nav a[aria-current=page]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--ye
 .submenu a{display:block;color:var(--navy);opacity:1;padding:10px 12px;border-radius:6px;font-weight:700;box-shadow:none}
 .submenu a:hover,.submenu a[aria-current=page]{background:var(--cream);color:var(--blue);box-shadow:none}
 .submenu small{display:block;font-weight:400;color:var(--grey);font-size:13px}
+/* Dernière ligne du sous-menu de l'espace : « Se déconnecter », sous un trait, avec une petite icône */
+.submenu .sortir{display:flex;align-items:center;gap:8px;border-top:1px solid var(--sand);margin-top:6px;padding-top:12px;border-radius:0 0 6px 6px}
+.submenu .sortir svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Exercice restaurant */
 .resto{display:flex;flex-direction:column;gap:22px}
@@ -333,7 +332,7 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
   .js .has-sub > a{flex:1}
   .js .sub-btn{min-width:48px;font-size:18px}
   .js .submenu{position:static;transform:none;width:100%;min-width:0;margin:0 0 10px;box-shadow:none}
-  .js header nav a[aria-current=page]{box-shadow:inset 4px 0 0 var(--yel);padding-left:14px}
+  .js header nav > a[aria-current],.js .has-sub > a[aria-current]{box-shadow:inset 4px 0 0 var(--yel);padding-left:14px}
 }
 
 /* Sous-titre « Niveau avancé » dans la page Exercices */
@@ -477,9 +476,10 @@ html.connecte .hors-connexion{display:none}
 @media(max-width:860px){.pub{grid-template-columns:1fr}.pub-vis{max-width:560px}}
 @media(max-width:600px){.pub-carte{grid-template-columns:1fr;padding:24px}.pub-carte img{display:none}}
 
-/* Menu Exercices (et liens marqués si-connecte) : seulement pour les élèves connectés (classe posée par l'en-tête et espace.js) */
-html.js:not(.connecte) .has-sub,html.js:not(.connecte) .si-connecte{display:none}
-/* Lien Administration : seulement pour les administrateurs ; icône de déconnexion : seulement une fois connecté */
-html:not(.admin) .si-admin,html:not(.connecte) .sortir,html:not(.connecte) .sortir-ligne{display:none}
-header nav a.sortir-ligne{display:none}
-@media(max-width:359px){.js .sortir{display:none}html.js.connecte header nav a.sortir-ligne{display:block}}
+/* Sous-menu de l'espace élève : seulement une fois connectée (classe posée par l'en-tête et espace.js) ;
+   sinon « Espace élève » reste un simple lien vers la page de connexion. Sans JavaScript aussi, et c'est voulu :
+   sans JavaScript, on ne peut pas se connecter (Firebase), le sous-menu ne servirait à rien. Liens marqués si-connecte : idem. */
+html:not(.connecte) header .has-sub .sub-btn,html:not(.connecte) header .has-sub .submenu,html.js:not(.connecte) .si-connecte{display:none}
+/* Administratrice : « Espace prof » au lieu de « Espace élève », et la ligne Administration en plus */
+.lib-prof,html.admin .lib-eleve,html:not(.admin) .si-admin{display:none}
+html.admin .lib-prof{display:inline}

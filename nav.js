@@ -19,7 +19,7 @@ if(btn && menu){
 }
 }
 
-// Sous-menu « Exercices » : ouvert au survol sur ordinateur, au bouton sur mobile et au clavier.
+// Sous-menu de l'espace élève : ouvert au survol sur ordinateur, au bouton sur mobile et au clavier.
 {
 document.querySelectorAll('.has-sub').forEach(li => {
   const btn = li.querySelector('.sub-btn');

@@ -28,9 +28,9 @@ Avec --verifier, le script ne modifie aucun fichier : il échoue si une page
 n'est pas à jour ou s'il reste un problème. C'est ce que lance le crochet git
 avant chaque commit (voir _outils/LISEZMOI.md).
 
-Pour ajouter une page ou une catégorie d'exercices au menu : modifier MENU ou
-EXERCICES ci-dessous (les deux langues), puis relancer le script. Le dossier _outils n'est pas
-publié par GitHub Pages (les dossiers qui commencent par _ sont ignorés).
+Pour ajouter une page au menu : modifier MENU ci-dessous (les deux langues) ;
+le sous-menu de l'espace élève se règle dans TEXTES (espace_*). Puis relancer le script.
+Le dossier _outils n'est pas publié par GitHub Pages (les dossiers qui commencent par _ sont ignorés).
 """
 import datetime
 import glob
@@ -48,7 +48,7 @@ BASE = 'https://profenatalia.fr/'
 LANGUES = ['fr', 'es']
 DOSSIER = {'fr': '', 'es': 'es/'}
 
-# Menu principal : (page, libellé). « Exercices » porte le sous-menu.
+# Menu principal : (page, libellé). « Espace élève » porte le sous-menu de l'espace (voir entete()).
 MENU = {
     'fr': [
         ('index.html', 'Accueil'),
@@ -56,7 +56,6 @@ MENU = {
         ('cours.html', 'Cours'),
         ('tarifs.html', 'Tarifs'),
         ('contact.html', 'Contact'),
-        ('exercices.html', 'Exercices'),
         ('espace.html', 'Espace élève'),
     ],
     'es': [
@@ -65,47 +64,37 @@ MENU = {
         ('cours.html', 'Clases'),
         ('tarifs.html', 'Tarifas'),
         ('contact.html', 'Contacto'),
-        ('exercices.html', 'Ejercicios'),
         ('espace.html', 'Mi espacio'),
-    ],
-}
-
-# Sous-menu « Exercices » : une entrée par catégorie (ancre de exercices.html).
-EXERCICES = {
-    'fr': [
-        ('conjugaison', 'Conjugaison', 'Temps du passé, subjonctif, conditionnel'),
-        ('grammaire', 'Grammaire', 'Ser ou estar, por ou para, phrases avec si'),
-        ('prononciation', 'Prononciation', 'Syllabes, accent tonique, r et rr'),
-        ('vocabulaire', 'Vocabulaire', 'Mots du quotidien, expressions colombiennes'),
-        ('situations', 'Situations', 'Restaurant, hôtel, médecin, entretien…'),
-    ],
-    'es': [
-        ('conjugaison', 'Conjugación', 'Tiempos del pasado, subjuntivo, condicional'),
-        ('grammaire', 'Gramática', 'Ser o estar, por o para, frases con si'),
-        ('prononciation', 'Pronunciación', 'Sílabas, acento, r y rr'),
-        ('vocabulaire', 'Vocabulario', 'Palabras de todos los días, expresiones colombianas'),
-        ('situations', 'Situaciones', 'Restaurante, hotel, médico, entrevista…'),
     ],
 }
 
 # Les petits textes de l'en-tête, du pied de page et de l'aperçu de partage.
 TEXTES = {
     'fr': dict(skip='Aller au contenu', nav='Navigation principale', menu='Ouvrir le menu',
-               sous='Ouvrir la liste des exercices', langues='Langue du site',
-               admin='Administration', sortir='Se déconnecter',
+               sous='Ouvrir le menu de votre espace', langues='Langue du site',
+               sortir='Se déconnecter',
+               # Sous-menu de l'espace : libellé pour l'administratrice, puis (libellé, description) de chaque ligne.
+               prof='Espace prof',
+               espace_admin=('Administration', 'Élèves et résultats'),
+               espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
+               espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
                nom='Français', locale='fr_FR',
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
                pied=('Mentions légales', 'Aucun cookie de suivi.')),
     'es': dict(skip='Ir al contenido', nav='Navegación principal', menu='Abrir el menú',
-               sous='Abrir la lista de ejercicios', langues='Idioma del sitio',
-               admin='Administración', sortir='Cerrar sesión',
+               sous='Abrir el menú de tu espacio', langues='Idioma del sitio',
+               sortir='Cerrar sesión',
+               prof='Espacio profe',
+               espace_admin=('Administración', 'Alumnos y resultados'),
+               espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
+               espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
                nom='Español', locale='es_CO',
                image='Profe Natalia, clases de español con una profe colombiana',
                pied=('Aviso legal', 'Sin cookies de seguimiento.')),
 }
 
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
-SANS_RUBRIQUE = {'mentions-legales.html', '404.html', 'admin.html'}
+SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
 HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap (elles portent aussi <meta name="robots" content="noindex">).
 NON_INDEXEES = {'espace.html', 'admin.html'}
@@ -152,7 +141,16 @@ def rubrique(page):
         return None
     if page in dict(MENU['fr']):
         return page
-    return 'exercices.html'  # toutes les pages d'exercices
+    return 'espace.html'  # pages d'exercices et administration : rubrique de l'espace élève
+
+
+def ligne_espace(page):
+    """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
+    if page == 'admin.html':
+        return 'admin.html'
+    if page in SANS_RUBRIQUE or page in dict(MENU['fr']):
+        return None
+    return 'exercices.html'  # exercices.html et toutes les pages d'exercices
 
 
 def entete(chemin):
@@ -160,23 +158,36 @@ def entete(chemin):
     t = TEXTES[lang]
     pre = relatif(chemin, '.') + '/' if '/' in chemin else ''  # « ../ » pour les pages de es/
     actif = rubrique(page)
-    cur = lambda href: ' aria-current="page"' if href == actif else ''
-    sous = ''.join(f'<a href="exercices.html#{k}">{x}<small>{d}</small></a>' for k, x, d in EXERCICES[lang])
+    # Rubrique active : « page » si c'est la page elle-même ; « true » si la page est une ligne du sous-menu
+    # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
+    cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
+    # Sous-menu de l'espace : Administration (administratrices seulement, classe si-admin), exercices,
+    # résultats, déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
+    ligne = ligne_espace(page)
+    def entree(href, texte, classe=''):
+        nom, detail = texte
+        c = f' class="{classe}"' if classe else ''
+        ac = ' aria-current="page"' if href == ligne else ''
+        return f'<a{c} href="{href}"{ac}>{nom}<small>{detail}</small></a>'
+    sous = (entree('admin.html', t['espace_admin'], 'si-admin')
+            + entree('exercices.html', t['espace_ex'])
+            + entree('espace.html#mes-resultats', t['espace_res'])
+            + '<a class="sortir" href="espace.html?sortir"><svg viewBox="0 0 24 24" aria-hidden="true">'
+              '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>'
+              f'{t["sortir"]}</a>')
     liens = []
     for href, label in MENU[lang]:
-        if href == 'exercices.html':
+        if href == 'espace.html':
+            # Libellé « Espace élève », ou « Espace prof » pour une administratrice (classe admin, voir plus bas).
+            # Non connectée : un simple lien vers la page de connexion, sans flèche ni sous-menu (style.css).
             liens.append(
-                f'<div class="has-sub"><a href="{href}"{cur(href)}>{label}</a>'
-                '<button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" '
+                f'<div class="has-sub"><a href="{href}"{cur(href)}><span class="lib-eleve">{label}</span>'
+                f'<span class="lib-prof">{t["prof"]}</span></a>'
+                '<button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-espace" '
                 f'aria-label="{t["sous"]}">▾</button>'
-                f'<div class="submenu" id="sub-ex">{sous}</div></div>')
+                f'<div class="submenu" id="sub-espace">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
-    # Administration : un lien à part, affiché seulement aux administrateurs (classe admin, voir plus bas).
-    admin_cur = ' aria-current="page"' if page == 'admin.html' else ''
-    liens.append(f'<a class="si-admin" href="admin.html"{admin_cur}>{t["admin"]}</a>')
-    # Sur les tout petits écrans, l'icône de déconnexion n'a pas la place : elle devient une ligne du menu.
-    liens.append(f'<a class="sortir-ligne" href="espace.html?sortir">{t["sortir"]}</a>')
     # Bouton de langue, en haut à droite : la langue en cours, et un lien vers la même page dans l'autre langue.
     choix = []
     for l in LANGUES:
@@ -187,16 +198,11 @@ def entete(chemin):
             choix.append(f'<a href="{relatif(chemin, traduction(chemin, l))}" hreflang="{l}" lang="{l}" title="{nom}" '
                          f'aria-label="{nom}">{l.upper()}</a>')
     langues = f'<div class="langs" role="group" aria-label="{t["langues"]}">' + ''.join(choix) + '</div>'
-    # Déconnexion : une icône à côté de la langue, seulement une fois connectée. Le lien espace.html?sortir
-    # déconnecte (espace.js), depuis n'importe quelle page.
-    sortir = (f'<a class="sortir" href="espace.html?sortir" title="{t["sortir"]}" aria-label="{t["sortir"]}">'
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/>'
-              '<path d="M10 17l-5-5 5-5M5 12h11"/></svg></a>')
     # La classe js (posée tout de suite) permet de replier le menu sur téléphone ;
     # sans JavaScript, le menu reste affiché en entier.
-    # La classe connecte (même script) affiche le menu Exercices et le sous-menu de l'espace élève :
-    # espace.js note dans le navigateur (localStorage « pn-connecte ») qu'une élève est connectée, et
-    # l'efface à la déconnexion. De même, « pn-admin » (classe admin) affiche le lien Administration.
+    # La classe connecte (même script) affiche le sous-menu de l'espace élève : espace.js note dans le
+    # navigateur (localStorage « pn-connecte ») qu'une élève est connectée, et l'efface à la déconnexion.
+    # De même, « pn-admin » (classe admin) affiche « Espace prof » et la ligne Administration.
     bouton = (f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="{t["menu"]}">'
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
     return ('<header>\n<script>document.documentElement.classList.add(\'js\');'
@@ -205,7 +211,7 @@ def entete(chemin):
             f'<a class="skip" href="#contenu">{t["skip"]}</a>\n<div class="top">\n'
             f'<a class="logo" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
             + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
-            + '<div class="outils">' + langues + sortir + '</div>\n</div>\n</header>')
+            + '<div class="outils">' + langues + '</div>\n</div>\n</header>')
 
 
 def adresse(chemin):
