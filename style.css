@@ -271,6 +271,7 @@ nav a[aria-current=page]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--ye
 .whobtn.no{animation:shake .4s}
 .line{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--cream);border:2px dashed var(--sand)}
 .line.empty::before{content:"Votre phrase apparaîtra ici";color:var(--grey);font-size:15px;padding-left:6px}
+html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .line.done{background:#E6F2E8;border-color:var(--ok)}
 .line.no{animation:shake .4s;border-color:var(--red)}
 .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}

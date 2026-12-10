@@ -111,9 +111,9 @@ function render(){
   const check = el('button', 'btn b', T('Vérifier', 'Comprobar'), {type: 'button'});
   // Écouter la phrase : une aide pour la reconstruire à l'oreille.
   row.append(reset, check, voz.btn(s.full, T('Écouter la phrase', 'Escuchar la frase')));
-  const hint = el('p', 'hint', T('Traduisez : « ', 'Traduce: «'));
-  hint.append(el('span', null, s.fr, {lang: 'fr'}), T(' »', '»'));
-  box.append(head, hint, line, pool, row);
+  // La phrase à traduire en grand (.q), comme les autres exercices ; la consigne est dans le message du bas.
+  const q = el('p', 'q', s.fr, {lang: 'fr'});
+  box.append(head, q, line, pool, row);
 
   shuffle(s.w.map((w, k) => [w, k])).forEach(([w, k]) => {
     const chip = el('button', 'chip', w, {type: 'button', 'data-k': k});
