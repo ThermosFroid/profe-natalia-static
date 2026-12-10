@@ -48,7 +48,13 @@ header{background:var(--navy);color:#fff}
 .langs a{opacity:.8}
 .langs a:hover{opacity:1;color:var(--yel)}
 .langs [aria-current]{background:var(--yel);color:var(--navy)}
-@media(max-width:720px){.top{column-gap:12px}.js .langs{order:1}.js .menu-btn{order:2}.js header nav{order:3}}
+/* Langue et déconnexion, ensemble à droite. Pour un administrateur (lien en plus), le menu se resserre un peu. */
+.outils{display:flex;align-items:center;gap:6px}
+@media(min-width:721px){html.admin header nav{column-gap:12px}}
+.sortir{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .15s}
+.sortir:hover{background:var(--yel);color:var(--navy)}
+.sortir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.top{column-gap:12px}.js .outils{order:1}.js .menu-btn{order:2}.js header nav{order:3}}
 @media(max-width:380px){.top{column-gap:8px}.logo{font-size:18px;gap:6px}.logo img{width:32px;height:32px}.langs>*{min-width:32px;padding:0 7px}}
 .dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%}
 nav{display:flex;flex-wrap:wrap;gap:0 20px}
@@ -418,6 +424,10 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .note-score.gris{background:var(--sand);color:var(--grey)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 .tab .actions .lien{font-size:15px}
+/* Tableau des élèves : la colonne « Gestion du compte », plus discrète que le suivi */
+.tab td.gestion .lien{color:var(--grey);font-weight:400;font-size:14px}
+.tab td.gestion .lien:hover{color:var(--navy)}
+.tab td.gestion .lien.rouge{color:var(--red)}
 .renommer{display:flex;flex-direction:column;gap:6px;min-width:220px}
 .renommer input{min-height:42px;padding:0 12px;font:700 16px var(--sans);color:var(--navy);border:2px solid var(--blue);border-radius:8px;background:#fff}
 .renommer .actions{margin-top:4px}
@@ -451,6 +461,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
   .tab tr:last-child{border-bottom:0}
   .tab td,.tab tr:last-child td{padding:3px 0;border:0}
   .tab td.date{font-size:14px}
+  .tab td.gestion{margin-top:6px}
   .login{padding:24px}
   .acces-card{padding:24px}
 }
@@ -474,3 +485,7 @@ html.connecte .hors-connexion{display:none}
 
 /* Menu Exercices (et liens marqués si-connecte) : seulement pour les élèves connectés (classe posée par l'en-tête et espace.js) */
 html.js:not(.connecte) .has-sub,html.js:not(.connecte) .si-connecte{display:none}
+/* Lien Administration : seulement pour les administrateurs ; icône de déconnexion : seulement une fois connecté */
+html:not(.admin) .si-admin,html:not(.connecte) .sortir,html:not(.connecte) .sortir-ligne{display:none}
+header nav a.sortir-ligne{display:none}
+@media(max-width:359px){.js .sortir{display:none}html.js.connecte header nav a.sortir-ligne{display:block}}

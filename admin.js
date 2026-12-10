@@ -6,7 +6,7 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=e7755129';
+import { quandPret } from './espace.js?v=431b287d';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
@@ -87,13 +87,13 @@ function afficherEleves(){
   filtre.value = choisie;
   if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez votre première élève ci-dessus.', 'Todavía no hay nadie en la lista: agrega tu primer alumno arriba.')}</p></div>`; return; }
   zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
-      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Actions', 'Acciones')}</th>
+      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
     </tr></thead><tbody>${eleves.map(e => `<tr data-email="${esc(e.email)}">
       <td><b class="nom">${esc(e.nom)}</b><span class="page">${esc(e.email)}</span></td>
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
-      <td><div class="actions">
-        <button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
+      <td><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button></td>
+      <td class="gestion"><div class="actions">
         <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
         <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
         <button class="lien" data-a="inviter">${T('Renvoyer l\'e-mail', 'Reenviar el correo')}</button>

@@ -93,19 +93,14 @@ function formulaire(){
   });
 }
 
+// Barre de l'élève connectée : juste le bonjour. Mon espace, Administration et la déconnexion
+// sont dans le sous-menu « Espace élève » du menu du haut (voir maj_site.py).
 function barre(){
   zone.classList.add('connecte');
-  const liens = [];
-  if(PAGE !== 'espace') liens.push(`<a class="btn o" href="espace.html">${T('Mon espace', 'Mi espacio')}</a>`);
-  if(PAGE === 'espace' || PAGE === 'admin') liens.push(`<a class="btn o" href="exercices.html">${T('Les exercices', 'Los ejercicios')}</a>`);
-  if(session.admin && PAGE !== 'admin') liens.push(`<a class="btn o" href="admin.html">${T('Administration', 'Administración')}</a>`);
   // Petite touche d'espagnol, comme sur le reste du site : « ¡Hola, Maria! ».
   box.innerHTML = `<div class="acces-barre">
     <p class="salut">¡Hola${session.nom ? `, <b>${esc(session.nom)}</b>` : ''}!${session.nom ? '' : ` <span class="muted">${esc(session.email)}</span>`}</p>
-    <div class="acces-liens">${liens.join('')}
-    <button class="lien" type="button" data-sortir>${T('Se déconnecter', 'Cerrar sesión')}</button></div>
   </div>`;
-  box.querySelector('[data-sortir]').addEventListener('click', async () => { await signOut(auth); location.reload(); });
 }
 
 function refus(){
@@ -202,19 +197,32 @@ async function mesResultats(){
 
 // Le menu Exercices n'est affiché qu'aux élèves connectés : on le note dans le navigateur pour que
 // toutes les pages (même sans ce script) le sachent dès leur affichage (voir l'en-tête, dans maj_site.py).
-function noter(oui){
-  try { oui ? localStorage.setItem('pn-connecte', '1') : localStorage.removeItem('pn-connecte'); } catch(e){}
+function noter(oui, admin = false){
+  try {
+    oui ? localStorage.setItem('pn-connecte', '1') : localStorage.removeItem('pn-connecte');
+    admin ? localStorage.setItem('pn-admin', '1') : localStorage.removeItem('pn-admin');
+  } catch(e){}
   document.documentElement.classList.toggle('connecte', oui);
+  document.documentElement.classList.toggle('admin', admin);
+}
+
+// « Se déconnecter » dans le menu du haut : un lien vers espace.html?sortir (il marche depuis toutes les pages).
+let sortie = PAGE === 'espace' && new URLSearchParams(location.search).has('sortir');
+if(sortie){
+  history.replaceState(null, '', location.pathname);
+  noter(false);
+  signOut(auth).finally(() => { sortie = false; });
 }
 
 onAuthStateChanged(auth, async user => {
+  if(sortie && user) return;  // déconnexion en cours : on attend l'appel suivant, sans élève
   if(!user){ session = null; noter(false); formulaire(); pret(null); return; }
   const email = (user.email || '').toLowerCase();
   const lire = p => getDoc(p).then(d => d.exists() ? d.data() : null).catch(() => null);
   const [el, ad] = await Promise.all([lire(doc(db, 'eleves', email)), lire(doc(db, 'admins', user.uid))]);
   session = {user, email, nom: el ? el.nom : '', actif: !!(el && el.actif), admin: !!ad};
   if(!session.actif && !session.admin){ noter(false); refus(); pret(null); return; }
-  noter(true);
+  noter(true, session.admin);
   barre();
   if(EXOS) await ouvrir();
   if(PAGE === 'espace') mesResultats();

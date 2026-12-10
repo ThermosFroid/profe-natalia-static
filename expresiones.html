@@ -29,12 +29,12 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=f9dd7d81">
+<link rel="stylesheet" href="style.css?v=944d183c">
 </head>
 <body data-suite="exercices.html" data-suite-titre="tous les exercices">
 
 <header>
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('pn-connecte'))document.documentElement.classList.add('connecte')}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('pn-connecte'))document.documentElement.classList.add('connecte');if(localStorage.getItem('pn-admin'))document.documentElement.classList.add('admin')}catch(e){}</script>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="top">
 <a class="logo" href="index.html"><img src="assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>
@@ -47,8 +47,10 @@
 <a href="contact.html">Contact</a>
 <div class="has-sub"><a href="exercices.html" aria-current="page">Exercices</a><button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-ex" aria-label="Ouvrir la liste des exercices">▾</button><div class="submenu" id="sub-ex"><a href="exercices.html#conjugaison">Conjugaison<small>Temps du passé, subjonctif, conditionnel</small></a><a href="exercices.html#grammaire">Grammaire<small>Ser ou estar, por ou para, phrases avec si</small></a><a href="exercices.html#prononciation">Prononciation<small>Syllabes, accent tonique, r et rr</small></a><a href="exercices.html#vocabulaire">Vocabulaire<small>Mots du quotidien, expressions colombiennes</small></a><a href="exercices.html#situations">Situations<small>Restaurant, hôtel, médecin, entretien…</small></a></div></div>
 <a href="espace.html">Espace élève</a>
+<a class="si-admin" href="admin.html">Administration</a>
+<a class="sortir-ligne" href="espace.html?sortir">Se déconnecter</a>
 </nav>
-<div class="langs" role="group" aria-label="Langue du site"><span aria-current="true" title="Français" lang="fr">FR</span><a href="es/expresiones.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></div>
+<div class="outils"><div class="langs" role="group" aria-label="Langue du site"><span aria-current="true" title="Français" lang="fr">FR</span><a href="es/expresiones.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></div><a class="sortir" href="espace.html?sortir" title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></a></div>
 </div>
 </header>
 
@@ -104,6 +106,6 @@
 </footer>
 <script src="nav.js?v=228e1f56"></script>
 <script src="exercices.js?v=419205b1"></script>
-<script type="module" src="espace.js?v=e7755129"></script>
+<script type="module" src="espace.js?v=431b287d"></script>
 </body>
 </html>

@@ -82,11 +82,13 @@ EXERCICES = {
 TEXTES = {
     'fr': dict(skip='Aller au contenu', nav='Navigation principale', menu='Ouvrir le menu',
                sous='Ouvrir la liste des exercices', langues='Langue du site',
+               admin='Administration', sortir='Se déconnecter',
                nom='Français', locale='fr_FR',
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
                pied=('Mentions légales', 'Aucun cookie de suivi.')),
     'es': dict(skip='Ir al contenido', nav='Navegación principal', menu='Abrir el menú',
                sous='Abrir la lista de ejercicios', langues='Idioma del sitio',
+               admin='Administración', sortir='Cerrar sesión',
                nom='Español', locale='es_CO',
                image='Profe Natalia, clases de español con una profe colombiana',
                pied=('Aviso legal', 'Sin cookies de seguimiento.')),
@@ -160,6 +162,11 @@ def entete(chemin):
                 f'<div class="submenu" id="sub-ex">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
+    # Administration : un lien à part, affiché seulement aux administrateurs (classe admin, voir plus bas).
+    admin_cur = ' aria-current="page"' if page == 'admin.html' else ''
+    liens.append(f'<a class="si-admin" href="admin.html"{admin_cur}>{t["admin"]}</a>')
+    # Sur les tout petits écrans, l'icône de déconnexion n'a pas la place : elle devient une ligne du menu.
+    liens.append(f'<a class="sortir-ligne" href="espace.html?sortir">{t["sortir"]}</a>')
     # Bouton de langue, en haut à droite : la langue en cours, et un lien vers la même page dans l'autre langue.
     choix = []
     for l in LANGUES:
@@ -170,18 +177,25 @@ def entete(chemin):
             choix.append(f'<a href="{relatif(chemin, traduction(chemin, l))}" hreflang="{l}" lang="{l}" title="{nom}" '
                          f'aria-label="{nom}">{l.upper()}</a>')
     langues = f'<div class="langs" role="group" aria-label="{t["langues"]}">' + ''.join(choix) + '</div>'
+    # Déconnexion : une icône à côté de la langue, seulement une fois connectée. Le lien espace.html?sortir
+    # déconnecte (espace.js), depuis n'importe quelle page.
+    sortir = (f'<a class="sortir" href="espace.html?sortir" title="{t["sortir"]}" aria-label="{t["sortir"]}">'
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/>'
+              '<path d="M10 17l-5-5 5-5M5 12h11"/></svg></a>')
     # La classe js (posée tout de suite) permet de replier le menu sur téléphone ;
     # sans JavaScript, le menu reste affiché en entier.
-    # La classe connecte (même script) affiche le menu Exercices : espace.js note dans le navigateur
-    # (localStorage « pn-connecte ») qu'une élève est connectée, et l'efface à la déconnexion.
+    # La classe connecte (même script) affiche le menu Exercices et le sous-menu de l'espace élève :
+    # espace.js note dans le navigateur (localStorage « pn-connecte ») qu'une élève est connectée, et
+    # l'efface à la déconnexion. De même, « pn-admin » (classe admin) affiche le lien Administration.
     bouton = (f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="{t["menu"]}">'
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
     return ('<header>\n<script>document.documentElement.classList.add(\'js\');'
-            'try{if(localStorage.getItem(\'pn-connecte\'))document.documentElement.classList.add(\'connecte\')}catch(e){}</script>\n'
+            'try{if(localStorage.getItem(\'pn-connecte\'))document.documentElement.classList.add(\'connecte\');'
+            'if(localStorage.getItem(\'pn-admin\'))document.documentElement.classList.add(\'admin\')}catch(e){}</script>\n'
             f'<a class="skip" href="#contenu">{t["skip"]}</a>\n<div class="top">\n'
             f'<a class="logo" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
             + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
-            + langues + '\n</div>\n</header>')
+            + '<div class="outils">' + langues + sortir + '</div>\n</div>\n</header>')
 
 
 def adresse(chemin):
