@@ -13,7 +13,7 @@ Le script met à jour toutes les pages `.html`, en français (racine) et en espa
 - **le menu et le pied de page**, identiques partout dans chaque langue, avec la rubrique en cours mise en avant, et le **bouton FR / ES** en haut à droite ;
 - **l'aperçu de partage** (WhatsApp, Facebook) à partir du titre et de la description de chaque page, et les liens `hreflang` qui indiquent à Google la version de l'autre langue, ainsi que le script de mesure d'audience Umami (constante `UMAMI`) ;
 - **le numéro de version des CSS et JS** (`?v=…`), calculé à partir du contenu de chaque fichier : un fichier modifié est rechargé par les navigateurs, un fichier inchangé reste en cache ;
-- **`sitemap.xml`**, avec toutes les pages des deux langues sauf la 404.
+- **`sitemap.xml`**, avec les pages publiques des deux langues. En sont exclues la 404 et les pages réservées (administration, et toute page qui charge `espace.js` : espace élève et pages d'exercices), qui reçoivent `<meta name="robots" content="noindex">` dans le bloc « partage » : un visiteur venu de Google n'y trouverait que la connexion.
 
 Il vérifie aussi les liens internes (page ou ancre introuvable), les exercices appelés par les pages, et signale une page qui n'existe que dans une langue. Il vérifie enfin que chaque page et sa version espagnole ont la même structure (exercices, ancres, images, liens, nombre de sections et de titres), la typographie française (guillemets « », espace avant `: ; ? !`, en épargnant les morceaux d'espagnol), et que titres et descriptions sont présents et uniques dans chaque langue. Il signale aussi, sans bloquer (« À surveiller »), les classes CSS sans style et les règles de `style.css` que plus rien n'utilise.
 
@@ -50,7 +50,7 @@ Modifier la liste dans les deux langues, puis relancer le script : toutes les pa
 
 ## Ajouter une page
 
-Copier une page existante du même genre, changer son `<title>`, sa description et son contenu, puis lancer le script. Il ajoute la page au sitemap et met son menu à jour. Faire de même dans `es/` pour la version espagnole (le script signale une page sans traduction). Penser à ajouter sa carte dans `exercices.html` et `es/exercices.html`.
+Copier une page existante du même genre, changer son `<title>`, sa description et son contenu, puis lancer le script. Il met son menu à jour et l'ajoute au sitemap (sauf une page d'exercices, qui charge `espace.js` : elle est mise en `noindex`). Faire de même dans `es/` pour la version espagnole (le script signale une page sans traduction). Penser à ajouter sa carte dans `exercices.html` et `es/exercices.html`.
 
 ## Polices
 

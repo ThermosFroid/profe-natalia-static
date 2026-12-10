@@ -96,8 +96,11 @@ TEXTES = {
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
 SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
 HORS_SITEMAP = {'404.html'}
-# Pages normales (menu, aperçu de partage…) mais absentes du sitemap (elles portent aussi <meta name="robots" content="noindex">).
-NON_INDEXEES = {'espace.html', 'admin.html'}
+# Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
+# S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
+# un visiteur venu de Google n'y trouverait que la connexion. Voir non_indexee().
+NON_INDEXEES = {'admin.html'}
+NOINDEX = '<meta name="robots" content="noindex">'
 
 # Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
 # mais envoyé vers Firebase par _outils/publier-exercices.html. Sert ici à vérifier les pages.
@@ -218,6 +221,11 @@ def adresse(chemin):
     return BASE + (chemin[:-len('index.html')] if chemin.endswith('index.html') else chemin)
 
 
+def non_indexee(chemin, h):
+    """Page à garder hors de Google : listée dans NON_INDEXEES, ou réservée aux élèves (elle charge espace.js)."""
+    return os.path.basename(chemin) in NON_INDEXEES or re.search(r'src="(?:\.\./)?espace\.js', h) is not None
+
+
 def partage(chemin, h):
     lang = langue(chemin)
     t = TEXTES[lang]
@@ -236,8 +244,9 @@ def partage(chemin, h):
         alternates = ''
     autres = ''.join(f'<meta property="og:locale:alternate" content="{TEXTES[l]["locale"]}">\n'
                      for l in LANGUES if l != lang and alternates)
+    robots = NOINDEX + '\n' if non_indexee(chemin, h) else ''
     return f'''<!-- partage -->
-<link rel="canonical" href="{url}">
+{robots}<link rel="canonical" href="{url}">
 {alternates}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Profe Natalia">
 <meta property="og:locale" content="{t['locale']}">
@@ -416,6 +425,7 @@ def main():
     problemes = {}  # message -> pages concernées
     signale = lambda page, msg: problemes.setdefault(msg, []).append(page)
     ids = {}
+    hors_sitemap = set()
 
     for page in pages:
         nom = os.path.basename(page)
@@ -429,6 +439,7 @@ def main():
         h = remplace_un(r'<main(?: id="contenu")?>', '<main id="contenu">', h, page, 'balise <main>')
         if nom not in HORS_SITEMAP:
             h = re.sub(r'\n<!-- partage -->.*?<!-- /partage -->', '', h, flags=re.S)
+            h = h.replace('\n' + NOINDEX, '')  # désormais posé dans le bloc partage
             if '<meta name="description"' not in h:
                 sys.exit(f'{page} : description introuvable, page non modifiée.')
             h = re.sub(r'(<meta name="description" content="[^"]*">)',
@@ -446,6 +457,8 @@ def main():
             ecrit(page, h)
             modifiees.append(page)
         ids[page] = set(re.findall(r'\bid="([^"]+)"', h))
+        if nom in HORS_SITEMAP or non_indexee(page, h):
+            hors_sitemap.add(page)
 
     # Pages présentes dans une seule langue.
     for page in pages:
@@ -489,7 +502,7 @@ def main():
 
     # Sitemap.
     jour = datetime.date.today().isoformat()
-    urls = [adresse(p) for p in pages if os.path.basename(p) not in HORS_SITEMAP | NON_INDEXEES]
+    urls = [adresse(p) for p in pages if p not in hors_sitemap]
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
