@@ -2,9 +2,11 @@
 // Les questions (EXOS) ne sont pas dans ce fichier : elles sont dans _prive/contenu/exos.js et arrivent de Firebase
 // une fois l'élève connectée (espace.js lance alors ce moteur avec le contenu C de la page).
 // Pour ajouter un exercice : une entrée dans _prive/contenu/exos.js, et un <div class="card ex" data-exo="cle"> dans la page.
+// Champs d'aide d'une question : fr, la traduction française, masquée derrière une pastille « FR »
+// (sauf avec data-trad="visible" sur ce div) ; ind, un indice toujours visible (« Comptez les coups de voix. »).
 // Version espagnole du site (pages de es/) : chaque question peut porter un objet es:{…} qui remplace
-// ses champs (why, et fr quand ce n'est pas une traduction, o et a pour les questions de sens).
-// Sans es.fr, l'indice reste la traduction française.
+// ses champs (why, ind, et fr quand ce n'est pas une traduction, o et a pour les questions de sens).
+// Sans es.fr, l'aide reste la traduction française.
 (window.LANCEURS = window.LANCEURS || []).push(C => {
 const ES = document.documentElement.lang === 'es';
 const T = (fr, es) => ES ? es : fr;
@@ -43,10 +45,17 @@ function mount(box, Q0){
       body = `<form class="fill"><input lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${T('Votre réponse', 'Tu respuesta')}" placeholder="${T('Votre réponse', 'Tu respuesta')}"><button class="btn b" type="submit">${T('Valider', 'Comprobar')}</button></form>
       <div class="acc" aria-label="${T('Accents', 'Tildes')}">${ACC.map(c => `<button type="button" data-c="${c}" aria-label="${T('Insérer', 'Insertar')} ${c}">${c}</button>`).join('')}</div>`;
     }
+    // Une traduction (pas de es.fr) est masquée : la pastille « FR » l'affiche pour cette question seulement.
+    // Un texte de es.fr (une consigne en espagnol) reste visible, comme la traduction quand elle sert à trouver
+    // la réponse : data-trad="visible" sur l'exercice (R ou RR : « pe_o » est perro ou pero selon le sens).
+    const isTr = q.fr && !(Q0[i].es && Q0[i].es.fr) && box.dataset.trad !== 'visible';
+    const trId = `tr-${box.dataset.exo}-${i}`;
+    const pill = isTr ? `<button type="button" class="tr-btn" lang="fr" aria-expanded="false" aria-controls="${trId}" aria-label="${T('Voir la traduction', 'Ver la traducción')}">FR</button>` : '';
     box.innerHTML = `
       <div class="ex-head"><span>${T('Question', 'Pregunta')} ${i+1} / ${Q.length}</span><span class="bar"><i style="width:${pct}%"></i></span><span>${score} pt</span></div>
-      <p class="q" lang="es">${q.q}</p>
-      <p class="hint"${q.frHint ? ' lang="fr"' : ''}>${q.fr}</p>
+      <p class="q" lang="es">${q.q}${pill}</p>
+      ${q.fr ? `<p class="hint"${q.frHint || isTr ? ' lang="fr"' : ''}${isTr ? ` id="${trId}" hidden` : ''}>${q.fr}</p>` : ''}
+      ${q.ind ? `<p class="hint">${q.ind}</p>` : ''}
       ${body}
       <div class="fb"></div>
       <button class="btn y next" style="display:none;align-self:flex-start">${T('Question suivante', 'Siguiente pregunta')}</button>`;
@@ -61,6 +70,11 @@ function mount(box, Q0){
         inp.focus(); inp.setSelectionRange(s+1, s+1);
       }));
     }
+    const tb = box.querySelector('.tr-btn');
+    if(tb) tb.addEventListener('click', () => {
+      const h = document.getElementById(trId), open = h.hidden;
+      h.hidden = !open; tb.setAttribute('aria-expanded', open);
+    });
     box.querySelector('.next').addEventListener('click', () => { i++; render(); });
   }
 

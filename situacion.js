@@ -158,8 +158,19 @@ let i, errors, errs;
 const bubble = (who, es, fr) => {
   const b = el('div', 'bub ' + who, null);
   b.append(el('span', 'who-l', who === 'm' ? SIT.speaker : 'Usted'), el('span', 'es-t', es, {lang: 'es'}));
-  if(fr) b.append(el('span', 'fr-t', fr, {lang: 'fr'}));
-  b.append(voz.btn(es, T('Écouter la réplique', 'Escuchar la réplica')));
+  const tools = el('div', 'bub-tools', null);
+  // Traduction masquée : la pastille « FR » l'affiche, jusqu'à la réplique suivante (voir closeTr).
+  if(fr){
+    const id = 'tr-d' + chat.children.length;
+    const t = el('span', 'fr-t', fr, {lang: 'fr', id});
+    t.hidden = true;
+    const p = el('button', 'tr-btn', 'FR', {type: 'button', lang: 'fr', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': T('Voir la traduction', 'Ver la traducción')});
+    p.addEventListener('click', () => { const open = t.hidden; t.hidden = !open; p.setAttribute('aria-expanded', open); });
+    b.append(t);
+    tools.append(p);
+  }
+  tools.append(voz.btn(es, T('Écouter la réplique', 'Escuchar la réplica')));
+  b.append(tools);
   chat.append(b);
   // Pas de défilement pour la première bulle : sinon la page saute au dialogue dès l'ouverture.
   if(chat.children.length > 1) b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -167,8 +178,12 @@ const bubble = (who, es, fr) => {
 
 function start(){ i = 0; errors = 0; errs = []; chat.replaceChildren(); again.hidden = true; turn(); }
 
+// Les traductions ouvertes se referment quand le dialogue avance.
+const closeTr = () => chat.querySelectorAll('.bub .fr-t').forEach(t => { t.hidden = true; t.parentNode.querySelector('.tr-btn').setAttribute('aria-expanded', 'false'); });
+
 function turn(){
   opts.replaceChildren();
+  closeTr();
   if(i >= D.length){
     if(window.suivi) suivi.fin({cle: 'dialogo', el: chat, score: D.length - new Set(errs.map(e => e.q)).size, total: D.length, erreurs: errs});
     bubble('m', SIT.bye[0], SIT.bye[1]);
