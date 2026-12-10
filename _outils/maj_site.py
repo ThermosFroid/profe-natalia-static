@@ -16,7 +16,17 @@ et du dossier es/ (en espagnol, mêmes noms de fichiers) :
      (?v=...), pour que les navigateurs rechargent un fichier dès qu'il change ;
   4. régénère sitemap.xml ;
   5. vérifie les liens internes (page ou ancre introuvable) et les exercices
-     appelés par data-exo / data-set.
+     appelés par data-exo / data-set ;
+  6. vérifie que chaque page française et sa version espagnole ont la même
+     structure (exercices, ancres, images, titres), la typographie française
+     (guillemets « », espace avant : ; ? !), et que titres et descriptions sont
+     présents et uniques dans chaque langue ;
+  7. signale, sans bloquer, les classes CSS utilisées mais jamais définies dans
+     style.css, et les règles de style.css que plus rien n'utilise.
+
+Avec --verifier, le script ne modifie aucun fichier : il échoue si une page
+n'est pas à jour ou s'il reste un problème. C'est ce que lance le crochet git
+avant chaque commit (voir _outils/LISEZMOI.md).
 
 Pour ajouter une page ou une catégorie d'exercices au menu : modifier MENU ou
 EXERCICES ci-dessous (les deux langues), puis relancer le script. Le dossier _outils n'est pas
@@ -241,6 +251,19 @@ def partage(chemin, h):
 <!-- /partage -->'''
 
 
+# Mode vérification (--verifier) : rien n'est écrit, les fichiers qui auraient changé sont listés.
+VERIFIER = '--verifier' in sys.argv[1:]
+A_JOUR = []  # fichiers pas à jour (mode vérification)
+
+
+def ecrit(chemin, texte):
+    if VERIFIER:
+        A_JOUR.append(chemin)
+    else:
+        with open(chemin, 'w', encoding='utf-8') as f:
+            f.write(texte)
+
+
 def version(fichier, cache={}):
     """Empreinte courte du contenu : elle change seulement si le fichier change."""
     if fichier not in cache:
@@ -262,10 +285,10 @@ def versions_modules():
                 return f"{m[1]}./{m[2]}?v={hashlib.sha1(open(m[2], 'rb').read()).hexdigest()[:8]}{m[3]}"
             apres = re.sub(r"(from ')\./([\w-]+\.js)(?:\?v=\w+)?(')", avec_version, avant)
             if apres != avant:
-                open(js, 'w', encoding='utf-8').write(apres)
+                ecrit(js, apres)
                 modifies.add(js)
                 change = True
-        if not change:
+        if not change or VERIFIER:
             return sorted(modifies)
     sys.exit('versions des modules : les imports tournent en rond.')
 
@@ -275,6 +298,109 @@ def remplace_un(motif, nouveau, texte, page, quoi):
     if n != 1:
         sys.exit(f'{page} : {quoi} introuvable, page non modifiée.')
     return resultat
+
+
+def contenu_principal(h):
+    """Le <main> de la page, sans ses scripts ni ses styles."""
+    m = re.search(r'<main\b.*?</main>', h, re.S)
+    return re.sub(r'<(script|style)\b.*?</\1>', '', m[0] if m else '', flags=re.S)
+
+
+def structure(page, h):
+    """Ce qui doit être identique entre une page et sa traduction. Les images propres
+    à une langue (capture-fr.webp / capture-es.webp) comptent comme la même image."""
+    m = contenu_principal(h)
+    # Liens internes, ramenés à la racine du site (« ../assets/x.pdf » depuis es/ = « assets/x.pdf »),
+    # et les pages vers leur nom seul (cours.html depuis es/ désigne es/cours.html).
+    dossier = os.path.dirname(page)
+    internes = [os.path.relpath(os.path.normpath(os.path.join(dossier, l)), dossier) if l.endswith('.html') or '.html#' in l
+                else os.path.normpath(os.path.join(dossier, l)) if not l.startswith('#') else l
+                for l in re.findall(r'href="([^"]+)"', m) if not re.match(r'(https?:|mailto:|tel:)', l)]
+    return {
+        'exercices (data-exo)': re.findall(r'data-exo="(\w+)"', m),
+        'jeux (data-set)': re.findall(r'data-set="(\w+)"', m),
+        'ancres (id)': re.findall(r'\bid="([^"]+)"', m),
+        'images': [re.sub(r'-(fr|es)(\.\w+)$', r'\2', os.path.basename(s))
+                   for s in re.findall(r'<img\b[^>]*\bsrc="([^"?]+)', m)],
+        'liens internes': internes,
+        'sections': [m.count('<section')],
+        'titres h2': [m.count('<h2')],
+        'titres h3': [m.count('<h3')],
+    }
+
+
+def typographie(page, h, signale):
+    """Français : guillemets « » plutôt que droits, espace avant : ; ? !
+    Les morceaux d'espagnol (¿…? ¡…!) et les éléments lang="es" sont épargnés."""
+    m = re.sub(r'<(\w+)\b[^>]*\blang="es"[^>]*>.*?</\1>', '', contenu_principal(h), flags=re.S)
+    for texte in re.findall(r'>([^<]+)<', m):
+        texte = html.unescape(texte)
+        extrait = ' '.join(texte.split())[:60]
+        if '"' in texte:
+            signale(page, f'guillemets droits " " au lieu de « » : « {extrait} »')
+        for p in re.finditer(r'([^\s¿¡(])([:;?!])(?=\s|$|[»)])', texte):
+            if p[2] in '?!' and re.search(r'[¿¡]', texte[:p.start()]):
+                continue
+            signale(page, f'espace manquante avant « {p[2]} » : « {extrait} »')
+            break
+
+
+def coherence(pages, signale, surveille):
+    lus = {p: open(p, encoding='utf-8').read() for p in pages}
+
+    # Même structure en français et en espagnol.
+    for page in pages:
+        if langue(page) != 'fr' or not os.path.exists(DOSSIER['es'] + page):
+            continue
+        fr, es = structure(page, lus[page]), structure(DOSSIER['es'] + page, lus[DOSSIER['es'] + page])
+        for quoi in fr:
+            if fr[quoi] != es[quoi]:
+                if fr[quoi] and isinstance(fr[quoi][0], int):
+                    detail = f'{fr[quoi][0]} en français, {es[quoi][0]} en espagnol'
+                else:
+                    seul_fr = [x for x in fr[quoi] if x not in es[quoi]]
+                    seul_es = [x for x in es[quoi] if x not in fr[quoi]]
+                    detail = '; '.join(filter(None, [
+                        seul_fr and 'seulement en français : ' + ', '.join(seul_fr),
+                        seul_es and 'seulement en espagnol : ' + ', '.join(seul_es)])) or 'ordre différent'
+                signale(page, f'{quoi} différents entre {page} et es/{page} ({detail})')
+
+    # Typographie française.
+    for page in pages:
+        if langue(page) == 'fr':
+            typographie(page, lus[page], signale)
+
+    # Titres et descriptions : présents, et uniques dans chaque langue.
+    for l in LANGUES:
+        vus = {}
+        for page in pages:
+            if langue(page) != l or os.path.basename(page) in HORS_SITEMAP:
+                continue
+            for quoi, motif in (('<title>', r'<title>([^<]*)</title>'),
+                                ('<meta name="description">', r'<meta name="description" content="([^"]*)">')):
+                t = re.search(motif, lus[page])
+                if not t or not t[1].strip():
+                    signale(page, f'{quoi} absent ou vide')
+                elif (quoi, t[1]) in vus:
+                    signale(page, f'{quoi} identique à celui de {vus[quoi, t[1]]}')
+                else:
+                    vus[quoi, t[1]] = page
+
+    # Classes CSS : utilisées sans être définies, ou définies sans être utilisées.
+    css = re.sub(r'/\*.*?\*/|url\([^)]*\)', '', open('style.css', encoding='utf-8').read(), flags=re.S)
+    definies = set(re.findall(r'\.(-?[a-zA-Z_][\w-]*)', css))
+    utilisees = {}
+    for page, h in lus.items():
+        for classes in re.findall(r'\bclass="([^"]+)"', h):
+            for c in classes.split():
+                utilisees.setdefault(c, page)
+    scripts = ''.join(open(f, encoding='utf-8').read() for f in glob.glob('*.js') + glob.glob(CONTENU + '/*.js'))
+    for c in sorted(set(utilisees) - definies):
+        if not re.search(rf'[\'"\s.]{re.escape(c)}\b', scripts):
+            surveille(f'classe « {c} » sans style dans style.css ({utilisees[c]})')
+    mortes = sorted(c for c in definies - set(utilisees) if not re.search(rf'\b{re.escape(c)}\b', scripts))
+    if mortes:
+        surveille('règles de style.css que plus rien n\'utilise : ' + ', '.join(mortes))
 
 
 def main():
@@ -311,7 +437,7 @@ def main():
         h = re.sub(r'((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?v=\w+)?"', avec_version, h)
 
         if h != avant:
-            open(page, 'w', encoding='utf-8').write(h)
+            ecrit(page, h)
             modifiees.append(page)
         ids[page] = set(re.findall(r'\bid="([^"]+)"', h))
 
@@ -362,10 +488,22 @@ def main():
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
     if not os.path.exists('sitemap.xml') or open('sitemap.xml', encoding='utf-8').read() != sitemap:
-        open('sitemap.xml', 'w', encoding='utf-8').write(sitemap)
+        ecrit('sitemap.xml', sitemap)
         modifiees.append('sitemap.xml')
 
-    print(f'{len(pages)} pages vues, {len(modifiees)} fichiers modifiés' + (' : ' + ', '.join(modifiees) if modifiees else '.'))
+    surveiller = []
+    coherence(pages, signale, surveiller.append)
+
+    if VERIFIER:
+        if A_JOUR:
+            signale('python3 _outils/maj_site.py', 'pages pas à jour : ' + ', '.join(A_JOUR) + ' (lancer le script)')
+        print(f'{len(pages)} pages vérifiées.')
+    else:
+        print(f'{len(pages)} pages vues, {len(modifiees)} fichiers modifiés' + (' : ' + ', '.join(modifiees) if modifiees else '.'))
+    if surveiller:
+        print('\nÀ surveiller (ne bloque pas) :')
+        for msg in surveiller:
+            print(f'  - {msg}')
     if not prive:
         print(f'(dossier {CONTENU} absent : contenu des exercices non vérifié)')
     if problemes:

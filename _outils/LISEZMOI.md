@@ -15,7 +15,17 @@ Le script met à jour toutes les pages `.html`, en français (racine) et en espa
 - **le numéro de version des CSS et JS** (`?v=…`), calculé à partir du contenu de chaque fichier : un fichier modifié est rechargé par les navigateurs, un fichier inchangé reste en cache ;
 - **`sitemap.xml`**, avec toutes les pages des deux langues sauf la 404.
 
-Il vérifie aussi les liens internes (page ou ancre introuvable), les exercices appelés par les pages, et signale une page qui n'existe que dans une langue. S'il signale un problème, il s'arrête avec la liste « À corriger ».
+Il vérifie aussi les liens internes (page ou ancre introuvable), les exercices appelés par les pages, et signale une page qui n'existe que dans une langue. Il vérifie enfin que chaque page et sa version espagnole ont la même structure (exercices, ancres, images, liens, nombre de sections et de titres), la typographie française (guillemets « », espace avant `: ; ? !`, en épargnant les morceaux d'espagnol), et que titres et descriptions sont présents et uniques dans chaque langue. Il signale aussi, sans bloquer (« À surveiller »), les classes CSS sans style et les règles de `style.css` que plus rien n'utilise.
+
+S'il signale un problème, il s'arrête avec la liste « À corriger ».
+
+`python3 _outils/maj_site.py --verifier` fait les mêmes vérifications sans rien modifier, et échoue aussi si une page n'est pas à jour.
+C'est ce que lance le **crochet git avant chaque commit** (`_prive/hooks/pre-commit`, installé par `sh _prive/installer.sh`) :
+un commit qui touche des pages, du CSS ou du JS est refusé tant qu'il reste un point « À corriger ».
+Pour passer outre exceptionnellement : `git commit --no-verify`.
+
+La documentation du site (conventions, décisions déjà prises), la configuration de Claude Code (`.claude/`) et
+les agents de relecture sont dans le dépôt privé : voir `_prive/LISEZMOI.md`.
 
 ## Les deux langues
 
