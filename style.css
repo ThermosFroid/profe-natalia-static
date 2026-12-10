@@ -349,6 +349,15 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 /* Touche manuscrite près de la photo de l'accueil */
 .manus{position:absolute;left:-6%;top:-4%;transform:rotate(-8deg);font:700 clamp(26px,3.2vw,36px)/1 'Caveat',cursive;color:#fff;pointer-events:none}
 .plats .direct{grid-column:1/-1}
+/* Bouton WhatsApp : exception voulue à la charte (vert et logo de WhatsApp, pour être reconnu tout de suite).
+   Texte bleu marine sur le vert, pour un contraste suffisant. */
+.btn.wa{gap:10px;background:#25D366;color:var(--navy)}
+.btn.wa::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:url(assets/whatsapp.svg) center/contain no-repeat;mask:url(assets/whatsapp.svg) center/contain no-repeat}
+/* E-mail et WhatsApp côte à côte au-dessus des plateformes */
+.plats{grid-template-columns:repeat(6,1fr)}.plats .btn{grid-column:span 2}.plats .direct{grid-column:span 3}
+@media(max-width:600px){.plats{grid-template-columns:1fr}.plats .btn,.plats .direct{grid-column:auto}}
+/* Rangée de boutons (tarifs) */
+.boutons{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .prix .essai{background:var(--yel)}.prix .essai small{color:var(--navy)}
 .prix-note{margin-top:20px;max-width:720px;font-size:15px}
 .prix .pres{margin-top:8px;padding-top:8px;border-top:1px solid var(--sand);font-size:15px}.prix .pres b{font:700 20px var(--serif);color:var(--navy)}
