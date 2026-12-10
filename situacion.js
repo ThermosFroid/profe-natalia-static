@@ -192,7 +192,11 @@ function turn(){
     again.hidden = false;
     // Après le dialogue : vers les autres situations.
     if(!document.getElementById('dialogo-next')){
-      const a = el('a', 'btn y', T('Autres situations', 'Otras situaciones'), {href: 'exercices.html#situations', id: 'dialogo-next'});
+      // Page de démo : <body data-fin data-fin-titre> remplace « Autres situations » par la réservation.
+      const fin = document.body.dataset;
+      const a = fin.fin
+        ? el('a', 'btn y', fin.finTitre, {href: fin.fin, id: 'dialogo-next'})
+        : el('a', 'btn y', T('Autres situations', 'Otras situaciones'), {href: 'exercices.html#situations', id: 'dialogo-next'});
       a.style.alignSelf = 'flex-start';
       again.after(a);
     }

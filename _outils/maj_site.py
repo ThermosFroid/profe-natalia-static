@@ -480,7 +480,7 @@ def main():
         if os.path.basename(page) == '404.html':
             continue  # ses liens passent par <base>
         dossier = os.path.dirname(page)
-        for lien in re.findall(r'(?:href|data-suite)="([^"]+)"', h):
+        for lien in re.findall(r'(?:href|data-suite|data-fin)="([^"]+)"', h):
             if re.match(r'(https?:|mailto:|tel:)', lien):
                 continue
             cible, _, ancre = lien.partition('#')

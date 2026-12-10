@@ -121,6 +121,8 @@ function mount(box, Q0){
     const blk = nxt && nxt.closest('.exblock');
     if(blk && blk.id) return `<a class="btn y" href="#${blk.id}">${T('Exercice suivant : ', 'Siguiente ejercicio: ')}${blk.querySelector('h2').textContent}</a>`;
     const b = document.body.dataset;
+    // Page de démo : <body data-fin data-fin-titre> remplace la suite par un lien vers la réservation.
+    if(b.fin) return `<a class="btn y" href="${b.fin}">${b.finTitre}</a>`;
     if(b.suite) return `<a class="btn y" href="${b.suite}">${T('Pour continuer : ', 'Para seguir: ')}${b.suiteTitre || T('exercices suivants', 'más ejercicios')}</a>`;
     return `<a class="btn y" href="exercices.html">${T('Autres exercices', 'Más ejercicios')}</a>`;
   }
