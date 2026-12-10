@@ -94,7 +94,7 @@ TEXTES = {
 }
 
 # Pages sans rubrique active dans le menu, et pages hors du sitemap.
-SANS_RUBRIQUE = {'mentions-legales.html', '404.html'}
+SANS_RUBRIQUE = {'mentions-legales.html', '404.html', 'demo.html'}  # demo.html : publique, hors de l'espace élève
 HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
 # S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
@@ -472,6 +472,9 @@ def main():
     # Vérifications : liens internes, ancres, exercices appelés.
     prive = os.path.isdir(CONTENU)
     exos = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(CONTENU + '/*.js')) if prive else ''
+    # La page de démo (demo.html) porte son propre contenu, public : demo.js.
+    if os.path.exists('demo.js'):
+        exos += open('demo.js', encoding='utf-8').read()
     for page in pages:
         h = open(page, encoding='utf-8').read()
         if os.path.basename(page) == '404.html':
