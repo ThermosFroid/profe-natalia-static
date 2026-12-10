@@ -14,6 +14,24 @@ const scoreEl = document.getElementById('score');
 const ITEMS = C.images[board.dataset.set];
 let placed = 0, errors = 0, selected = null, errs = [];
 
+// Son : les mots trouvés sont lus à voix haute seulement si l'élève l'active (coupé à chaque ouverture de la page).
+let sound = false;
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/>';
+const ON = SPK + '<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>', OFF = SPK + '<path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const speak = w => { if(sound && window.voz) voz.speak(w); };
+if(window.voz && voz.ok){
+  const tog = document.createElement('button');
+  tog.type = 'button'; tog.className = 'son';
+  tog.setAttribute('aria-label', T('Lire les mots à voix haute', 'Leer las palabras en voz alta'));
+  const show = () => { tog.setAttribute('aria-pressed', sound); tog.innerHTML = sound ? ON : OFF; tog.title = sound ? T('Couper le son', 'Apagar el sonido') : T('Activer le son', 'Activar el sonido'); };
+  tog.addEventListener('click', () => { sound = !sound; show(); if(!sound) speechSynthesis.cancel(); });
+  show();
+  const tools = document.createElement('span');
+  tools.className = 'rtools';
+  scoreEl.replaceWith(tools);
+  tools.append(tog, scoreEl);
+}
+
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function setup(){
@@ -26,7 +44,7 @@ function setup(){
   bank.innerHTML = shuffle(ITEMS).map(it => `<button type="button" class="word" lang="es" data-w="${it.w}">${it.w}</button>`).join('');
   // Une image déjà trouvée redit son mot quand on la touche.
   board.querySelectorAll('.pic').forEach(p => p.addEventListener('click', () => {
-    if(p.classList.contains('done')){ if(window.voz) voz.speak(p.dataset.w); }
+    if(p.classList.contains('done')) speak(p.dataset.w);
     else if(selected) drop(selected, p);
   }));
   bank.querySelectorAll('.word').forEach(w => {
@@ -58,7 +76,7 @@ function drop(w, pic){
     w.disabled = true; w.classList.add('used');
     placed++;
     feedback(status, 'good', [['lead', '¡Bien!'], ['es', w.dataset.w], ['sep', '→'], ['fr', ITEMS.find(it => it.w === w.dataset.w).fr]]);
-    if(window.voz) voz.speak(w.dataset.w);
+    speak(w.dataset.w);
     if(placed === ITEMS.length) finish();
   } else {
     errors++; errs.push({rep: w.dataset.w, ok: pic.dataset.w});
