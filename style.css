@@ -50,7 +50,7 @@ header{background:var(--navy);color:#fff}
 .langs [aria-current]{background:var(--yel);color:var(--navy)}
 /* Langue et déconnexion, ensemble à droite. Pour un administrateur (lien en plus), le menu se resserre un peu. */
 .outils{display:flex;align-items:center;gap:6px}
-@media(min-width:721px){html.admin header nav{column-gap:12px}}
+@media(min-width:721px){html.admin .top{column-gap:16px}html.admin header nav{column-gap:10px;font-size:16px}}
 .sortir{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .15s}
 .sortir:hover{background:var(--yel);color:var(--navy)}
 .sortir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
