@@ -154,6 +154,12 @@ const chat = document.getElementById('chat');
 const opts = document.getElementById('dialogo-opts');
 const msg = document.getElementById('dialogo-msg');
 const again = document.getElementById('dialogo-again');
+// Fin du dialogue : le message de résultat, puis les boutons (recommencer, suite) côte à côte, en dessous.
+const finBtns = el('div', 'ex-btns', null);
+finBtns.hidden = true;
+msg.after(finBtns);
+finBtns.append(again);
+again.hidden = false;
 let i, errors, errs;
 
 const bubble = (who, es, fr) => {
@@ -177,7 +183,7 @@ const bubble = (who, es, fr) => {
   if(chat.children.length > 1) b.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 };
 
-function start(){ i = 0; errors = 0; errs = []; chat.replaceChildren(); again.hidden = true; turn(); }
+function start(){ i = 0; errors = 0; errs = []; chat.replaceChildren(); finBtns.hidden = true; turn(); }
 
 // Les traductions ouvertes se referment quand le dialogue avance.
 const closeTr = () => chat.querySelectorAll('.bub .fr-t').forEach(t => { t.hidden = true; t.parentNode.querySelector('.tr-btn').setAttribute('aria-expanded', 'false'); });
@@ -189,7 +195,7 @@ function turn(){
     if(window.suivi) suivi.fin({cle: 'dialogo', el: chat, score: D.length - new Set(errs.map(e => e.q)).size, total: D.length, erreurs: errs});
     bubble('m', SIT.bye[0], SIT.bye[1]);
     feedback(msg, 'good', [['lead', SIT.byeLead], ['', errors === 0 ? T('Dialogue réussi sans erreur.', 'Diálogo logrado sin errores.') : T(`Dialogue terminé avec ${plural(errors)}.`, `Diálogo terminado con ${plural(errors)}.`)]]);
-    again.hidden = false;
+    finBtns.hidden = false;
     // Après le dialogue : vers les autres situations.
     if(!document.getElementById('dialogo-next')){
       // Page de démo : <body data-fin data-fin-titre> remplace « Autres situations » par la réservation.
@@ -197,8 +203,7 @@ function turn(){
       const a = fin.fin
         ? el('a', 'btn y', fin.finTitre, {href: fin.fin, id: 'dialogo-next'})
         : el('a', 'btn y', T('Autres situations', 'Otras situaciones'), {href: 'exercices.html#situations', id: 'dialogo-next'});
-      a.style.alignSelf = 'flex-start';
-      again.after(a);
+      finBtns.append(a);
     }
     return;
   }

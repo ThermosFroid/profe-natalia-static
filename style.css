@@ -212,6 +212,8 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 #status{min-height:1.6em;color:var(--ink)}
 .donebox{padding:20px 24px;border-radius:10px;background:#E6F2E8;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 [hidden]{display:none!important}
+/* Boutons de fin d'exercice côte à côte (recommencer, suite), qui passent à la ligne sur petit écran */
+.ex-btns{display:flex;flex-wrap:wrap;gap:12px}
 @media(max-width:600px){.submenu{left:auto;right:0;transform:none}}
 
 /* Exercice nombres : la lotería */
@@ -478,6 +480,11 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .pub-txt{display:flex;flex-direction:column;gap:14px}
 .pub-txt .eyebrow{margin-bottom:0}
 .pub-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:10px}
+/* Bouton secondaire (« Essayer deux exercices ») : contour bleu sur fond blanc, assorti au bouton bleu */
+.pub-btns .btn.o{border-color:var(--blue);color:var(--blue);background:#fff}
+/* Accueil : les deux boutons l'un sous l'autre, de la même largeur, et le lien de connexion en dessous */
+.pub-txt .pub-btns{flex-direction:column;align-items:flex-start}
+.pub-duo{display:inline-flex;flex-direction:column;gap:12px}
 .pub-vis{position:relative;padding:0 0 48px 0}
 .pub-vis::before{content:"";position:absolute;left:-5%;top:-10%;width:32%;aspect-ratio:1;border-radius:50%;background:var(--yel)}
 .pub-vis img{position:relative;display:block;height:auto}
