@@ -93,10 +93,10 @@ function afficherEleves(){
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
       <td><div class="actions">
-        <button class="btn o petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
-        <button class="btn o petit" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
-        <button class="btn o petit" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
-        <button class="btn o petit" data-a="inviter">${T('Renvoyer l\'e-mail', 'Reenviar el correo')}</button>
+        <button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
+        <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
+        <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
+        <button class="lien" data-a="inviter">${T('Renvoyer l\'e-mail', 'Reenviar el correo')}</button>
         <button class="lien rouge" data-a="suppr">${T('Supprimer', 'Eliminar')}</button>
       </div></td></tr>`).join('')}</tbody></table></div>
     <p class="acces-msg" aria-live="polite"></p>`;
@@ -216,7 +216,7 @@ function afficherResultats(r){
       <th>${T('Date', 'Fecha')}</th>${choisie ? '' : `<th>${T('Élève', 'Alumno')}</th>`}<th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th>
     </tr></thead><tbody>${r.map(x => `<tr>
       <td class="date">${date(x.date)}</td>${choisie ? '' : `<td><b class="nom">${esc(nomDe(x.email))}</b></td>`}
-      <td>${esc(x.titre)}<span class="page">${esc(nomPage(x.page))}</span></td>
+      <td><b class="titre">${esc(x.titre)}</b><span class="page">${esc(nomPage(x.page))}</span></td>
       <td>${pastille(x.score, x.total)}</td>
       <td>${listeErreurs(x.erreurs)}</td>
     </tr>`).join('')}</tbody></table></div>`;
