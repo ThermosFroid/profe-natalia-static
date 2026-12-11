@@ -113,5 +113,5 @@ crée son compte et lui envoie l'e-mail pour choisir son mot de passe. « Suspen
 « Supprimer » efface l'élève, ses résultats et l'historique de ses prêts de livres (refusé tant qu'elle a un livre chez elle ; son compte de connexion reste dans *Authentication*, à supprimer à la main).
 
 Page `bibliotheque.html` (« Bibliothèque » dans le menu de l'Espace prof) : les livres (ajout, fiche, modification, suppression)
-et les prêts (prêter, livre rendu, + 1 semaine, supprimer). Le lien « Livres » de la page Administration ouvre les prêts d'une élève.
+et les prêts (prêter, livre rendu, modifier la date de retour prévue, ou celle du rendu, et la note, supprimer). Le lien « Livres » de la page Administration ouvre les prêts d'une élève.
 Les mentions légales annoncent une suppression des données un an après la fin des cours.

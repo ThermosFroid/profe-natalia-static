@@ -520,6 +520,11 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab-livres td.td-pret,.tab-livres td.td-actions{white-space:nowrap}
 .tab-livres .actions{flex-wrap:nowrap}
 .tab td.livre-cell{min-width:200px}
+.tab th.date,.tab td.date{white-space:nowrap}
+/* Tableau des prêts : noms et liens de gestion sur une ligne */
+.tab-prets th,.tab-prets td{padding-inline:14px}
+.tab-prets .lien-eleve{white-space:nowrap}
+.tab-prets .actions{flex-wrap:nowrap}
 .tab tr.rendu td{color:var(--grey)}
 .pile{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .retard{color:var(--red);font-weight:700}

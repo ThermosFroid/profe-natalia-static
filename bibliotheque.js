@@ -134,6 +134,7 @@ function monter(){
   document.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
   formulaireLivre();
   formulairePret();
+  formulaireModifPret();
 }
 
 // Lit les livres, les prêts et (la première fois) la liste des élèves, puis affiche tout.
@@ -269,15 +270,19 @@ function afficherPrets(){
     zone.innerHTML = `<div class="card vide"><p>${el ? T(`Aucun prêt${tous ? '' : ' en cours'} pour ${esc(nomEleve(el))}.`, `Ningún préstamo${tous ? '' : ' en curso'} para ${esc(nomEleve(el))}.`) : T('Aucun livre prêté en ce moment.', 'Ningún libro prestado en este momento.')}</p></div>`;
     return;
   }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
-    <th>${T('Livre', 'Libro')}</th><th>${T('Élève', 'Estudiante')}</th><th>${T('Prêté le', 'Prestado el')}</th><th>${T('Retour prévu', 'Devolución prevista')}</th><th>${T('Statut', 'Estado')}</th><th></th></tr></thead><tbody>
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
+    <th>${T('Livre', 'Libro')}</th><th>${T('Élève', 'Estudiante')}</th><th class="date">${T('Prêté le', 'Prestado el')}</th><th class="date">${T('Retour prévu', 'Devolución prevista')}</th><th>${T('Statut', 'Estado')}</th><th>${T('Retour du livre', 'Devolución del libro')}</th><th class="gestion">${T('Gestion du prêt', 'Gestión del préstamo')}</th></tr></thead><tbody>
     ${liste.slice(0, nbPrets).map(p => { const l = livres.find(x => x.id === p.livre); return `<tr class="${p.rendu ? 'rendu' : ''}"${l ? ` data-id="${l.id}"` : ''}>
       <td class="livre-cell">${l ? `<button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>` : `<b class="titre">${esc(p.titre)}</b>`}${p.note ? `<span class="page">${esc(p.note)}</span>` : ''}</td>
       <td><button class="lien-eleve" type="button" data-eleve="${esc(p.eleve)}" title="${T('Voir tous ses prêts', 'Ver todos sus préstamos')}">${esc(p.nom || p.eleve)}</button></td>
       <td class="date">${jour(p.debut)}</td>
       <td class="date">${jour(p.retour)}</td>
       <td>${statutPret(p)}</td>
-      <td class="gestion"><div class="actions">${p.rendu ? '' : `<button class="btn b petit" type="button" data-a="rendu" data-p="${p.id}">${T('Rendu', 'Devuelto')}</button><button class="lien" type="button" data-a="prolonger" data-p="${p.id}">${T('+ 1 semaine', '+ 1 semana')}</button>`}<button class="lien rouge" type="button" data-a="suppr-pret" data-p="${p.id}">${T('Supprimer', 'Eliminar')}</button></div></td>
+      <td>${p.rendu ? '' : `<button class="btn b petit" type="button" data-a="rendu" data-p="${p.id}">${T('Rendu', 'Devuelto')}</button>`}</td>
+      <td class="gestion"><div class="actions">
+        <button class="lien" type="button" data-a="modif-pret" data-p="${p.id}">${T('Modifier', 'Editar')}</button>
+        <button class="lien rouge" type="button" data-a="suppr-pret" data-p="${p.id}">${T('Supprimer', 'Eliminar')}</button>
+      </div></td>
     </tr>`; }).join('')}</tbody></table></div>`;
 }
 
@@ -333,6 +338,18 @@ function fenetres(){
     <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…)', 'opcional (estado del libro…)')}</small></span><textarea name="note" maxlength="300"></textarea></label>
     <p class="acces-msg" aria-live="polite"></p>
     <div class="boutons"><button class="btn b" type="submit">${T('Prêter', 'Prestar')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
+  </form>
+</dialog>
+<dialog class="fenetre" id="fen-modif-pret" aria-labelledby="fen-modif-titre">
+  <form class="fen-corps" novalidate>
+    <div class="fen-tete"><div><div class="eyebrow">Préstamo</div><h2 id="fen-modif-titre">${T('Modifier le prêt', 'Editar el préstamo')}</h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+    <div class="pret-livre" id="modif-livre"></div>
+    <label class="si-rendu">${T('Rendu le', 'Devuelto el')}<input type="date" name="rendu"></label>
+    <label class="si-cours">${T('Retour prévu le', 'Devolución prevista el')}<input type="date" name="retour"></label>
+    <div class="raccourcis si-cours" role="group" aria-label="${T('Repousser le retour', 'Aplazar la devolución')}"><button type="button" data-plus="7">${T('+ 1 semaine', '+ 1 semana')}</button><button type="button" data-plus="14">${T('+ 2 semaines', '+ 2 semanas')}</button><button type="button" data-plus="30">${T('+ 1 mois', '+ 1 mes')}</button></div>
+    <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…)', 'opcional (estado del libro…)')}</small></span><textarea name="note" maxlength="300"></textarea></label>
+    <p class="acces-msg" aria-live="polite"></p>
+    <div class="boutons"><button class="btn b" type="submit">${T('Enregistrer', 'Guardar')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
   </form>
 </dialog>`;
 }
@@ -478,6 +495,47 @@ function formulairePret(){
   });
 }
 
+// --- Modifier un prêt : date de retour prévue et note ---
+let pretEnCours = null;
+function formulaireModifPret(){
+  const fen = document.getElementById('fen-modif-pret'), f = fen.querySelector('form'), msg = f.querySelector('.acces-msg');
+  // Raccourcis : à partir de la date affichée dans le champ
+  fen.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => {
+    const d = f.retour.value ? new Date(f.retour.value + 'T00:00') : aujourdhui();
+    d.setDate(d.getDate() + +b.dataset.plus); f.retour.value = iso(d);
+  }));
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    // Prêt en cours : on change la date prévue. Prêt rendu : on corrige la date à laquelle le livre est revenu.
+    const p = pretEnCours, champ = p.rendu ? f.rendu : f.retour, debut = new Date(p.debut); debut.setHours(0, 0, 0, 0);
+    const date = champ.value ? new Date(champ.value + 'T00:00') : null;
+    if(!date || date < debut){ dire(msg, T('Choisissez une date après la date du prêt.', 'Elige una fecha posterior a la del préstamo.')); return; }
+    if(p.rendu && date > aujourdhui()){ dire(msg, T('Le livre ne peut pas être rendu à une date à venir.', 'El libro no puede devolverse en una fecha futura.')); return; }
+    const btn = f.querySelector('[type=submit]');
+    btn.disabled = true; dire(msg, T('Enregistrement…', 'Guardando…'), true);
+    try {
+      await updateDoc(doc(db, 'prets', p.id), {[p.rendu ? 'rendu' : 'retour']: date, note: f.note.value.trim()});
+      fen.close();
+      dire($('#msg-prets'), p.rendu ? T(`Prêt de « ${p.titre} » modifié : rendu le ${jour(date)}.`, `Préstamo de «${p.titre}» modificado: devuelto el ${jour(date)}.`)
+        : T(`Prêt de « ${p.titre} » modifié : retour prévu le ${jour(date)}.`, `Préstamo de «${p.titre}» modificado: devolución prevista el ${jour(date)}.`), true);
+      await charger();
+    } catch(err){ dire(msg, erreur(err)); }
+    btn.disabled = false;
+  });
+}
+
+function ouvrirModifPret(p){
+  const fen = document.getElementById('fen-modif-pret'), f = fen.querySelector('form'), l = livres.find(x => x.id === p.livre);
+  pretEnCours = p; f.reset();
+  f.querySelector('.acces-msg').className = 'acces-msg'; f.querySelector('.acces-msg').textContent = '';
+  f.retour.value = iso(p.retour); f.retour.min = iso(p.debut); f.note.value = p.note || '';
+  if(p.rendu){ f.rendu.value = iso(p.rendu); f.rendu.min = iso(p.debut); f.rendu.max = iso(aujourdhui()); }
+  fen.querySelectorAll('.si-cours').forEach(x => { x.hidden = !!p.rendu; });
+  fen.querySelectorAll('.si-rendu').forEach(x => { x.hidden = !p.rendu; });
+  document.getElementById('modif-livre').innerHTML = `${l ? couv1(l) : ''}<div><b class="titre-pret">${esc(p.titre)}</b><span class="muted">${T('prêté à', 'prestado a')} ${esc(p.nom || p.eleve)} ${T('le', 'el')} ${jour(p.debut)}${p.rendu ? `, ${T('rendu le', 'devuelto el')} ${jour(p.rendu)}` : ''}</span></div>`;
+  fen.showModal(); (p.rendu ? f.rendu : f.retour).focus();
+}
+
 function ouvrirPret(l){
   const fen = document.getElementById('fen-pret'), f = fen.querySelector('form');
   enCours = l; f.reset();
@@ -531,11 +589,7 @@ async function actions(e){
         await deleteDoc(doc(db, 'prets', p.id));
         dire(msg, T(`Le prêt de « ${p.titre} » à ${p.nom || p.eleve} est supprimé.`, `El préstamo de «${p.titre}» a ${p.nom || p.eleve} fue eliminado.`), true);
         await charger(); break;
-      case 'prolonger':
-        b.disabled = true;
-        await updateDoc(doc(db, 'prets', p.id), {retour: new Date(p.retour.getTime() + 7 * 864e5)});
-        dire(msg, T(`Retour de « ${p.titre} » repoussé au ${jour(new Date(p.retour.getTime() + 7 * 864e5))}.`, `Devolución de «${p.titre}» aplazada al ${jour(new Date(p.retour.getTime() + 7 * 864e5))}.`), true);
-        await charger(); break;
+      case 'modif-pret': ouvrirModifPret(p); break;
     }
   } catch(err){ dire(msg, erreur(err)); b.disabled = false; }
 }
