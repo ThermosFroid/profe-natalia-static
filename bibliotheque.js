@@ -86,7 +86,7 @@ function monter(){
     <div class="lv stats" id="chiffres"></div>
     <div class="barre-onglets">
       <div class="onglets" role="tablist" aria-label="${T('Parties de la page', 'Partes de la página')}" id="onglets"></div>
-      <button class="btn b petit" type="button" id="ajouter">${T('+ Ajouter un livre', '+ Agregar un libro')}</button>
+      <button class="btn b" type="button" id="ajouter">${T('+ Ajouter un livre', '+ Agregar un libro')}</button>
     </div>
     <div id="livres" class="panneau" role="tabpanel" aria-labelledby="onglet-livres">
       <div class="biblio-filtres">
