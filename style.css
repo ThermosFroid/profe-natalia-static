@@ -523,7 +523,9 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab tr.rendu td{color:var(--grey)}
 .pile{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .retard{color:var(--red);font-weight:700}
-.etiq{display:inline-block;padding:2px 10px;border-radius:999px;font:700 12px/1.5 var(--sans);white-space:nowrap}
+/* Pays (étiquette bleu ciel) et niveau : un peu plus grands que les pastilles habituelles, pour se lire à côté du titre */
+.etiq{display:inline-block;padding:3px 12px;border-radius:999px;font:700 14px/1.4 var(--sans);white-space:nowrap}
+.tab-livres .pill{font-size:13px;padding:3px 12px}
 /* Titre de livre ou nom d'élève cliquable (ouvre la fiche, filtre les prêts) */
 .lien-livre,.lien-eleve{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--navy)}
 .lien-livre{font:700 17px/1.3 var(--sans)}
