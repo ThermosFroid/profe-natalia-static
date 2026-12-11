@@ -93,7 +93,7 @@ function afficherEleves(){
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
       <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
-        <a class="lien" href="bibliotheque.html?eleve=${encodeURIComponent(e.email)}#prets">${T('Livres', 'Libros')}</a></div></td>
+        <a class="btn b petit" href="bibliotheque.html?eleve=${encodeURIComponent(e.email)}#prets">${T('Livres', 'Libros')}</a></div></td>
       <td class="gestion"><div class="actions">
         <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
         <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
