@@ -277,7 +277,7 @@ function afficherPrets(){
       <td class="date">${jour(p.debut)}</td>
       <td class="date">${jour(p.retour)}</td>
       <td>${statutPret(p)}</td>
-      <td>${p.rendu ? '' : `<div class="actions"><button class="btn b petit" type="button" data-a="rendu" data-p="${p.id}">${T('Rendu', 'Devuelto')}</button><button class="lien" type="button" data-a="prolonger" data-p="${p.id}">${T('+ 1 semaine', '+ 1 semana')}</button></div>`}</td>
+      <td class="gestion"><div class="actions">${p.rendu ? '' : `<button class="btn b petit" type="button" data-a="rendu" data-p="${p.id}">${T('Rendu', 'Devuelto')}</button><button class="lien" type="button" data-a="prolonger" data-p="${p.id}">${T('+ 1 semaine', '+ 1 semana')}</button>`}<button class="lien rouge" type="button" data-a="suppr-pret" data-p="${p.id}">${T('Supprimer', 'Eliminar')}</button></div></td>
     </tr>`; }).join('')}</tbody></table></div>`;
 }
 
@@ -524,6 +524,13 @@ async function actions(e){
         if(dansFiche) ouvrirFiche(livres.find(x => x.id === p.livre));
         break;
       }
+      case 'suppr-pret':  // efface le prêt et sa trace dans l'historique (erreur de saisie, prêt à oublier)
+        if(!confirm(T(`Supprimer définitivement le prêt de « ${p.titre} » à ${p.nom || p.eleve} ? Il disparaîtra aussi de l'historique.${p.rendu ? '' : ' Le livre redeviendra disponible.'}`,
+          `¿Eliminar definitivamente el préstamo de «${p.titre}» a ${p.nom || p.eleve}? También desaparecerá del historial.${p.rendu ? '' : ' El libro volverá a estar disponible.'}`))) break;
+        b.disabled = true;
+        await deleteDoc(doc(db, 'prets', p.id));
+        dire(msg, T(`Le prêt de « ${p.titre} » à ${p.nom || p.eleve} est supprimé.`, `El préstamo de «${p.titre}» a ${p.nom || p.eleve} fue eliminado.`), true);
+        await charger(); break;
       case 'prolonger':
         b.disabled = true;
         await updateDoc(doc(db, 'prets', p.id), {retour: new Date(p.retour.getTime() + 7 * 864e5)});
