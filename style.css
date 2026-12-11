@@ -379,6 +379,8 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .plats .direct.courriel{white-space:normal;text-align:center;line-height:1.25;padding-block:8px}
 /* Rangée de boutons (tarifs) */
 .boutons{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+/* Marges intérieures réduites : les trois boutons de contact (WhatsApp, téléphone, e-mail) tiennent sur une ligne dès 1000 px de large */
+.boutons .btn{padding:0 16px}
 .prix .essai{background:var(--yel)}.prix .essai small{color:var(--navy)}
 .prix-note{margin-top:20px;max-width:720px;font-size:15px}
 .prix .pres{margin-top:8px;padding-top:8px;border-top:1px solid var(--sand);font-size:15px}.prix .pres b{font:700 20px var(--serif);color:var(--navy)}
