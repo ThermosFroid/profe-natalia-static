@@ -128,8 +128,6 @@ details{background:#fff;border-radius:10px;padding:16px 20px;margin-top:12px;box
 summary{cursor:pointer;font-weight:700;color:var(--navy)}
 details p{margin-top:10px}
 
-.contact .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-.mail{font:700 clamp(20px,3vw,28px) var(--serif);color:var(--yel);word-break:break-all}
 
 footer{background:#1A2539;color:#B9C1CE;font-size:15px}
 footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
@@ -410,6 +408,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .login input,.ajout input,.ajout select,.filtre select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
+/* Lien « pour aller plus loin » en fin de section ou de page (Tout savoir sur les cours →, ← Tous les exercices…) */
+.lien-suite{font-weight:700}
 .acces-msg:empty{display:none}
 .acces-msg{padding:12px 16px;border-radius:8px;font-weight:700;font-size:16px}
 .acces-msg.ok{background:#E6F2E8;color:var(--ok)}
