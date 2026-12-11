@@ -46,7 +46,7 @@ function intro(){
       T('Vos résultats gardés dans votre espace, pour suivre vos progrès', 'Tus resultados guardados en tu espacio, para seguir tu progreso'),
       T('Des cours qui partent de vos erreurs : Profe Natalia voit ce qui vous résiste', 'Clases que parten de tus errores: Profe Natalia ve lo que más te cuesta')
     ],
-    pied: T('Pas encore élève ? <a href="contact.html#reserver">Réservez un premier cours</a> : l\'accès aux exercices est compris.', '¿Todavía no eres alumno? <a href="contact.html#reserver">Reserva una primera clase</a>: el acceso a los ejercicios está incluido.')
+    pied: T('Pas encore élève ? <a href="contact.html#reserver">Réservez votre premier cours offert</a> : l\'accès aux exercices est compris.', '¿Todavía no eres alumno? <a href="contact.html#reserver">Reserva tu primera clase gratis</a>: el acceso a los ejercicios está incluido.')
   };
 }
 
