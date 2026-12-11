@@ -375,6 +375,8 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .btn.tel{--icone:url(assets/telephone.svg)}
 /* Texte des boutons de réservation sur une seule ligne (e-mail et WhatsApp prennent chacun toute la largeur) */
 .plats .direct{white-space:nowrap}
+/* Sauf l'adresse e-mail, plus longue : sur un écran très étroit, elle passe à la ligne au lieu de déborder */
+.plats .direct.courriel{white-space:normal;text-align:center;line-height:1.25;padding-block:8px}
 /* Rangée de boutons (tarifs) */
 .boutons{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .prix .essai{background:var(--yel)}.prix .essai small{color:var(--navy)}
