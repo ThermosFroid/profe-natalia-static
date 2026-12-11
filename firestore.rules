@@ -5,6 +5,10 @@
 //   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout
 //   contenu/{page}      le contenu des exercices de chaque page (envoyé par _outils/publier-exercices.html)
 //   resultats/{id}      un document par exercice terminé : élève, score, erreurs
+//   livres/{id}         la bibliothèque (page Bibliothèque) : un document par livre, avec sa miniature
+//   couvertures/{id}    la grande image de couverture d'un livre (même identifiant que le livre)
+//   prets/{id}          un document par prêt de livre : livre, élève, dates
+// Livres, couvertures et prêts : réservés aux administratrices (les élèves n'y ont pas accès).
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -37,6 +41,48 @@ service cloud.firestore {
     match /contenu/{page} {
       allow read: if admin() || eleve();
       allow write: if admin();
+    }
+
+    function texte(d, champ, max) { return !(champ in d) || (d[champ] is string && d[champ].size() <= max); }
+    function oui_non(d, champ) { return !(champ in d) || d[champ] is bool; }
+    function dateOuVide(d, champ) { return !(champ in d) || d[champ] is timestamp; }
+
+    // Un livre : seul le titre est obligatoire ; chaque champ a son type et une taille maximale
+    function livreValide(d) {
+      return d.keys().hasOnly(['titre', 'auteur', 'isbn', 'type', 'pages', 'age', 'niveau', 'pays', 'resume',
+             'exemplaires', 'bilingue', 'miniature', 'couverture', 'ajoute', 'modifie'])
+        && d.titre is string && d.titre.size() > 0 && d.titre.size() <= 300
+        && d.exemplaires is int && d.exemplaires >= 1 && d.exemplaires <= 50
+        && texte(d, 'auteur', 200) && texte(d, 'isbn', 20) && texte(d, 'type', 20) && texte(d, 'age', 40)
+        && texte(d, 'niveau', 2) && texte(d, 'pays', 60) && texte(d, 'resume', 4000) && texte(d, 'miniature', 20000)
+        && (!('pages' in d) || d.pages == null || (d.pages is int && d.pages >= 1 && d.pages <= 5000))
+        && oui_non(d, 'bilingue') && oui_non(d, 'couverture') && dateOuVide(d, 'ajoute') && dateOuVide(d, 'modifie');
+    }
+
+    // Un prêt : le livre, l'élève (e-mail) et la date de retour sont obligatoires ; rendu reste vide jusqu'au retour
+    function pretValide(d) {
+      return d.keys().hasOnly(['livre', 'titre', 'eleve', 'nom', 'debut', 'retour', 'rendu', 'note'])
+        && d.livre is string && d.livre.size() <= 100 && d.eleve is string && d.eleve.size() <= 200
+        && d.retour is timestamp && dateOuVide(d, 'debut')
+        && (!('rendu' in d) || d.rendu == null || d.rendu is timestamp)
+        && texte(d, 'titre', 300) && texte(d, 'nom', 200) && texte(d, 'note', 300);
+    }
+
+    match /livres/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin() && livreValide(request.resource.data);
+    }
+
+    match /couvertures/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['image'])
+        && request.resource.data.image is string && request.resource.data.image.size() <= 700000;
+    }
+
+    match /prets/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin() && pretValide(request.resource.data);
     }
 
     match /resultats/{id} {

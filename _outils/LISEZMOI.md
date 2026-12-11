@@ -66,8 +66,11 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 
 - `firebase.js` : la connexion au projet (configuration publique, pas un secret).
 - `espace.js` : formulaire de connexion, ouverture des exercices, enregistrement des résultats. Chargé sur
-  toutes les pages d'exercices, sur `espace.html` (« Mon espace ») et `admin.html`.
+  toutes les pages d'exercices, sur `espace.html` (« Mon espace »), `admin.html` et `bibliotheque.html`.
 - `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats).
+- `bibliotheque.js` : la page Bibliothèque (administratrices seulement) : les livres prêtés aux élèves
+  (collections `livres`, `couvertures`, `prets`). Les photos de couverture sont réduites dans le navigateur
+  avant l'envoi (pas de Storage en formule Spark) : une miniature dans la fiche du livre, la grande image à part.
 - `firestore.rules` : les règles de sécurité, à copier dans la console (voir plus bas).
 - Les moteurs (`exercices.js`, `match.js`, `situacion.js`, `numeros.js`, `saludos.js`) sont publics mais
   ne contiennent plus les questions : ils s'inscrivent dans `window.LANCEURS` et `espace.js` les lance avec
@@ -107,5 +110,8 @@ dans `situacion-<nom>.js`), son bloc dans la page (`data-exo`, `data-set`), puis
 
 Page `admin.html` (lien « Administration » une fois connecté) : ajouter une élève (nom, e-mail, langue de l'e-mail)
 crée son compte et lui envoie l'e-mail pour choisir son mot de passe. « Suspendre » coupe l'accès sans rien effacer ;
-« Supprimer » efface l'élève et ses résultats (son compte de connexion reste dans *Authentication*, à supprimer à la main).
+« Supprimer » efface l'élève, ses résultats et l'historique de ses prêts de livres (refusé tant qu'elle a un livre chez elle ; son compte de connexion reste dans *Authentication*, à supprimer à la main).
+
+Page `bibliotheque.html` (« Bibliothèque » dans le menu de l'Espace prof) : les livres (ajout, fiche, modification, suppression)
+et les prêts (prêter, livre rendu, + 1 semaine). Le lien « Livres » de la page Administration ouvre les prêts d'une élève.
 Les mentions légales annoncent une suppression des données un an après la fin des cours.

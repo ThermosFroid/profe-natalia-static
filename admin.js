@@ -6,7 +6,7 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=7cce8c42';
+import { quandPret } from './espace.js?v=63236288';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
@@ -26,7 +26,7 @@ quandPret(s => {
   if(!s || !s.admin){
     sec.hidden = secR.hidden = true;
     if(s) document.querySelector('.acces .wrap').insertAdjacentHTML('beforeend',
-      `<p class="acces-msg non" style="margin-top:16px">${T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.')}</p>`);
+      `<p class="acces-msg non reserve">${T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.')}</p>`);
     return;
   }
   monter();
@@ -92,7 +92,8 @@ function afficherEleves(){
       <td><b class="nom">${esc(e.nom)}</b><span class="page">${esc(e.email)}</span></td>
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
-      <td><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button></td>
+      <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
+        <a class="lien" href="bibliotheque.html?eleve=${encodeURIComponent(e.email)}#prets">${T('Livres', 'Libros')}</a></div></td>
       <td class="gestion"><div class="actions">
         <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
         <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
@@ -171,18 +172,25 @@ async function action(a, email){
       return;
     }
     if(a === 'suppr'){
-      if(!confirm(T(`Supprimer ${e.nom} (${email}) et tous ses résultats ? C'est définitif.`, `¿Eliminar a ${e.nom} (${email}) y todos sus resultados? No se puede deshacer.`))) return;
+      // Ses prêts de livres (page Bibliothèque) sont effacés aussi, mais pas tant qu'un livre n'est pas rendu
+      const sesPrets = (await getDocs(query(collection(db, 'prets'), where('eleve', '==', email)))).docs;
+      if(sesPrets.some(d => !d.data().rendu)){
+        dire(msg(), T(`${e.nom} a encore un livre de la bibliothèque : marquez-le comme rendu (page Bibliothèque) avant de supprimer sa fiche.`, `${e.nom} todavía tiene un libro de la biblioteca: márcalo como devuelto (página Biblioteca) antes de eliminar su ficha.`));
+        return;
+      }
+      if(!confirm(T(`Supprimer ${e.nom} (${email}), tous ses résultats et l'historique de ses prêts de livres ? C'est définitif.`, `¿Eliminar a ${e.nom} (${email}), todos sus resultados y el historial de sus préstamos de libros? No se puede deshacer.`))) return;
       const snap = await getDocs(query(collection(db, 'resultats'), where('email', '==', email)));
-      for(let i = 0; i < snap.docs.length; i += 400){
+      const aEffacer = [...snap.docs, ...sesPrets];
+      for(let i = 0; i < aEffacer.length; i += 400){
         const b = writeBatch(db);
-        snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+        aEffacer.slice(i, i + 400).forEach(d => b.delete(d.ref));
         await b.commit();
       }
       await deleteDoc(doc(db, 'eleves', email));
       if(choisie === email) choisie = '';
       await chargerEleves();
       resultats();
-      dire(msg(), T(`${e.nom} et ses résultats ont été supprimés. Le compte de connexion reste dans la console Firebase (Authentication) : vous pouvez l'y supprimer aussi.`, `${e.nom} y sus resultados fueron eliminados. La cuenta de acceso sigue en la consola de Firebase (Authentication): también puedes eliminarla ahí.`), true);
+      dire(msg(), T(`${e.nom}, ses résultats et ses prêts de livres ont été supprimés. Le compte de connexion reste dans la console Firebase (Authentication) : vous pouvez l'y supprimer aussi.`, `${e.nom}, sus resultados y sus préstamos de libros fueron eliminados. La cuenta de acceso sigue en la consola de Firebase (Authentication): también puedes eliminarla ahí.`), true);
       return;
     }
     chargerEleves();

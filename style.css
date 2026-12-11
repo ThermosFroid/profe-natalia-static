@@ -4,6 +4,7 @@
 @font-face{font-family:'Caveat';src:url(assets/polices/caveat.woff2) format('woff2');font-weight:700;font-display:swap}
 
 :root{color-scheme:light;--navy:#22304A;--blue:#3465A4;--yel:#FFD428;--red:#BF2E00;--cream:#FAF7F1;--ink:#333A43;--grey:#5A626B;--sky:#DCE7EC;--sand:#E4DFD2;--ok:#127622;
+--rose:#F8E4DD;--vert-pale:#E6F2E8;
 --serif:'Fraunces',Georgia,serif;--sans:'Nunito Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -102,8 +103,8 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .acc button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:700 18px var(--sans);cursor:pointer}
 .fb{display:none;padding:14px 16px;border-radius:10px}
 .fb.show{display:block}
-.fb.good{background:#E6F2E8}
-.fb.bad{background:#F8E4DD}
+.fb.good{background:var(--vert-pale)}
+.fb.bad{background:var(--rose)}
 .fb.mid{background:#FFF4CC}
 .end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
 .score{font:700 64px/1 var(--serif);color:var(--blue)}
@@ -188,7 +189,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .pic .slot{min-height:36px;display:flex;align-items:center;justify-content:center;width:100%;border-radius:8px;background:var(--cream);color:var(--grey);font-weight:700}
 .pic.over{border-color:var(--blue);background:#F0F5FB}
 .pic.done{border:2px solid var(--ok);cursor:default}
-.pic.done .slot{background:#E6F2E8;color:var(--ok)}
+.pic.done .slot{background:var(--vert-pale);color:var(--ok)}
 .pic.no{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.pic.no{animation:none;border-color:var(--red)}}
@@ -208,7 +209,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .son[aria-pressed="true"]{background:var(--yel);color:var(--navy)}
 .sin-voz .son{display:none}
 #status{min-height:1.6em;color:var(--ink)}
-.donebox{padding:20px 24px;border-radius:10px;background:#E6F2E8;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.donebox{padding:20px 24px;border-radius:10px;background:var(--vert-pale);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 [hidden]{display:none!important}
 /* Boutons de fin d'exercice côte à côte (recommencer, suite), qui passent à la ligne sur petit écran */
 .ex-btns{display:flex;flex-wrap:wrap;gap:12px}
@@ -229,7 +230,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .cell:nth-child(3n){box-shadow:inset 0 -4px 0 var(--red)}
 .cell.hit{background:var(--blue);color:#fff;box-shadow:none;cursor:default}
 .cell.hit small{font:600 12px/1.2 var(--sans);color:#DCE7EC;text-align:center;padding:0 4px}
-.cell.miss{animation:shake .4s;background:#F8E4DD}
+.cell.miss{animation:shake .4s;background:var(--rose)}
 @media(prefers-reduced-motion:reduce){.cell.miss{animation:none}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .excards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:28px}
@@ -268,9 +269,9 @@ html:not(.connecte) .excards a.card:not(:hover) h3{color:var(--grey)}
 .msg .sep{color:var(--grey);font-weight:700}
 .msg.info{color:var(--grey);font-size:16px;align-items:center}
 .msg.info .es{font-size:19px}
-.msg.good{background:#E6F2E8}
+.msg.good{background:var(--vert-pale)}
 .msg.good .lead{color:var(--ok)}
-.msg.bad{background:#F8E4DD}
+.msg.bad{background:var(--rose)}
 .msg.bad .lead{color:var(--red)}
 
 /* Frases en el restaurante */
@@ -286,7 +287,7 @@ html:not(.connecte) .excards a.card:not(:hover) h3{color:var(--grey)}
 .line{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--cream);border:2px dashed var(--sand)}
 .line.empty::before{content:"Votre phrase apparaîtra ici";color:var(--grey);font-size:15px;padding-left:6px}
 html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
-.line.done{background:#E6F2E8;border-color:var(--ok)}
+.line.done{background:var(--vert-pale);border-color:var(--ok)}
 .line.no{animation:shake .4s;border-color:var(--red)}
 .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
 .chip{min-height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:700 18px var(--sans);cursor:pointer}
@@ -404,16 +405,16 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .acces-card{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:32px}
 .acces-card .eyebrow{margin-bottom:0}
 .acces-card .btn{align-self:flex-start}
-.login label,.ajout label,.filtre{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.login input,.ajout input,.ajout select,.filtre select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.login label,.ajout label,.filtre,.fenetre label:not(.btn){display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
 /* Lien « pour aller plus loin » en fin de section ou de page (Tout savoir sur les cours →, ← Tous les exercices…) */
 .lien-suite{font-weight:700}
 .acces-msg:empty{display:none}
 .acces-msg{padding:12px 16px;border-radius:8px;font-weight:700;font-size:16px}
-.acces-msg.ok{background:#E6F2E8;color:var(--ok)}
-.acces-msg.non{background:#F8E4DD;color:var(--red)}
+.acces-msg.ok{background:var(--vert-pale);color:var(--ok)}
+.acces-msg.non{background:var(--rose);color:var(--red)}
 /* Barre de l'élève connectée */
 .acces-barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
 .salut{font:700 22px var(--serif);color:var(--navy)}
@@ -425,7 +426,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .stats .card{gap:6px}
 .stats strong.petit{font-size:20px;line-height:1.3}
 .tab-wrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(34,48,74,.08)}
-.liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap{margin-top:24px}
+.liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap,#liste-livres > .tab-wrap{margin-top:24px}
 .stats + .tab-wrap{margin-top:0!important}
 .tab{width:100%;border-collapse:collapse;font-size:16px}
 .tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--cream);vertical-align:middle}
@@ -439,12 +440,12 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab a{color:var(--blue)}
 .tab a:hover{text-decoration:underline}
 .note-score{display:inline-block;padding:3px 12px;border-radius:999px;font:700 15px/1.4 var(--sans);white-space:nowrap}
-.note-score.oui{background:#E6F2E8;color:var(--ok)}
+.note-score.oui{background:var(--vert-pale);color:var(--ok)}
 .note-score.moyen{background:#FFF3BF;color:#6B5200}
-.note-score.non{background:#F8E4DD;color:var(--red)}
+.note-score.non,.compte-onglet.rouge{background:var(--rose);color:var(--red)}
 .note-score.gris{background:var(--sand);color:var(--grey)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
-.tab .actions .lien{font-size:15px}
+.tab .actions .lien{font-size:15px;min-height:40px}
 /* Tableau des élèves : la colonne « Gestion du compte », plus discrète que le suivi */
 .tab td.gestion .lien{color:var(--grey);font-weight:400;font-size:14px}
 .tab td.gestion .lien:hover{color:var(--navy)}
@@ -486,13 +487,122 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
   .login{padding:24px}
   .acces-card{padding:24px}
 }
+/* Bibliothèque (bibliotheque.js) : les livres prêtés aux élèves, page réservée aux administratrices */
+.stats strong.rouge{color:var(--red)}
+.biblio-filtres{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.biblio-filtres input[type=search]{flex:1 1 240px}
+.case{display:flex;align-items:center;gap:8px;min-height:50px;font-weight:700;font-size:15px;color:var(--navy);cursor:pointer;white-space:nowrap}
+.case input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+/* Onglets Livres / Prêts en interrupteur : deux choix dans une même pilule blanche, le choix ouvert en bleu marine */
+.barre-onglets{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:28px}
+.barre-onglets .btn{white-space:nowrap}
+.onglets{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(34,48,74,.12)}
+.onglet{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--navy);font:700 17px/1 var(--sans);cursor:pointer}
+.onglet:hover{background:var(--cream)}
+.onglet[aria-selected=true]{background:var(--navy);color:#fff}
+/* Compteur d'un onglet. Nunito Sans réserve plus de place au-dessus des lettres qu'en dessous :
+   3 px de plus en haut recentrent le texte (mesuré ; 0 sur téléphone, en 12 px) */
+.compte-onglet{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:3px 9px 0;border-radius:999px;font:700 13px/1 var(--sans);white-space:nowrap}
+.compte-onglet,.etiq{background:var(--sky);color:var(--navy)}
+.onglet[aria-selected=true] .compte-onglet:not(.rouge){background:rgba(255,255,255,.16);color:#fff}
+/* Message « réservée à l'administration » sous la connexion (admin.js, bibliotheque.js) */
+.panneau .acces-msg,.acces .acces-msg.reserve{margin-top:16px}
+.bilan-eleve{margin-top:16px;color:var(--grey)}
+.voir-plus{display:flex;justify-content:center;margin-top:20px}
+/* Tableau des livres : une ligne par livre, petite couverture à gauche */
+.tab-livres th,.tab-livres td{padding-inline:14px}
+.tab-livres td{padding-block:12px}
+.tab-livres tbody tr{cursor:pointer}
+.tab-livres td.td-couv{width:44px;padding-right:0}
+.tab-livres td.td-livre{min-width:220px}
+.tab-livres td.statut{font-size:14px;color:var(--grey);min-width:170px}
+.tab-livres td.statut .page{margin-top:2px}
+.tab-livres td.td-pret,.tab-livres td.td-actions{white-space:nowrap}
+.tab-livres .actions{flex-wrap:nowrap}
+.tab td.livre-cell{min-width:200px}
+.tab tr.rendu td{color:var(--grey)}
+.pile{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.retard{color:var(--red);font-weight:700}
+.etiq{display:inline-block;padding:2px 10px;border-radius:999px;font:700 12px/1.5 var(--sans);white-space:nowrap}
+/* Titre de livre ou nom d'élève cliquable (ouvre la fiche, filtre les prêts) */
+.lien-livre,.lien-eleve{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--navy)}
+.lien-livre{font:700 17px/1.3 var(--sans)}
+.lien-eleve{font:700 18px/1.25 var(--serif)}
+.lien-livre:hover,.lien-eleve:hover{color:var(--blue);text-decoration:underline}
+/* Couverture : la photo, ou un aplat de couleur avec le titre (c0 à c3, choisie par bibliotheque.js selon le livre) */
+.couv{flex:none;width:96px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;display:flex;align-items:flex-end;padding:8px;font:700 12px/1.15 var(--serif);color:#fff;background:var(--navy);box-shadow:0 4px 12px rgba(34,48,74,.2)}
+.couv.c1{background:var(--blue)}.couv.c2{background:var(--red)}.couv.c3{background:var(--ok)}
+.couv:has(img){padding:0;background:var(--sand)}
+.couv img{display:block;width:100%;height:100%;object-fit:cover}
+.couv.mini{width:44px;padding:0;font-size:0;border-radius:4px;box-shadow:0 2px 6px rgba(34,48,74,.2)}
+/* Fenêtres : fiche du livre, ajout / modification, prêt */
+dialog.fenetre{border:0;border-radius:12px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(34,48,74,.35);color:var(--ink)}
+dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
+.fen-corps{display:flex;flex-direction:column;gap:16px;padding:28px}
+.fen-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.fen-tete .eyebrow{margin-bottom:6px}
+.fen-tete h2{font-size:26px}
+.fermer{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--cream);font-size:22px;color:var(--navy);cursor:pointer}
+.fenetre .champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fenetre .large{grid-column:1/-1}
+.fenetre label small,.etiquette-champ small{font-weight:400;color:var(--grey)}
+.fenetre label.case{flex-direction:row}
+.fenetre textarea{min-height:110px;padding:12px 14px;resize:vertical}
+.etiquette-champ{display:block;font-weight:700;font-size:15px;color:var(--navy);margin-bottom:6px}
+.boutons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.couv-choix{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.couv-choix .actions{flex-direction:column;align-items:flex-start;gap:8px}
+.pret-livre{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--cream)}
+.pret-livre .couv{width:64px;font-size:9px;padding:5px}
+.pret-livre .muted{display:block;font-size:15px}
+.titre-pret{font:700 18px var(--serif);color:var(--navy)}
+.raccourcis{display:flex;flex-wrap:wrap;gap:8px}
+.raccourcis button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--sand);background:#fff;font:700 14px var(--sans);color:var(--navy);cursor:pointer}
+.raccourcis button:hover{border-color:var(--blue)}
+.fiche{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px}
+.fiche > .couv{width:160px;font-size:16px;padding:12px}
+.fiche > .couv:has(img){padding:0}
+.fiche-info{display:flex;flex-direction:column;gap:10px}
+.fiche-info h2{font-size:28px}
+.fiche-info .auteur{font-size:17px;color:var(--grey)}
+.fiche dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:4px 0 0;font-size:15px}
+.fiche dt{font-weight:700;color:var(--navy)}
+.fiche dd{margin:0}
+.fiche .actions{align-items:flex-start;margin-top:6px}
+.statut-fiche{margin-top:4px;font-size:15px;color:var(--grey)}
+.statut-fiche .page{display:block;margin-top:2px}
+.fiche-bloc{margin-top:20px;padding-top:16px;border-top:2px solid var(--cream)}
+.fiche-bloc h3{font:700 15px var(--sans);color:var(--navy);margin-bottom:8px}
+.resume{white-space:pre-line}
+.historique{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.historique li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.historique .note-score{font-size:13px;padding:2px 10px}
+@media(max-width:600px){
+  .barre-onglets{flex-direction:column-reverse;align-items:stretch}
+  .barre-onglets .btn{align-self:flex-end}
+  .onglets{display:flex}
+  .onglet{flex:1;justify-content:center;padding:0 10px;font-size:15px;gap:6px}
+  .compte-onglet{font-size:12px;padding:0 7px;min-width:22px}
+  .compte-onglet .mot{display:none}
+  .tab-livres tr{position:relative;padding-left:74px}
+  .tab-livres td.td-couv{position:absolute;left:16px;top:14px;padding:0}
+  .tab-livres td.td-niveau,.tab-livres td.td-pays{display:inline-block;margin:4px 6px 0 0}
+  .tab-livres td.td-pret{margin-top:8px}
+  .tab-livres .actions{flex-wrap:wrap;margin-top:4px}
+  .fen-corps{padding:20px}
+  .fenetre .champs{grid-template-columns:1fr}
+  .fiche{grid-template-columns:96px minmax(0,1fr);gap:16px}
+  .fiche > .couv{width:96px;font-size:12px;padding:8px}
+}
+
 /* Présentation de l'espace élève (accueil, page Exercices) */
 .pub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 56px;align-items:center}
 .pub-txt{display:flex;flex-direction:column;gap:14px}
 .pub-txt .eyebrow{margin-bottom:0}
 .pub-btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:10px}
 /* Bouton secondaire (« Essayer deux exercices ») : contour bleu sur fond blanc, assorti au bouton bleu */
-.pub-btns .btn.o{border-color:var(--blue);color:var(--blue);background:#fff}
+/* Bouton à contour bleu sur fond clair (.btn.o seul est prévu pour les fonds sombres) */
+.btn.o.clair,.pub-btns .btn.o{border-color:var(--blue);color:var(--blue);background:#fff}
 /* Accueil : les deux boutons l'un sous l'autre, de la même largeur, et le lien de connexion en dessous */
 .pub-txt .pub-btns{flex-direction:column;align-items:flex-start}
 .pub-duo{display:inline-flex;flex-direction:column;gap:12px}

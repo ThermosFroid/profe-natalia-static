@@ -76,6 +76,7 @@ TEXTES = {
                # Sous-menu de l'espace : libellé pour l'administratrice, puis (libellé, description) de chaque ligne.
                prof='Espace prof',
                espace_admin=('Administration', 'Élèves et résultats'),
+               espace_biblio=('Bibliothèque', 'Livres et prêts'),
                espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
                nom='Français', locale='fr_FR',
@@ -86,6 +87,7 @@ TEXTES = {
                sortir='Cerrar sesión',
                prof='Espacio profe',
                espace_admin=('Administración', 'Alumnos y resultados'),
+               espace_biblio=('Biblioteca', 'Libros y préstamos'),
                espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
                nom='Español', locale='es_CO',
@@ -99,7 +101,7 @@ HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
 # S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
 # un visiteur venu de Google n'y trouverait que la connexion. Voir non_indexee().
-NON_INDEXEES = {'admin.html'}
+NON_INDEXEES = {'admin.html', 'bibliotheque.html'}
 NOINDEX = '<meta name="robots" content="noindex">'
 
 # Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
@@ -149,8 +151,8 @@ def rubrique(page):
 
 def ligne_espace(page):
     """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
-    if page == 'admin.html':
-        return 'admin.html'
+    if page in ('admin.html', 'bibliotheque.html'):
+        return page
     if page in SANS_RUBRIQUE or page in dict(MENU['fr']):
         return None
     return 'exercices.html'  # exercices.html et toutes les pages d'exercices
@@ -164,7 +166,7 @@ def entete(chemin):
     # Rubrique active : « page » si c'est la page elle-même ; « true » si la page est une ligne du sous-menu
     # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
     cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
-    # Sous-menu de l'espace : Administration (administratrices seulement, classe si-admin), exercices,
+    # Sous-menu de l'espace : Administration et Bibliothèque (administratrices seulement, classe si-admin), exercices,
     # résultats, déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
     ligne = ligne_espace(page)
     def entree(href, texte, classe=''):
@@ -173,6 +175,7 @@ def entete(chemin):
         ac = ' aria-current="page"' if href == ligne else ''
         return f'<a{c} href="{href}"{ac}>{nom}<small>{detail}</small></a>'
     sous = (entree('admin.html', t['espace_admin'], 'si-admin')
+            + entree('bibliotheque.html', t['espace_biblio'], 'si-admin')
             + entree('exercices.html', t['espace_ex'])
             + entree('espace.html#mes-resultats', t['espace_res'])
             + '<a class="sortir" href="espace.html?sortir"><svg viewBox="0 0 24 24" aria-hidden="true">'
