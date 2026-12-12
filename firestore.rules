@@ -5,10 +5,13 @@
 //   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout
 //   contenu/{page}      le contenu des exercices de chaque page (envoyé par _outils/publier-exercices.html)
 //   resultats/{id}      un document par exercice terminé : élève, score, erreurs
-//   livres/{id}         la bibliothèque (page Bibliothèque) : un document par livre, avec sa miniature
+//   livres/{id}         la bibliothèque (page Bibliothèque) : un document par livre, avec sa miniature,
+//                       le nombre d'exemplaires disponibles et la date du prochain retour (sans nom d'élève)
 //   couvertures/{id}    la grande image de couverture d'un livre (même identifiant que le livre)
 //   prets/{id}          un document par prêt de livre : livre, élève, dates
-// Livres, couvertures et prêts : réservés aux administratrices (les élèves n'y ont pas accès).
+//   demandes/{livre_email}  une demande de prêt faite par un élève depuis la page Bibliothèque (une par livre et par élève)
+// Livres et couvertures : lus aussi par les élèves (page Bibliothèque des élèves), modifiés par les administratrices.
+// Prêts et demandes : chaque élève ne lit que les siens (requête where('eleve', '==', son e-mail)) ; jamais ceux des autres.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -50,13 +53,15 @@ service cloud.firestore {
     // Un livre : seul le titre est obligatoire ; chaque champ a son type et une taille maximale
     function livreValide(d) {
       return d.keys().hasOnly(['titre', 'auteur', 'isbn', 'type', 'pages', 'age', 'niveau', 'pays', 'resume',
-             'exemplaires', 'bilingue', 'miniature', 'couverture', 'ajoute', 'modifie'])
+             'exemplaires', 'bilingue', 'miniature', 'couverture', 'ajoute', 'modifie', 'disponibles', 'prochainRetour'])
         && d.titre is string && d.titre.size() > 0 && d.titre.size() <= 300
         && d.exemplaires is int && d.exemplaires >= 1 && d.exemplaires <= 50
         && texte(d, 'auteur', 200) && texte(d, 'isbn', 20) && texte(d, 'type', 20) && texte(d, 'age', 40)
         && texte(d, 'niveau', 2) && texte(d, 'pays', 60) && texte(d, 'resume', 4000) && texte(d, 'miniature', 20000)
         && (!('pages' in d) || d.pages == null || (d.pages is int && d.pages >= 1 && d.pages <= 5000))
-        && oui_non(d, 'bilingue') && oui_non(d, 'couverture') && dateOuVide(d, 'ajoute') && dateOuVide(d, 'modifie');
+        && oui_non(d, 'bilingue') && oui_non(d, 'couverture') && dateOuVide(d, 'ajoute') && dateOuVide(d, 'modifie')
+        && (!('disponibles' in d) || (d.disponibles is int && d.disponibles >= 0 && d.disponibles <= 50))
+        && (!('prochainRetour' in d) || d.prochainRetour == null || d.prochainRetour is timestamp);
     }
 
     // Un prêt : le livre, l'élève (e-mail) et la date de retour sont obligatoires ; rendu reste vide jusqu'au retour
@@ -69,20 +74,38 @@ service cloud.firestore {
     }
 
     match /livres/{id} {
-      allow read, delete: if admin();
+      allow read: if admin() || eleve();
+      allow delete: if admin();
       allow create, update: if admin() && livreValide(request.resource.data);
     }
 
     match /couvertures/{id} {
-      allow read, delete: if admin();
+      allow read: if admin() || eleve();
+      allow delete: if admin();
       allow create, update: if admin()
         && request.resource.data.keys().hasOnly(['image'])
         && request.resource.data.image is string && request.resource.data.image.size() <= 700000;
     }
 
     match /prets/{id} {
-      allow read, delete: if admin();
+      allow read: if admin() || (eleve() && resource.data.eleve == email());
+      allow delete: if admin();
       allow create, update: if admin() && pretValide(request.resource.data);
+    }
+
+    // Une demande de prêt : créée par l'élève lui-même, avec le titre du livre et son nom tels qu'ils sont dans la base
+    // (rien d'inventé : le script de notification écrit l'e-mail à partir de ce document). Identifiant : livre_email,
+    // donc une seule demande en attente par livre et par élève. Supprimée par l'élève (annuler) ou par l'administratrice.
+    match /demandes/{id} {
+      allow read, delete: if admin() || (eleve() && resource.data.eleve == email());
+      allow create: if eleve()
+        && request.resource.data.keys().hasOnly(['livre', 'titre', 'eleve', 'nom', 'date'])
+        && request.resource.data.eleve == email()
+        && request.resource.data.livre is string && id == request.resource.data.livre + '_' + email()
+        && exists(/databases/$(database)/documents/livres/$(request.resource.data.livre))
+        && request.resource.data.titre == get(/databases/$(database)/documents/livres/$(request.resource.data.livre)).data.titre
+        && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
+        && request.resource.data.date == request.time;
     }
 
     match /resultats/{id} {

@@ -172,7 +172,7 @@ async function action(a, email){
       return;
     }
     if(a === 'suppr'){
-      // Ses prêts de livres (page Bibliothèque) sont effacés aussi, mais pas tant qu'un livre n'est pas rendu
+      // Ses prêts et ses demandes de livres (page Bibliothèque) sont effacés aussi, mais pas tant qu'un livre n'est pas rendu
       const sesPrets = (await getDocs(query(collection(db, 'prets'), where('eleve', '==', email)))).docs;
       if(sesPrets.some(d => !d.data().rendu)){
         dire(msg(), T(`${e.nom} a encore un livre de la bibliothèque : marquez-le comme rendu (page Bibliothèque) avant de supprimer sa fiche.`, `${e.nom} todavía tiene un libro de la biblioteca: márcalo como devuelto (página Biblioteca) antes de eliminar su ficha.`));
@@ -180,7 +180,8 @@ async function action(a, email){
       }
       if(!confirm(T(`Supprimer ${e.nom} (${email}), tous ses résultats et l'historique de ses prêts de livres ? C'est définitif.`, `¿Eliminar a ${e.nom} (${email}), todos sus resultados y el historial de sus préstamos de libros? No se puede deshacer.`))) return;
       const snap = await getDocs(query(collection(db, 'resultats'), where('email', '==', email)));
-      const aEffacer = [...snap.docs, ...sesPrets];
+      const sesDemandes = (await getDocs(query(collection(db, 'demandes'), where('eleve', '==', email)))).docs;
+      const aEffacer = [...snap.docs, ...sesPrets, ...sesDemandes];
       for(let i = 0; i < aEffacer.length; i += 400){
         const b = writeBatch(db);
         aEffacer.slice(i, i + 400).forEach(d => b.delete(d.ref));

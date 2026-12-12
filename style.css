@@ -505,6 +505,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .compte-onglet{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:3px 9px 0;border-radius:999px;font:700 13px/1 var(--sans);white-space:nowrap}
 .compte-onglet,.etiq{background:var(--sky);color:var(--navy)}
 .onglet[aria-selected=true] .compte-onglet:not(.rouge){background:rgba(255,255,255,.16);color:#fff}
+/* Compteur des demandes en attente (Bibliothèque) : jaune, pour attirer l'œil, aussi sur l'onglet ouvert */
+.compte-onglet.jaune,.onglet[aria-selected=true] .compte-onglet.jaune{background:var(--yel);color:var(--navy)}
 /* Message « réservée à l'administration » sous la connexion (admin.js, bibliotheque.js) */
 .panneau .acces-msg,.acces .acces-msg.reserve{margin-top:16px}
 .bilan-eleve{margin-top:16px;color:var(--grey)}
@@ -584,11 +586,20 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .historique{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
 .historique li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .historique .note-score{font-size:13px;padding:2px 10px}
+/* Vue des élèves : les livres empruntés en ce moment, une carte par livre au-dessus des onglets */
+.titre-chez-moi{font-size:24px;margin-bottom:14px}
+.chez-moi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.carte-pret{border:0;text-align:left;font:inherit;color:var(--ink);background:#fff;box-shadow:0 2px 10px rgba(34,48,74,.08);cursor:pointer;padding:14px}
+.carte-pret > span{display:flex;flex-direction:column;gap:2px}
+.carte-pret:hover .titre-pret{color:var(--blue);text-decoration:underline}
+/* « Emprunté le » devant la date, seulement quand le tableau passe en lignes (écran étroit) */
+.sur-mobile{display:none}
 @media(max-width:600px){
   .barre-onglets{flex-direction:column-reverse;align-items:stretch}
   .barre-onglets .btn{align-self:flex-end}
-  .onglets{display:flex}
-  .onglet{flex:1;justify-content:center;padding:0 10px;font-size:15px;gap:6px}
+  /* Trois onglets (Livres, Prêts, Demandes) : largeur selon le texte, pour tenir à 375 px, en espagnol aussi */
+  .onglets{display:flex;gap:2px;padding:4px}
+  .onglet{flex:1 1 auto;min-width:0;justify-content:center;padding:0 8px;font-size:14px;gap:5px}
   .compte-onglet{font-size:12px;padding:0 7px;min-width:22px}
   .compte-onglet .mot{display:none}
   .tab-livres tr{position:relative;padding-left:74px}
@@ -598,6 +609,9 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
   .tab-livres .actions{flex-wrap:wrap;margin-top:4px}
   .fen-corps{padding:20px}
   .fenetre .champs{grid-template-columns:1fr}
+  .sur-mobile{display:inline}
+  .tab-mes-prets td,.tab-mes-prets tr:last-child td{padding-block:2px}
+  .tab-mes-prets td:last-child{margin-top:6px}
   .fiche{grid-template-columns:96px minmax(0,1fr);gap:16px}
   .fiche > .couv{width:96px;font-size:12px;padding:8px}
 }
@@ -630,6 +644,7 @@ html.connecte .hors-connexion{display:none}
    sinon « Espace élève » reste un simple lien vers la page de connexion. Sans JavaScript aussi, et c'est voulu :
    sans JavaScript, on ne peut pas se connecter (Firebase), le sous-menu ne servirait à rien. Liens marqués si-connecte : idem. */
 html:not(.connecte) header .has-sub .sub-btn,html:not(.connecte) header .has-sub .submenu,html.js:not(.connecte) .si-connecte{display:none}
-/* Administratrice : « Espace prof » au lieu de « Espace élève », et la ligne Administration en plus */
-.lib-prof,html.admin .lib-eleve,html:not(.admin) .si-admin{display:none}
+/* Administratrice : « Espace prof » au lieu de « Espace élève », et la ligne Administration en plus.
+   Lignes si-eleve : pour les élèves seulement (la Bibliothèque, placée chez l'administratrice sous Administration) */
+.lib-prof,html.admin .lib-eleve,html:not(.admin) .si-admin,html.admin .si-eleve{display:none}
 html.admin .lib-prof{display:inline}

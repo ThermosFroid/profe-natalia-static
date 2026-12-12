@@ -1,13 +1,23 @@
 // Page Bibliothèque : les livres en espagnol que Profe Natalia prête à ses élèves, et les prêts.
-// Réservée aux comptes de la collection « admins », comme la page Administration.
+// Deux vues sur la même page, selon le compte connecté :
+//   - administratrice (collection « admins ») : gestion des livres et des prêts (monter()) ;
+//   - élève : tous les livres avec leur statut (disponible, ou date du prochain retour), et ses propres
+//     emprunts (monterEleve()). L'élève ne voit jamais qui a un livre : les règles Firestore ne laissent
+//     lire que ses propres prêts, et le statut vient des champs disponibles / prochainRetour du livre.
 //
 // Firestore (voir firestore.rules) :
 //   livres/{id}       titre (seul champ obligatoire), auteur, isbn, type, pages, age, niveau, pays, resume,
 //                     exemplaires, bilingue, miniature (petite image JPEG en data URL, pour le tableau),
-//                     couverture (true si la grande image existe), ajoute, modifie
+//                     couverture (true si la grande image existe), ajoute, modifie,
+//                     disponibles et prochainRetour (résumé des prêts en cours, pour les élèves :
+//                     recalculés par la page des administratrices à chaque chargement, voir resumer())
 //   couvertures/{id}  image : la couverture en grand, lue seulement à l'ouverture d'une fiche
 //   prets/{id}        livre, titre et nom (copies, pour garder l'historique lisible), eleve (e-mail),
 //                     debut, retour (date prévue), rendu (null tant que le livre n'est pas revenu), note
+//   demandes/{livre_email}  demande de prêt d'un élève : livre, titre, eleve, nom, date. Effacée quand le livre
+//                     lui est prêté, quand l'administratrice la refuse ou quand l'élève l'annule.
+// Notification : à chaque demande, la page de l'élève appelle un script Google Apps Script (NOTIFICATION),
+// qui vérifie le jeton de connexion et la demande, puis écrit à contact@profenatalia.fr (voir _prive/apps-script/).
 // Formule Spark : pas de Storage, et 1 Mo au plus par document. Les photos sont donc réduites
 // dans le navigateur avant l'envoi (reduire()), et la grande image est rangée à part de la fiche.
 //
@@ -15,7 +25,8 @@
 // (fiche, ajout / modification, prêt) sont construits ici.
 import { quandPret } from './espace.js?v=63236288';
 import {
-  db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp
+  db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
+  query, where
 } from './firebase.js?v=078723ba';
 
 const sec = document.getElementById('biblio');
@@ -35,8 +46,11 @@ const CHAMPS = ['titre', 'auteur', 'isbn', 'type', 'age', 'niveau', 'pays', 'res
 const PAR_PAGE = 20;           // historique des prêts : 20 lignes, puis « Voir les 20 suivants »
 const MINI = [88, 132, 20000];  // miniature : largeur, hauteur, poids maximal (caractères)
 const GRANDE = [360, 540, 700000];
+// Adresse du script Google Apps Script qui prévient Profe Natalia par e-mail d'une demande de livre
+// (déploiement « Application Web », voir _prive/apps-script/LISEZMOI.md). Vide : pas d'e-mail, la demande reste visible ici.
+const NOTIFICATION = 'https://script.google.com/macros/s/AKfycby34gB_AnoQaCwArRqtseiDasEiuS0KmTbxTdiQ-mxkrHI4djUVrzoilHsWOMBWxEPq/exec';
 
-let livres = [], prets = [], eleves = [];
+let livres = [], prets = [], eleves = [], demandes = [];
 let ouvert = 'livres', nbPrets = PAR_PAGE;
 let enCours = null;            // livre ouvert dans une fenêtre
 let couv = {etat: 'garder'};   // couverture du formulaire : garder, nouvelle ({image, mini}) ou aucune
@@ -69,12 +83,8 @@ function couv1(l, cls = '', image = l.miniature){
 }
 
 quandPret(s => {
-  if(!s || !s.admin){
-    sec.hidden = true;
-    if(s) document.querySelector('.acces .wrap').insertAdjacentHTML('beforeend',
-      `<p class="acces-msg non reserve">${T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.')}</p>`);
-    return;
-  }
+  if(!s){ sec.hidden = true; return; }
+  if(!s.admin){ monterEleve(s); return; }
   monter();
   charger(true);
 });
@@ -111,6 +121,10 @@ function monter(){
       <p class="acces-msg" id="msg-prets" aria-live="polite"></p>
       <div class="liste" id="liste-prets"></div>
       <div class="voir-plus" id="voir-plus" hidden><button class="btn o clair petit" type="button"></button></div>
+    </div>
+    <div id="demandes" class="panneau" role="tabpanel" aria-labelledby="onglet-demandes" hidden>
+      <p class="acces-msg" id="msg-demandes" aria-live="polite"></p>
+      <div class="liste" id="liste-demandes"></div>
     </div>`;
   document.body.insertAdjacentHTML('beforeend', fenetres());
 
@@ -118,7 +132,8 @@ function monter(){
   $('#onglets').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if(b) onglet(b.getAttribute('aria-controls')); });
   $('#onglets').addEventListener('keydown', e => {
     if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    onglet(ouvert === 'livres' ? 'prets' : 'livres');
+    const i = ONGLETS.indexOf(ouvert), n = ONGLETS.length;
+    onglet(ONGLETS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]);
     $('#onglet-' + ouvert).focus();
   });
   $('#ajouter').addEventListener('click', () => ouvrirLivre(null));
@@ -141,8 +156,9 @@ function monter(){
 async function charger(debut = false){
   try {
     const lire = async nom => (await getDocs(collection(db, nom))).docs.map(d => ({id: d.id, ...d.data()}));
-    const [l, p, e] = await Promise.all([lire('livres'), lire('prets'), debut ? lire('eleves') : null]);
+    const [l, p, e, d] = await Promise.all([lire('livres'), lire('prets'), debut ? lire('eleves') : null, lire('demandes')]);
     livres = l.map(x => ({...x, exemplaires: x.exemplaires || 1}));
+    demandes = d.map(x => ({...x, date: enDate(x.date) || new Date()})).sort((a, b) => a.date - b.date);
     prets = p.map(x => ({...x, debut: enDate(x.debut) || new Date(), retour: enDate(x.retour), rendu: enDate(x.rendu)}));
     if(e){
       eleves = e.map(x => ({email: x.id, nom: x.nom, actif: x.actif})).sort((a, b) => a.nom.localeCompare(b.nom));
@@ -151,19 +167,34 @@ async function charger(debut = false){
       // Arrivée depuis la page Administration (lien « Livres ») : bibliotheque.html?eleve=…#prets
       const venue = new URLSearchParams(location.search).get('eleve');
       if(venue && eleves.some(x => x.email === venue)){ $('#f-eleve').value = venue; $('#f-prets').value = 'tous'; }
-      onglet(location.hash === '#prets' || venue ? 'prets' : 'livres');
+      onglet(venue ? 'prets' : location.hash.slice(1));
     }
   } catch(err){ $('#liste-livres').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
   tout();
+  resumer();
 }
 
-function tout(){ chiffres(); afficherLivres(); afficherPrets(); }
+// Résumé des prêts gardé dans chaque livre, pour la vue des élèves : exemplaires disponibles et date du
+// prochain retour (sans nom). Recalculé après chaque chargement (donc après chaque prêt, retour ou
+// modification) ; seuls les livres dont le résumé a changé sont réécrits.
+async function resumer(){
+  for(const l of livres){
+    const cours = enCoursDe(l), disponibles = Math.max(dispo(l), 0);
+    const prochainRetour = cours.length ? cours[0].retour : null;
+    const avant = enDate(l.prochainRetour);
+    if(l.disponibles === disponibles && (avant ? avant.getTime() : null) === (prochainRetour ? prochainRetour.getTime() : null)) continue;
+    try { await updateDoc(doc(db, 'livres', l.id), {disponibles, prochainRetour}); Object.assign(l, {disponibles, prochainRetour}); }
+    catch(err){ console.warn(erreur(err)); }
+  }
+}
 
-// --- Onglets : un seul panneau visible ; l'adresse (#livres, #prets) garde l'onglet ouvert ---
+function tout(){ chiffres(); afficherLivres(); afficherPrets(); afficherDemandes(); }
+
+// --- Onglets : un seul panneau visible ; l'adresse (#livres, #prets, #demandes) garde l'onglet ouvert ---
+const ONGLETS = ['livres', 'prets', 'demandes'];
 function onglet(nom){
-  ouvert = nom === 'prets' ? 'prets' : 'livres';
-  $('#livres').hidden = ouvert !== 'livres';
-  $('#prets').hidden = ouvert !== 'prets';
+  ouvert = ONGLETS.includes(nom) ? nom : 'livres';
+  ONGLETS.forEach(o => { $('#' + o).hidden = ouvert !== o; });
   $('#ajouter').hidden = ouvert !== 'livres';
   document.querySelectorAll('#onglets [role=tab]').forEach(b => {
     const oui = b.getAttribute('aria-controls') === ouvert;
@@ -187,7 +218,9 @@ function chiffres(){
     + tab('prets', T('Prêts', 'Préstamos'),
       `<span class="compte-onglet">${cours.length}<span class="mot">&nbsp;${T('en cours', 'en curso')}</span></span>`
       + (retard ? `<span class="compte-onglet rouge">${retard}<span class="mot">&nbsp;${T('en retard', 'vencido' + (retard > 1 ? 's' : ''))}</span></span>` : ''),
-      T(`Prêts : ${cours.length} en cours${retard ? `, dont ${retard} en retard` : ''}`, `Préstamos: ${cours.length} en curso${retard ? `, ${retard} vencido${retard > 1 ? 's' : ''}` : ''}`));
+      T(`Prêts : ${cours.length} en cours${retard ? `, dont ${retard} en retard` : ''}`, `Préstamos: ${cours.length} en curso${retard ? `, ${retard} vencido${retard > 1 ? 's' : ''}` : ''}`))
+    + tab('demandes', T('Demandes', 'Solicitudes'), `<span class="compte-onglet${demandes.length ? ' jaune' : ''}">${demandes.length}</span>`,
+      T(`Demandes : ${demandes.length}`, `Solicitudes: ${demandes.length}`));
 }
 
 // --- Statuts ---
@@ -286,6 +319,24 @@ function afficherPrets(){
     </tr>`; }).join('')}</tbody></table></div>`;
 }
 
+// --- Onglet Demandes : les demandes de prêt faites par les élèves, de la plus ancienne à la plus récente ---
+function afficherDemandes(){
+  const zone = $('#liste-demandes');
+  if(!demandes.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucune demande en attente.', 'No hay solicitudes pendientes.')}</p></div>`; return; }
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
+    <th>${T('Livre', 'Libro')}</th><th>${T('Élève', 'Estudiante')}</th><th class="date">${T('Demandé le', 'Solicitado el')}</th><th>${T('Statut du livre', 'Estado del libro')}</th><th>${T('Réponse', 'Respuesta')}</th></tr></thead><tbody>
+    ${demandes.map(d => { const l = livres.find(x => x.id === d.livre), libre = l && dispo(l) > 0;
+      const deja = l && enCoursDe(l).some(p => p.eleve === d.eleve);
+      return `<tr${l ? ` data-id="${l.id}"` : ''}>
+      <td class="livre-cell">${l ? `<button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>` : `<b class="titre">${esc(d.titre)}</b>`}</td>
+      <td><button class="lien-eleve" type="button" data-eleve="${esc(d.eleve)}" title="${T('Voir tous ses prêts', 'Ver todos sus préstamos')}">${esc(d.nom || nomEleve(d.eleve))}</button></td>
+      <td class="date">${jour(d.date)}</td>
+      <td>${!l ? `<span class="note-score gris">${T('Livre supprimé', 'Libro eliminado')}</span>` : deja ? `<span class="note-score moyen">${T('Déjà chez cet élève', 'Ya lo tiene')}</span>` : etat(l).statut}</td>
+      <td><div class="actions">${libre && !deja ? `<button class="btn y petit" type="button" data-a="preter-demande" data-d="${esc(d.id)}">${T('Prêter', 'Prestar')}</button>` : ''}
+        <button class="lien rouge" type="button" data-a="refuser" data-d="${esc(d.id)}">${deja ? T('Effacer', 'Borrar') : T('Refuser', 'Rechazar')}</button></div></td>
+    </tr>`; }).join('')}</tbody></table></div>`;
+}
+
 // --- Fenêtres : fiche (lecture seule), ajout / modification, prêt ---
 function fenetres(){
   const opt = (liste, vide = '—') => `<option value="">${vide}</option>` + liste;
@@ -335,7 +386,7 @@ function fenetres(){
     <label>${T('Élève', 'Estudiante')}<select name="eleve" required></select></label>
     <label>${T('Retour prévu le', 'Devolución prevista el')}<input type="date" name="retour" required></label>
     <div class="raccourcis" role="group" aria-label="${T('Durée du prêt', 'Duración del préstamo')}"><button type="button" data-sem="2">${T('2 semaines', '2 semanas')}</button><button type="button" data-sem="3">${T('3 semaines', '3 semanas')}</button><button type="button" data-sem="4">${T('1 mois', '1 mes')}</button></div>
-    <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…)', 'opcional (estado del libro…)')}</small></span><textarea name="note" maxlength="300"></textarea></label>
+    <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…), visible par l\'élève', 'opcional (estado del libro…), visible para el estudiante')}</small></span><textarea name="note" maxlength="300"></textarea></label>
     <p class="acces-msg" aria-live="polite"></p>
     <div class="boutons"><button class="btn b" type="submit">${T('Prêter', 'Prestar')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
   </form>
@@ -347,7 +398,7 @@ function fenetres(){
     <label class="si-rendu">${T('Rendu le', 'Devuelto el')}<input type="date" name="rendu"></label>
     <label class="si-cours">${T('Retour prévu le', 'Devolución prevista el')}<input type="date" name="retour"></label>
     <div class="raccourcis si-cours" role="group" aria-label="${T('Repousser le retour', 'Aplazar la devolución')}"><button type="button" data-plus="7">${T('+ 1 semaine', '+ 1 semana')}</button><button type="button" data-plus="14">${T('+ 2 semaines', '+ 2 semanas')}</button><button type="button" data-plus="30">${T('+ 1 mois', '+ 1 mes')}</button></div>
-    <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…)', 'opcional (estado del libro…)')}</small></span><textarea name="note" maxlength="300"></textarea></label>
+    <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…), visible par l\'élève', 'opcional (estado del libro…), visible para el estudiante')}</small></span><textarea name="note" maxlength="300"></textarea></label>
     <p class="acces-msg" aria-live="polite"></p>
     <div class="boutons"><button class="btn b" type="submit">${T('Enregistrer', 'Guardar')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
   </form>
@@ -487,8 +538,11 @@ function formulairePret(){
     try {
       await addDoc(collection(db, 'prets'), {livre: l.id, titre: l.titre, eleve: email, nom: el ? el.nom : email,
         debut: serverTimestamp(), retour, rendu: null, note: f.note.value.trim()});
+      // La demande de cet élève pour ce livre, s'il y en avait une, est satisfaite : on l'efface
+      const dem = demandes.find(x => x.livre === l.id && x.eleve === email);
+      if(dem) await deleteDoc(doc(db, 'demandes', dem.id));
       fen.close();
-      dire($('#msg-livres'), T(`« ${l.titre} » est prêté à ${el ? el.nom : email} jusqu'au ${jour(retour)}.`, `«${l.titre}» se prestó a ${el ? el.nom : email} hasta el ${jour(retour)}.`), true);
+      dire(ouvert === 'demandes' ? $('#msg-demandes') : $('#msg-livres'), T(`« ${l.titre} » est prêté à ${el ? el.nom : email} jusqu'au ${jour(retour)}.`, `«${l.titre}» se prestó a ${el ? el.nom : email} hasta el ${jour(retour)}.`), true);
       await charger();
     } catch(err){ dire(msg, erreur(err)); }
     btn.disabled = false;
@@ -536,7 +590,7 @@ function ouvrirModifPret(p){
   fen.showModal(); (p.rendu ? f.rendu : f.retour).focus();
 }
 
-function ouvrirPret(l){
+function ouvrirPret(l, pour = ''){
   const fen = document.getElementById('fen-pret'), f = fen.querySelector('form');
   enCours = l; f.reset();
   f.querySelector('.acces-msg').className = 'acces-msg'; f.querySelector('.acces-msg').textContent = '';
@@ -545,6 +599,7 @@ function ouvrirPret(l){
   const deja = enCoursDe(l).map(p => p.eleve);
   f.eleve.innerHTML = `<option value="">${T('Choisir dans la liste…', 'Elige de la lista…')}</option>`
     + eleves.filter(x => x.actif && !deja.includes(x.email)).map(x => `<option value="${esc(x.email)}">${esc(x.nom)}</option>`).join('');
+  if(pour) f.eleve.value = pour;  // depuis une demande : l'élève est déjà choisi
   document.getElementById('pret-livre').innerHTML = `${couv1(l)}<div><b class="titre-pret">${esc(l.titre)}</b>${l.auteur ? `<span class="muted">${esc(l.auteur)}</span>` : ''}</div>`;
   fen.showModal();
 }
@@ -558,8 +613,8 @@ async function actions(e){
   }
   const b = e.target.closest('button[data-a]'); if(!b) return;
   const l = livres.find(x => x.id === b.closest('[data-id]')?.dataset.id);
-  const p = prets.find(x => x.id === b.dataset.p);
-  const msg = b.closest('#prets') ? $('#msg-prets') : $('#msg-livres');
+  const p = prets.find(x => x.id === b.dataset.p), dem = demandes.find(x => x.id === b.dataset.d);
+  const msg = b.closest('#prets') ? $('#msg-prets') : b.closest('#demandes') ? $('#msg-demandes') : $('#msg-livres');
   const fiche = document.getElementById('fen-fiche'), dansFiche = fiche.contains(b);
   if(dansFiche && b.dataset.a !== 'rendu') fiche.close();
   try {
@@ -572,6 +627,7 @@ async function actions(e){
         if(!confirm(T(`Supprimer « ${l.titre} » de la bibliothèque ? L'historique de ses prêts est gardé.`, `¿Eliminar «${l.titre}» de la biblioteca? Se conserva el historial de sus préstamos.`))) break;
         await deleteDoc(doc(db, 'livres', l.id));
         if(l.couverture) await deleteDoc(doc(db, 'couvertures', l.id));
+        for(const x of demandes.filter(x => x.livre === l.id)) await deleteDoc(doc(db, 'demandes', x.id));
         dire(msg, T(`« ${l.titre} » est supprimé.`, `«${l.titre}» fue eliminado.`), true);
         await charger(); break;
       case 'rendu': {
@@ -590,6 +646,238 @@ async function actions(e){
         dire(msg, T(`Le prêt de « ${p.titre} » à ${p.nom || p.eleve} est supprimé.`, `El préstamo de «${p.titre}» a ${p.nom || p.eleve} fue eliminado.`), true);
         await charger(); break;
       case 'modif-pret': ouvrirModifPret(p); break;
+      case 'preter-demande': ouvrirPret(l, dem.eleve); break;
+      case 'refuser':  // la demande disparaît ; l'élève voit de nouveau le bouton « Demander »
+        if(!confirm(T(`Effacer la demande de ${dem.nom || dem.eleve} pour « ${dem.titre} » ?`, `¿Borrar la solicitud de ${dem.nom || dem.eleve} para «${dem.titre}»?`))) break;
+        b.disabled = true;
+        await deleteDoc(doc(db, 'demandes', dem.id));
+        dire(msg, T(`La demande de ${dem.nom || dem.eleve} pour « ${dem.titre} » est effacée.`, `La solicitud de ${dem.nom || dem.eleve} para «${dem.titre}» fue borrada.`), true);
+        await charger(); break;
     }
   } catch(err){ dire(msg, erreur(err)); b.disabled = false; }
+}
+
+// =====================================================================================================
+// Vue des élèves : tous les livres et leur statut, ses livres empruntés en ce moment, l'historique de ses emprunts.
+// Rien sur les autres élèves : le statut d'un livre vient de son résumé (disponibles, prochainRetour).
+// =====================================================================================================
+let mesPrets = [], mesDemandes = [], ongletEleve = 'livres', moi = null;
+const retardE = p => !p.rendu && p.retour < aujourdhui();
+const monPret = l => mesPrets.find(p => p.livre === l.id && !p.rendu);
+const maDemande = l => mesDemandes.find(d => d.livre === l.id);
+
+async function monterEleve(s){
+  moi = s;
+  const email = s.email;
+  sec.hidden = false;
+  sec.classList.add('vue-eleve');
+  sec.querySelector('.wrap').innerHTML = `
+    <div id="chez-moi"></div>
+    <div class="barre-onglets"><div class="onglets" role="tablist" aria-label="${T('Parties de la page', 'Partes de la página')}" id="onglets"></div></div>
+    <div id="livres" class="panneau" role="tabpanel" aria-labelledby="onglet-livres">
+      <div class="biblio-filtres">
+        <input type="search" id="cherche" placeholder="${T('Chercher un titre, un auteur…', 'Buscar un título, un autor…')}" aria-label="${T('Chercher un livre', 'Buscar un libro')}">
+        <select id="f-niveau" aria-label="${T('Niveau', 'Nivel')}"><option value="">${T('Tous les niveaux', 'Todos los niveles')}</option>${NIVEAUX.map(n => `<option>${n}</option>`).join('')}</select>
+        <select id="f-type" aria-label="${T('Type de livre', 'Tipo de libro')}"><option value="">${T('Tous les types', 'Todos los tipos')}</option>${TYPES.map(t => `<option value="${t[0]}">${nomType(t[0])}</option>`).join('')}</select>
+        <label class="case"><input type="checkbox" id="f-dispo"> ${T('Disponibles seulement', 'Solo disponibles')}</label>
+        <label class="case"><input type="checkbox" id="f-bilingue"> ${T('Éditions bilingues', 'Ediciones bilingües')}</label>
+      </div>
+      <p class="acces-msg" id="msg-livres" aria-live="polite"></p>
+      <div id="liste-livres"><p class="muted">${T('Chargement…', 'Cargando…')}</p></div>
+    </div>
+    <div id="prets" class="panneau" role="tabpanel" aria-labelledby="onglet-prets" hidden>
+      <p class="bilan-eleve" id="bilan-eleve"></p>
+      <div class="liste" id="liste-prets"></div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="fenetre" id="fen-fiche" aria-labelledby="fiche-titre">
+  <div class="fen-corps">
+    <div class="fen-tete"><div class="eyebrow">Ficha del libro</div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+    <div id="fiche-contenu"></div>
+  </div>
+</dialog>`);
+  document.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  $('#onglets').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if(b) ongletE(b.getAttribute('aria-controls')); });
+  $('#onglets').addEventListener('keydown', e => {
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    ongletE(ongletEleve === 'livres' ? 'prets' : 'livres'); $('#onglet-' + ongletEleve).focus();
+  });
+  ['#cherche', '#f-niveau', '#f-type', '#f-dispo', '#f-bilingue'].forEach(s => $(s).addEventListener('input', livresEleve));
+  // Boutons « Demander » / « Annuler la demande » (tableau et fiche) ; sinon, un clic sur une ligne ou une carte ouvre la fiche
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-demande]');
+    if(b){ const h = b.closest('[data-id]') || b.closest('[data-fiche]'); demander(livres.find(x => x.id === (h.dataset.id || h.dataset.fiche)), b); return; }
+    const r = sec.contains(e.target) && e.target.closest('[data-id]');
+    if(r) ficheEleve(livres.find(x => x.id === r.dataset.id));
+  });
+  try {
+    const [l, p, d] = await Promise.all([
+      getDocs(collection(db, 'livres')),
+      getDocs(query(collection(db, 'prets'), where('eleve', '==', email))),
+      getDocs(query(collection(db, 'demandes'), where('eleve', '==', email)))]);
+    mesDemandes = d.docs.map(x => ({id: x.id, ...x.data()}));
+    livres = l.docs.map(d => ({id: d.id, ...d.data()})).map(x => ({...x, exemplaires: x.exemplaires || 1, prochainRetour: enDate(x.prochainRetour)}));
+    mesPrets = p.docs.map(d => ({id: d.id, ...d.data()})).map(x => ({...x, debut: enDate(x.debut) || new Date(), retour: enDate(x.retour), rendu: enDate(x.rendu)}));
+  } catch(err){ $('#liste-livres').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
+  chezMoi();
+  ongletE(location.hash === '#prets' ? 'prets' : 'livres');
+  livresEleve();
+  pretsEleve();
+}
+
+function ongletE(nom){
+  ongletEleve = nom === 'prets' ? 'prets' : 'livres';
+  $('#livres').hidden = ongletEleve !== 'livres';
+  $('#prets').hidden = ongletEleve !== 'prets';
+  const tab = (id, texte, n) => `<button class="onglet" type="button" role="tab" id="onglet-${id}" aria-controls="${id}"
+    aria-selected="${ongletEleve === id}" tabindex="${ongletEleve === id ? 0 : -1}">${texte}<span class="compte-onglet">${n}</span></button>`;
+  $('#onglets').innerHTML = tab('livres', T('Tous les livres', 'Todos los libros'), livres.length) + tab('prets', T('Mes emprunts', 'Mis préstamos'), mesPrets.length);
+  history.replaceState(null, '', location.search + '#' + ongletEleve);
+}
+
+// Statut vu par l'élève : « Chez vous » (son prêt en cours), « Disponible », ou « Indisponible » avec
+// la date du prochain retour. Si cette date est passée (retard d'un autre élève), on ne le dit pas.
+function statutEleve(l){
+  const m = monPret(l);
+  if(m) return `<span class="note-score ${retardE(m) ? 'non' : 'moyen'}">${T('Chez vous', 'Lo tienes tú')}</span><span class="page">${retardE(m)
+    ? `<span class="retard">${T('à rendre depuis le', 'para devolver desde el')} ${jour(m.retour)}</span>` : `${T('à rendre le', 'para devolver el')} ${jour(m.retour)}`}</span>`;
+  if(l.disponibles === undefined || l.disponibles > 0) return `<span class="note-score oui">${T('Disponible', 'Disponible')}</span>`;
+  const r = l.prochainRetour;
+  return `<span class="note-score gris">${T('Indisponible', 'No disponible')}</span><span class="page">${!r || r < aujourdhui()
+    ? T('de retour bientôt', 'vuelve pronto') : `${T('de retour vers le', 'vuelve hacia el')} ${jour(r)}`}</span>`;
+}
+
+function statutMonPret(p){
+  if(p.rendu) return `<span class="note-score gris">${T('Rendu le', 'Devuelto el')} ${jour(p.rendu)}</span>`;
+  if(retardE(p)) return `<span class="note-score non">${T(`En retard de ${-ecart(p.retour)} j`, `Vencido hace ${-ecart(p.retour)} día${-ecart(p.retour) > 1 ? 's' : ''}`)}</span>`;
+  return `<span class="note-score moyen">${T('En cours', 'En curso')}</span>`;
+}
+
+// Livre d'un prêt : celui de la bibliothèque, ou (s'il a été supprimé depuis) le titre gardé dans le prêt
+const livreDe = p => livres.find(x => x.id === p.livre);
+
+// En haut de la page : ses livres empruntés en ce moment, avec la date de retour
+function chezMoi(){
+  const cours = mesPrets.filter(p => !p.rendu).sort((a, b) => a.retour - b.retour);
+  $('#chez-moi').innerHTML = !cours.length ? '' : `<h2 class="titre-chez-moi">${T('Chez vous en ce moment', 'Los tienes en este momento')}</h2>
+    <div class="chez-moi">${cours.map(p => { const l = livreDe(p) || {id: '', titre: p.titre};
+      return `<button class="pret-livre carte-pret" type="button"${l.id ? ` data-id="${l.id}"` : ''}>${couv1(l)}<span>
+        <span class="titre-pret">${esc(l.titre)}</span>${l.auteur ? `<span class="muted">${esc(l.auteur)}</span>` : ''}
+        ${retardE(p) ? `<span class="retard">${T('À rendre depuis le', 'Para devolver desde el')} ${jour(p.retour)}</span>`
+          : `<span>${T('À rendre le', 'Para devolver el')} <b>${jour(p.retour)}</b></span>`}</span></button>`; }).join('')}</div>`;
+}
+
+function livresEleve(){
+  const q = $('#cherche').value.trim().toLowerCase(), niv = $('#f-niveau').value, typ = $('#f-type').value,
+    d = $('#f-dispo').checked, bil = $('#f-bilingue').checked;
+  const liste = livres.filter(l => (!q || [l.titre, l.auteur, l.pays, nomType(l.type), l.age].join(' ').toLowerCase().includes(q))
+    && (!niv || l.niveau === niv) && (!typ || l.type === typ) && (!d || (!monPret(l) && l.disponibles !== 0)) && (!bil || l.bilingue))
+    .sort((a, b) => a.titre.localeCompare(b.titre));
+  const zone = $('#liste-livres');
+  if(!livres.length){ zone.innerHTML = `<div class="card vide"><p>${T('La bibliothèque est encore vide : les premiers livres arrivent bientôt.', 'La biblioteca todavía está vacía: pronto llegan los primeros libros.')}</p></div>`; return; }
+  if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucun livre ne correspond.', 'Ningún libro coincide.')}</p></div>`; return; }
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
+    <th aria-label="${T('Couverture', 'Portada')}"></th><th>${T('Livre', 'Libro')}</th><th>${T('Niveau', 'Nivel')}</th><th>${T('Pays', 'País')}</th><th>${T('Statut', 'Estado')}</th><th>${T('Demande', 'Solicitud')}</th></tr></thead><tbody>
+    ${liste.map(l => `<tr data-id="${l.id}">
+      <td class="td-couv">${couv1(l, 'mini')}</td>
+      <td class="td-livre"><button class="lien-livre" type="button">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
+      <td class="td-niveau">${l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : ''}</td>
+      <td class="td-pays">${l.pays ? `<span class="etiq">${esc(l.pays)}</span>` : ''}</td>
+      <td class="statut">${statutEleve(l)}</td>
+      <td class="td-pret">${boutonDemande(l)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// Bouton de demande d'un livre : « Demander », ou « Demandé » avec un lien pour annuler ; rien pour un livre qu'il a déjà
+function boutonDemande(l){
+  if(monPret(l)) return '';
+  const d = maDemande(l);
+  return d ? `<div class="pile"><span class="etiq">${T('Demandé', 'Solicitado')}</span><button class="lien" type="button" data-demande="annuler">${T('Annuler', 'Cancelar')}</button></div>`
+    : `<button class="btn y petit" type="button" data-demande="faire">${T('Demander', 'Pedir')}</button>`;
+}
+
+// Demander un livre (ou annuler la demande). La demande est enregistrée dans Firestore, puis le script Google
+// prévient Profe Natalia par e-mail. Si l'e-mail ne part pas, la demande reste visible dans la page de l'administratrice.
+async function demander(l, b){
+  if(!l) return;
+  const msg = document.getElementById('fen-fiche').open ? document.getElementById('msg-fiche') : $('#msg-livres');
+  const d = maDemande(l), id = l.id + '_' + moi.email;
+  b.disabled = true;
+  try {
+    if(d){
+      await deleteDoc(doc(db, 'demandes', d.id));
+      mesDemandes = mesDemandes.filter(x => x !== d);
+      dire(msg, T(`Votre demande pour « ${l.titre} » est annulée.`, `Tu solicitud de «${l.titre}» fue cancelada.`), true);
+    } else {
+      await setDoc(doc(db, 'demandes', id), {livre: l.id, titre: l.titre, eleve: moi.email, nom: moi.nom || '', date: serverTimestamp()});
+      mesDemandes.push({id, livre: l.id, titre: l.titre});
+      notifier(id);
+      dire(msg, l.disponibles === 0
+        ? T(`Demande envoyée : je vous préviens quand « ${l.titre} » revient, et je vous l'apporte en cours.`, `Solicitud enviada: te aviso cuando «${l.titre}» vuelva y te lo llevo a clase.`)
+        : T(`Demande envoyée : je vous apporte « ${l.titre} » au prochain cours en présentiel.`, `Solicitud enviada: te llevo «${l.titre}» a la próxima clase presencial.`), true);
+    }
+  } catch(err){ dire(msg, erreur(err)); }
+  livresEleve();
+  if(document.getElementById('fen-fiche').open) ficheEleve(l, msg.textContent ? msg : null);
+}
+
+// Prévient Profe Natalia par e-mail : le script reçoit seulement le jeton de connexion et l'identifiant de la demande,
+// et écrit l'e-mail à partir de la base (voir _prive/apps-script/). Réponse ignorée : la demande est déjà enregistrée.
+async function notifier(id){
+  if(!NOTIFICATION || !moi.user) return;
+  try {
+    const jeton = await moi.user.getIdToken();
+    await fetch(NOTIFICATION, {method: 'POST', mode: 'no-cors', body: JSON.stringify({jeton, demande: id})});
+  } catch(err){ console.warn(err); }
+}
+
+// Historique de ses emprunts : en cours d'abord (le plus proche du retour en tête), puis les rendus, du plus récent au plus ancien
+function pretsEleve(){
+  const cours = mesPrets.filter(p => !p.rendu).length;
+  $('#bilan-eleve').textContent = T(`${cours} livre${cours > 1 ? 's' : ''} chez vous en ce moment, ${mesPrets.length} emprunt${mesPrets.length > 1 ? 's' : ''} en tout.`,
+    `${cours} libro${cours === 1 ? '' : 's'} contigo en este momento, ${mesPrets.length} préstamo${mesPrets.length === 1 ? '' : 's'} en total.`);
+  const liste = [...mesPrets].sort((a, b) => (!!a.rendu - !!b.rendu) || (a.rendu ? b.rendu - a.rendu : a.retour - b.retour));
+  const zone = $('#liste-prets');
+  if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Vous n\'avez encore emprunté aucun livre.', 'Todavía no has pedido prestado ningún libro.')}</p></div>`; return; }
+  const avant = t => `<span class="sur-mobile">${t} </span>`;
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-livres tab-mes-prets"><thead><tr>
+    <th aria-label="${T('Couverture', 'Portada')}"></th><th>${T('Livre', 'Libro')}</th><th class="date">${T('Emprunté le', 'Prestado el')}</th><th class="date">${T('À rendre le', 'Para devolver el')}</th><th>${T('Statut', 'Estado')}</th></tr></thead><tbody>
+    ${liste.map(p => { const l = livreDe(p); return `<tr class="${p.rendu ? 'rendu' : ''}"${l ? ` data-id="${l.id}"` : ''}>
+      <td class="td-couv">${couv1(l || {id: '', titre: p.titre}, 'mini')}</td>
+      <td class="td-livre">${l ? `<button class="lien-livre" type="button">${esc(l.titre)}</button>${l.auteur ? `<span class="page">${esc(l.auteur)}</span>` : ''}` : `<b class="titre">${esc(p.titre)}</b>`}</td>
+      <td class="date">${avant(T('Emprunté le', 'Prestado el'))}${jour(p.debut)}</td>
+      <td class="date">${avant(T('À rendre le', 'Para devolver el'))}${jour(p.retour)}</td>
+      <td>${statutMonPret(p)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+// Fiche du livre en lecture seule, sans l'historique des prêts : seulement ses propres emprunts passés.
+// garder : message affiché après une demande, gardé quand la fiche est redessinée
+async function ficheEleve(l, garder = null){
+  if(!l) return;
+  const fen = document.getElementById('fen-fiche');
+  const miens = mesPrets.filter(p => p.livre === l.id && p.rendu).sort((a, b) => b.debut - a.debut);
+  const ligne = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
+  document.getElementById('fiche-contenu').innerHTML = `<div class="fiche" data-fiche="${l.id}">
+    ${couv1(l)}
+    <div class="fiche-info">
+      <h2 id="fiche-titre">${esc(l.titre)}</h2>
+      ${l.auteur ? `<span class="auteur">${esc(l.auteur)}</span>` : ''}
+      <dl>${ligne(T('Type', 'Tipo'), esc(nomType(l.type)))}${ligne(T('Pages', 'Páginas'), l.pages ? esc(l.pages) : '')}${ligne(T('Âge conseillé', 'Edad recomendada'), esc(l.age))}
+        ${ligne(T('Édition', 'Edición'), l.bilingue ? T('bilingue français / espagnol', 'bilingüe francés / español') : '')}
+        ${ligne(T('Niveau', 'Nivel'), l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : '')}${ligne(T('Pays', 'País'), esc(l.pays))}</dl>
+      <div class="statut-fiche">${statutEleve(l)}</div>
+      <div class="actions">${boutonDemande(l)}</div>
+      <p class="acces-msg" id="msg-fiche" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="fiche-bloc"><h3>${T('Résumé', 'Resumen')}</h3>${l.resume ? `<p class="resume">${esc(l.resume)}</p>` : `<p class="muted">${T('Pas de résumé.', 'Sin resumen.')}</p>`}</div>
+  ${miens.length ? `<div class="fiche-bloc"><h3>${T('Vous l\'avez déjà emprunté', 'Ya lo pediste prestado')}</h3><ul class="historique">${miens.map(p =>
+    `<li><span class="muted">${T('du', 'del')} ${jour(p.debut)} ${T('au', 'al')} ${jour(p.rendu)}</span></li>`).join('')}</ul></div>` : ''}
+  ${monPret(l) || maDemande(l) ? '' : `<p class="note">${T('Ce livre vous tente ? Demandez-le : je vous l\'apporte au prochain cours en présentiel.', '¿Te provoca este libro? Pídelo y te lo llevo a la próxima clase presencial.')}</p>`}`;
+  if(garder){ const m = document.getElementById('msg-fiche'); m.textContent = garder.textContent; m.className = garder.className; }
+  if(!fen.open) fen.showModal();
+  if(l.couverture){
+    const image = await grandeCouverture(l.id);
+    const c = document.querySelector(`#fiche-contenu .fiche[data-fiche="${l.id}"] > .couv`);
+    if(image && c) c.outerHTML = couv1(l, '', image);
+  }
 }

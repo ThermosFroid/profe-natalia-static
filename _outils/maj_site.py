@@ -79,6 +79,7 @@ TEXTES = {
                espace_biblio=('Bibliothèque', 'Livres et prêts'),
                espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
+               espace_livres=('Bibliothèque', 'Livres à emprunter et vos emprunts'),
                nom='Français', locale='fr_FR',
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
                pied=('Mentions légales', 'Aucun cookie de suivi.')),
@@ -90,6 +91,7 @@ TEXTES = {
                espace_biblio=('Biblioteca', 'Libros y préstamos'),
                espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
+               espace_livres=('Biblioteca', 'Libros para pedir prestados y tus préstamos'),
                nom='Español', locale='es_CO',
                image='Profe Natalia, clases de español con una profe colombiana',
                pied=('Aviso legal', 'Sin cookies de seguimiento.')),
@@ -167,7 +169,7 @@ def entete(chemin):
     # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
     cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
     # Sous-menu de l'espace : Administration et Bibliothèque (administratrices seulement, classe si-admin), exercices,
-    # résultats, déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
+    # résultats, Bibliothèque pour les élèves (même page, autre description, classe si-eleve), déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
     ligne = ligne_espace(page)
     def entree(href, texte, classe=''):
         nom, detail = texte
@@ -178,6 +180,7 @@ def entete(chemin):
             + entree('bibliotheque.html', t['espace_biblio'], 'si-admin')
             + entree('exercices.html', t['espace_ex'])
             + entree('espace.html#mes-resultats', t['espace_res'])
+            + entree('bibliotheque.html', t['espace_livres'], 'si-eleve')
             + '<a class="sortir" href="espace.html?sortir"><svg viewBox="0 0 24 24" aria-hidden="true">'
               '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>'
               f'{t["sortir"]}</a>')
