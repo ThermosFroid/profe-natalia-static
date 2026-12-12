@@ -101,8 +101,10 @@ function formulaire(){
 
 // Barre de l'élève connectée : juste le bonjour. Mon espace, Administration et la déconnexion
 // sont dans le sous-menu « Espace élève » du menu du haut (voir maj_site.py).
+// Sur une page d'exercices, pas de bonjour : la zone reste cachée, sauf pour un message (probleme).
 function barre(){
   zone.classList.add('connecte');
+  if(EXOS){ box.innerHTML = ''; zone.hidden = true; return; }
   // Petite touche d'espagnol, comme sur le reste du site : « ¡Hola, Maria! ».
   box.innerHTML = `<div class="acces-barre">
     <p class="salut">¡Hola${session.nom ? `, <b>${esc(session.nom)}</b>` : ''}!${session.nom ? '' : ` <span class="muted">${esc(session.email)}</span>`}</p>
@@ -125,6 +127,7 @@ function probleme(t){
   p.className = 'acces-msg non';
   p.textContent = t;
   box.append(p);
+  zone.hidden = false;
 }
 
 // Ouvre les exercices de la page avec leur contenu.
