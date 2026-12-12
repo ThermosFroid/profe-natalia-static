@@ -6,11 +6,11 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=0c9262cb';
+import { quandPret } from './espace.js?v=1c6af055';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
-} from './firebase.js?v=e4351e08';
+} from './firebase.js?v=941f48f5';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
@@ -190,10 +190,12 @@ async function action(a, email){
         dire(msg(), T(`${e.nom} a encore un livre de la bibliothèque : marquez-le comme rendu (page Bibliothèque) avant de supprimer sa fiche.`, `${e.nom} todavía tiene un libro de la biblioteca: márcalo como devuelto (página Biblioteca) antes de eliminar su ficha.`));
         return;
       }
-      if(!confirm(T(`Supprimer ${e.nom} (${email}), tous ses résultats et l'historique de ses prêts de livres ? C'est définitif.`, `¿Eliminar a ${e.nom} (${email}), todos sus resultados y el historial de sus préstamos de libros? No se puede deshacer.`))) return;
+      if(!confirm(T(`Supprimer ${e.nom} (${email}), tous ses résultats, ses cours (agenda) et l'historique de ses prêts de livres ? C'est définitif.`, `¿Eliminar a ${e.nom} (${email}), todos sus resultados, sus clases (agenda) y el historial de sus préstamos de libros? No se puede deshacer.`))) return;
       const snap = await getDocs(query(collection(db, 'resultats'), where('email', '==', email)));
       const sesDemandes = (await getDocs(query(collection(db, 'demandes'), where('eleve', '==', email)))).docs;
-      const aEffacer = [...snap.docs, ...sesPrets, ...sesDemandes];
+      // Ses cours (page Mes cours et agenda) et les créneaux qu'ils occupaient (même identifiant)
+      const sesCours = (await getDocs(query(collection(db, 'cours'), where('eleve', '==', email)))).docs;
+      const aEffacer = [...snap.docs, ...sesPrets, ...sesDemandes, ...sesCours, ...sesCours.map(d => ({ref: doc(db, 'creneaux', d.id)}))];
       for(let i = 0; i < aEffacer.length; i += 400){
         const b = writeBatch(db);
         aEffacer.slice(i, i + 400).forEach(d => b.delete(d.ref));
@@ -203,7 +205,7 @@ async function action(a, email){
       if(choisie === email) choisie = '';
       await chargerEleves();
       resultats();
-      dire(msg(), T(`${e.nom}, ses résultats et ses prêts de livres ont été supprimés. Le compte de connexion reste dans la console Firebase (Authentication) : vous pouvez l'y supprimer aussi.`, `${e.nom}, sus resultados y sus préstamos de libros fueron eliminados. La cuenta de acceso sigue en la consola de Firebase (Authentication): también puedes eliminarla ahí.`), true);
+      dire(msg(), T(`${e.nom}, ses résultats, ses cours et ses prêts de livres ont été supprimés. Le compte de connexion reste dans la console Firebase (Authentication) : vous pouvez l'y supprimer aussi.`, `${e.nom}, sus resultados, sus clases y sus préstamos de libros fueron eliminados. La cuenta de acceso sigue en la consola de Firebase (Authentication): también puedes eliminarla ahí.`), true);
       return;
     }
     chargerEleves();

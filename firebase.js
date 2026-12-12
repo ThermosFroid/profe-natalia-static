@@ -28,9 +28,14 @@ export {
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 export {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit,
-  serverTimestamp, writeBatch
+  serverTimestamp, writeBatch, Timestamp
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 export { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+
+// Adresse du script Google Apps Script qui prévient Profe Natalia par e-mail d'une demande (livre, cours) ou d'une annulation
+// de cours (déploiement « Application Web », voir _prive/apps-script/LISEZMOI.md). Vide : pas d'e-mail, la demande reste
+// visible dans la page de l'administratrice.
+export const NOTIFICATION = 'https://script.google.com/macros/s/AKfycby34gB_AnoQaCwArRqtseiDasEiuS0KmTbxTdiQ-mxkrHI4djUVrzoilHsWOMBWxEPq/exec';
 
 // Petit utilitaire : texte échappé pour l'insérer dans du HTML.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));

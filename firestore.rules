@@ -10,7 +10,14 @@
 //   couvertures/{id}    la grande image de couverture d'un livre (même identifiant que le livre)
 //   prets/{id}          un document par prêt de livre : livre, élève, dates
 //   demandes/{livre_email}  une demande de prêt faite par un élève depuis la page Bibliothèque (une par livre et par élève)
+//   agenda/reglages     calendrier des cours (page Mes cours et agenda) : plages proposées, jours fermés, délai, semaines
+//   agenda/notes        raisons des jours fermés (administratrices seulement)
+//   cours/{id}          un cours demandé par un élève ou ajouté par une administratrice : élève, date, heure, durée, format, statut
+//   creneaux/{id}       le temps pris par un cours ou une indisponibilité (date, minutes de début et de fin), sans nom :
+//                       lu par les élèves pour griser les créneaux pris. Même identifiant que le cours ou l'indisponibilité.
+//   indispos/{id}       indisponibilités ponctuelles de la prof (administratrices seulement)
 // Livres et couvertures : lus aussi par les élèves (page Bibliothèque des élèves), modifiés par les administratrices.
+// Cours : chaque élève ne lit que les siens (requête where('eleve', '==', son e-mail)) ; jamais ceux des autres.
 // Prêts et demandes : chaque élève ne lit que les siens (requête where('eleve', '==', son e-mail)) ; jamais ceux des autres.
 rules_version = '2';
 service cloud.firestore {
@@ -110,6 +117,108 @@ service cloud.firestore {
         && request.resource.data.titre == get(/databases/$(database)/documents/livres/$(request.resource.data.livre)).data.titre
         && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
         && request.resource.data.date == request.time;
+    }
+
+    // --- Calendrier des cours (page Mes cours et agenda) ---
+    function jourValide(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
+    function heureValide(v) { return v is string && v.matches('([01][0-9]|2[0-3]):(00|15|30|45)'); }
+    function minutes(h) { return int(h.split(':')[0]) * 60 + int(h.split(':')[1]); }
+    // Prix d'un cours au tarif en vigueur (CGV, article 5) : 15 € de l'heure, 5 € de déplacement en présentiel
+    function prixValide(d) {
+      return (d.f == 'visio' && ((d.d == 30 && d.prix == 7.5) || (d.d == 45 && d.prix == 11.25) || (d.d == 60 && d.prix == 15)))
+        || (d.f == 'pres' && ((d.d == 30 && d.prix == 12.5) || (d.d == 45 && d.prix == 16.25) || (d.d == 60 && d.prix == 20)));
+    }
+    // quand (instant du début) correspond à la date et à l'heure de Paris : une heure (hiver) ou deux heures (été)
+    // de décalage avec le temps universel, rien entre les deux
+    function quandValide(d) {
+      let debut = timestamp.date(int(d.date.split('-')[0]), int(d.date.split('-')[1]), int(d.date.split('-')[2]))
+        + duration.value(minutes(d.h), 'm');
+      return d.quand is timestamp && (d.quand == debut - duration.value(2, 'h') || d.quand == debut - duration.value(1, 'h'));
+    }
+    function coursValide(d) {
+      return d.keys().hasOnly(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'statut', 'mot', 'prix', 'quand', 'cree', 'modifie', 'par', 'annulePar'])
+        && d.keys().hasAll(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'statut', 'prix', 'quand', 'par'])
+        && d.eleve is string && d.eleve.size() <= 200 && d.nom is string && d.nom.size() <= 100
+        && jourValide(d.date) && heureValide(d.h) && d.d in [30, 45, 60] && d.f in ['visio', 'pres']
+        && d.trajet is bool && (d.f == 'pres' || d.trajet == false)
+        && d.statut in ['demande', 'confirme', 'refuse', 'annule'] && d.par in ['eleve', 'admin']
+        && (!('annulePar' in d) || d.annulePar in ['eleve', 'admin'])
+        && texte(d, 'mot', 300) && prixValide(d) && quandValide(d) && dateOuVide(d, 'cree') && dateOuVide(d, 'modifie');
+    }
+    // Temps pris par un cours : trajet compris (30 min avant et après)
+    function creneauDe(c) {
+      return {'date': c.date, 'debut': minutes(c.h) - (c.trajet ? 30 : 0), 'fin': minutes(c.h) + c.d + (c.trajet ? 30 : 0)};
+    }
+    function creneauValide(d) {
+      return d.keys().hasOnly(['date', 'debut', 'fin']) && jourValide(d.date)
+        && d.debut is int && d.fin is int && d.debut >= -30 && d.debut < d.fin && d.fin <= 1470;
+    }
+    function reglages() { return get(/databases/$(database)/documents/agenda/reglages).data; }
+    function coursApres(id) { return getAfter(/databases/$(database)/documents/cours/$(id)).data; }
+
+    match /agenda/reglages {
+      allow read: if admin() || eleve();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['plages', 'fermes', 'delai', 'semaines'])
+        && request.resource.data.plages is map && request.resource.data.plages.size() <= 7
+        && request.resource.data.fermes is list && request.resource.data.fermes.size() <= 300
+        && request.resource.data.delai is int && request.resource.data.delai >= 0 && request.resource.data.delai <= 168
+        && request.resource.data.semaines is int && request.resource.data.semaines >= 1 && request.resource.data.semaines <= 26;
+    }
+    match /agenda/notes {
+      allow read, write: if admin();
+    }
+
+    // Un cours. L'élève crée lui-même sa demande (statut « demande », son nom tel qu'il est dans la base, au moins
+    // « délai » heures à l'avance), en même temps que son créneau pris (même écriture, voir creneaux). Il peut ensuite
+    // l'annuler : une demande à tout moment, un cours confirmé jusqu'à 24 heures avant (CGV, article 7), en libérant le
+    // créneau dans la même écriture. Tout le reste (accepter, refuser, ajouter, modifier) : administratrices.
+    match /cours/{id} {
+      allow read: if admin() || (eleve() && resource.data.eleve == email());
+      allow delete: if admin();
+      allow create, update: if admin() && coursValide(request.resource.data);
+      allow create: if eleve() && coursValide(request.resource.data)
+        && request.resource.data.eleve == email()
+        && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
+        && request.resource.data.statut == 'demande' && request.resource.data.par == 'eleve'
+        && request.resource.data.trajet == (request.resource.data.f == 'pres')
+        && request.resource.data.cree == request.time && !('modifie' in request.resource.data)
+        && !('annulePar' in request.resource.data)
+        && request.resource.data.quand > request.time + duration.value(reglages().delai, 'h')
+        && request.resource.data.quand < request.time + duration.value(reglages().semaines * 7 + 7, 'd')
+        // le créneau naît dans la même écriture (sinon on pourrait « reprendre » le créneau d'une indisponibilité)
+        && !exists(/databases/$(database)/documents/creneaux/$(id))
+        && getAfter(/databases/$(database)/documents/creneaux/$(id)).data == creneauDe(request.resource.data);
+      allow update: if eleve() && resource.data.eleve == email()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'modifie', 'annulePar'])
+        && request.resource.data.statut == 'annule' && request.resource.data.modifie == request.time
+        && request.resource.data.annulePar == 'eleve'
+        && (resource.data.statut == 'demande'
+            || (resource.data.statut == 'confirme' && request.time < resource.data.quand - duration.value(24, 'h')))
+        && !existsAfter(/databases/$(database)/documents/creneaux/$(id));
+    }
+
+    // Le temps pris par un cours ou une indisponibilité, sans nom : lu par tous les élèves.
+    // Un élève ne crée que celui de sa propre demande (identique au cours écrit en même temps), et ne supprime
+    // que celui d'un de ses cours qu'il annule dans la même écriture.
+    match /creneaux/{id} {
+      allow read: if admin() || eleve();
+      allow create, update: if admin() && creneauValide(request.resource.data);
+      allow delete: if admin();
+      allow create: if eleve() && creneauValide(request.resource.data)
+        && coursApres(id).eleve == email() && coursApres(id).statut == 'demande'
+        && request.resource.data == creneauDe(coursApres(id));
+      allow delete: if eleve() && exists(/databases/$(database)/documents/cours/$(id))
+        && get(/databases/$(database)/documents/cours/$(id)).data.eleve == email()
+        && coursApres(id).statut == 'annule';
+    }
+
+    match /indispos/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['date', 'de', 'a', 'pourquoi'])
+        && jourValide(request.resource.data.date) && heureValide(request.resource.data.de) && heureValide(request.resource.data.a)
+        && texte(request.resource.data, 'pourquoi', 80);
     }
 
     match /resultats/{id} {

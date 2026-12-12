@@ -23,11 +23,11 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=0c9262cb';
+import { quandPret } from './espace.js?v=1c6af055';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
-  query, where
-} from './firebase.js?v=e4351e08';
+  query, where, NOTIFICATION
+} from './firebase.js?v=941f48f5';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -46,9 +46,6 @@ const CHAMPS = ['titre', 'auteur', 'isbn', 'type', 'age', 'niveau', 'pays', 'res
 const PAR_PAGE = 20;           // historique des prêts : 20 lignes, puis « Voir les 20 suivants »
 const MINI = [88, 132, 20000];  // miniature : largeur, hauteur, poids maximal (caractères)
 const GRANDE = [360, 540, 700000];
-// Adresse du script Google Apps Script qui prévient Profe Natalia par e-mail d'une demande de livre
-// (déploiement « Application Web », voir _prive/apps-script/LISEZMOI.md). Vide : pas d'e-mail, la demande reste visible ici.
-const NOTIFICATION = 'https://script.google.com/macros/s/AKfycby34gB_AnoQaCwArRqtseiDasEiuS0KmTbxTdiQ-mxkrHI4djUVrzoilHsWOMBWxEPq/exec';
 
 let livres = [], prets = [], eleves = [], demandes = [];
 let ouvert = 'livres', nbPrets = PAR_PAGE;

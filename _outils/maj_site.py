@@ -76,9 +76,11 @@ TEXTES = {
                # Sous-menu de l'espace : libellé pour l'administratrice, puis (libellé, description) de chaque ligne.
                prof='Espace prof',
                espace_admin=('Administration', 'Élèves et résultats'),
+               espace_agenda=('Mes cours et agenda', 'Demandes, agenda et disponibilités'),
                espace_biblio=('Bibliothèque', 'Livres et prêts'),
                espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
+               espace_cours=('Mes cours et agenda', 'Demander un cours et vos cours à venir'),
                espace_livres=('Bibliothèque', 'Livres à emprunter et vos emprunts'),
                nom='Français', locale='fr_FR',
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
@@ -88,9 +90,11 @@ TEXTES = {
                sortir='Cerrar sesión',
                prof='Espacio profe',
                espace_admin=('Administración', 'Alumnos y resultados'),
+               espace_agenda=('Mis clases y agenda', 'Solicitudes, agenda y horarios'),
                espace_biblio=('Biblioteca', 'Libros y préstamos'),
                espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
+               espace_cours=('Mis clases y agenda', 'Pide una clase y mira tus próximas clases'),
                espace_livres=('Biblioteca', 'Libros para pedir prestados y tus préstamos'),
                nom='Español', locale='es_CO',
                image='Profe Natalia, clases de español con una profe colombiana',
@@ -103,7 +107,7 @@ HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
 # S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
 # un visiteur venu de Google n'y trouverait que la connexion. Voir non_indexee().
-NON_INDEXEES = {'admin.html', 'bibliotheque.html'}
+NON_INDEXEES = {'admin.html', 'bibliotheque.html', 'mes-cours.html'}
 NOINDEX = '<meta name="robots" content="noindex">'
 
 # Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
@@ -159,7 +163,7 @@ def rubrique(page):
 
 def ligne_espace(page):
     """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
-    if page in ('admin.html', 'bibliotheque.html'):
+    if page in ('admin.html', 'bibliotheque.html', 'mes-cours.html'):
         return page
     if page in SANS_RUBRIQUE or page in dict(MENU['fr']):
         return None
@@ -174,8 +178,8 @@ def entete(chemin):
     # Rubrique active : « page » si c'est la page elle-même ; « true » si la page est une ligne du sous-menu
     # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
     cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
-    # Sous-menu de l'espace : Administration et Bibliothèque (administratrices seulement, classe si-admin), exercices,
-    # résultats, Bibliothèque pour les élèves (même page, autre description, classe si-eleve), déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
+    # Sous-menu de l'espace : Administration, Mes cours et agenda et Bibliothèque (administratrices seulement, classe si-admin), exercices,
+    # résultats, Mes cours et agenda et Bibliothèque pour les élèves (même page, autre description, classe si-eleve), déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
     ligne = ligne_espace(page)
     def entree(href, texte, classe=''):
         nom, detail = texte
@@ -183,9 +187,11 @@ def entete(chemin):
         ac = ' aria-current="page"' if href == ligne else ''
         return f'<a{c} href="{href}"{ac}>{nom}<small>{detail}</small></a>'
     sous = (entree('admin.html', t['espace_admin'], 'si-admin')
+            + entree('mes-cours.html', t['espace_agenda'], 'si-admin')
             + entree('bibliotheque.html', t['espace_biblio'], 'si-admin')
             + entree('exercices.html', t['espace_ex'])
             + entree('espace.html#mes-resultats', t['espace_res'])
+            + entree('mes-cours.html', t['espace_cours'], 'si-eleve')
             + entree('bibliotheque.html', t['espace_livres'], 'si-eleve')
             + '<a class="sortir" href="espace.html?sortir"><svg viewBox="0 0 24 24" aria-hidden="true">'
               '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>'

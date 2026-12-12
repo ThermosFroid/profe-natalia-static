@@ -616,6 +616,161 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
   .fiche > .couv{width:96px;font-size:12px;padding:8px}
 }
 
+/* Mes cours et agenda (mes-cours.js) : calendrier de l'élève (demander un cours) et agenda de la prof */
+/* Réglages du calendrier : durée et format, puis le prix */
+.choix-cours{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin-top:24px}
+.choix-cours .etiquette-champ{margin-bottom:6px}
+.prix-choisi{font-size:16px;color:var(--ink);padding-bottom:12px}
+.prix-choisi b{font-weight:700;color:var(--navy)}
+/* Barre de la semaine : semaine précédente, titre, semaine suivante */
+.nav-semaine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
+.nav-semaine h3{font-size:22px;text-align:center}
+.nav-semaine .btn{white-space:nowrap}
+.nav-semaine .btn[disabled]{opacity:.35;cursor:default;filter:none}
+/* Semaine : sept colonnes sur grand écran, une ligne par jour sur téléphone */
+.semaine{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.jour{background:#fff;border-radius:10px;padding:12px 10px;box-shadow:0 1px 3px rgba(34,48,74,.08);display:flex;flex-direction:column;gap:8px}
+.jour-nom{font:700 15px/1.2 var(--sans);color:var(--navy);text-align:center}
+.jour-nom span{display:block;font:700 22px/1.1 var(--serif)}
+/* Jour passé : carte grisée, comme les cartes d'exercices sans connexion (fond blanc à moitié transparent, sans ombre) */
+.jour.passe{background:color-mix(in srgb,#fff 50%,transparent);box-shadow:none}
+.jour.passe .jour-nom,.jour.passe .rien{color:var(--grey);opacity:.75}
+.jour .rien{font-size:13px;color:var(--grey);text-align:center}
+.creneaux{display:flex;flex-direction:column;gap:6px}
+/* Un créneau : libre (bouton), indisponible (grisé), ou un cours de l'élève (bleu marine) */
+.creneau{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 6px;border-radius:8px;border:2px solid var(--sky);background:#fff;color:var(--blue);font:700 15px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.creneau:hover{border-color:var(--blue);background:color-mix(in srgb,var(--sky) 30%,#fff)}
+.creneau.pris{border-color:transparent;background:var(--cream);color:var(--grey);cursor:default;font-weight:400;opacity:.7}
+.creneau.moi{border-color:var(--navy);background:var(--navy);color:#fff;cursor:default;flex-direction:column;gap:2px;padding:4px 6px}
+/* Demande de l'élève pas encore confirmée : le jaune du site */
+.creneau.moi.attente{border-color:var(--yel);background:var(--yel);color:var(--navy)}
+.legende i.attente{border-color:var(--yel);background:var(--yel)}
+.creneau.moi small{font-size:11px;font-weight:400;opacity:.85}
+.legende{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--grey)}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.legende i{width:18px;height:18px;border-radius:5px;border:2px solid var(--sky);background:#fff}
+.legende i.pris{border-color:var(--sand);background:var(--cream)}
+.legende i.moi{border-color:var(--navy);background:var(--navy)}
+/* Cartes des prochains cours de l'élève */
+.prochains{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.carte-cours{display:flex;flex-direction:column;gap:8px;padding:18px 20px}
+.carte-cours .quand{font:700 20px/1.2 var(--serif);color:var(--navy)}
+.carte-cours .heure-cours{font-weight:700;color:var(--navy);margin-top:-4px}
+.carte-cours .quoi{font-size:15px;color:var(--grey)}
+.carte-cours .actions{margin-top:2px}
+.carte-cours .note{font-size:14px}
+/* Résumé du cours dans la fenêtre de demande */
+.resume-cours{padding:14px 16px;border-radius:8px;background:var(--cream);display:flex;flex-direction:column;gap:2px}
+.resume-cours b{color:var(--navy)}
+.resume-cours .quand{font:700 19px var(--serif);color:var(--navy)}
+/* Disponibilités (vue de l'administratrice) */
+.bloc-dispo{margin-top:24px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.bloc-dispo h3{font-size:22px}
+.plages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.plages li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:2px solid var(--cream)}
+.plages li:first-child{border-top:0}
+.plages .j{font:700 17px var(--serif);color:var(--navy)}
+.plages .h{display:flex;flex-wrap:wrap;gap:6px}
+/* Jours fermés : la période (« 24 – 25 décembre ») tient sur une ligne */
+#fermes li{grid-template-columns:auto minmax(0,1fr) auto}
+#fermes .j{white-space:nowrap}
+/* Plage cliquable (pour la modifier) : même pastille bleu ciel que .etiq, sans le cadre gris des boutons */
+.plages button.etiq{border:0;cursor:pointer;min-height:40px;padding:6px 14px;transition:background .15s}
+.plages button.etiq:hover{background:color-mix(in srgb,var(--sky) 60%,var(--blue))}
+.reglages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.reglages label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.reglages select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.conflit{font-size:14px;color:var(--red);font-weight:700}
+
+/* Agenda de la prof : un bloc par cours, demande ou indisponibilité */
+.evt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:40px;padding:6px 8px;border-radius:8px;border:2px solid transparent;font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.evt b{font-size:14px}
+.evt.cours{background:var(--navy);color:#fff}
+.evt.dem{background:var(--yel);border-color:var(--yel);color:var(--navy)}
+/* Indisponibilité de la prof : le rouge du site */
+.evt.indispo{background:var(--red);border-color:var(--red);color:#fff}
+.legende i.indispo{border-color:var(--red);background:var(--red)}
+.evt.cours:hover,.evt.dem:hover,.evt.indispo:hover{filter:brightness(1.06)}
+.evt.fait{opacity:.6}
+.legende i.dem{border-color:var(--yel);background:var(--yel)}
+#f-cours .onglets{align-self:flex-start}
+.evt:focus-visible{z-index:6}
+/* Agenda de la prof en grille horaire, de 7 h à 22 h (1 px par minute), comme un agenda d'Outlook */
+.grille{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(34,48,74,.08);overflow:clip}
+.g-tete,.g-corps{display:grid;grid-template-columns:52px repeat(var(--n),minmax(0,1fr))}
+.g-tete{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--sand)}
+.g-tete > div{padding:10px 4px;text-align:center;font:700 14px/1.2 var(--sans);color:var(--navy)}
+.g-tete > div span{display:inline-block;margin-left:4px;font:700 22px/1.1 var(--serif)}  /* « Lun. 7 » sur une ligne */
+.g-tete > div.auj span{display:inline-block;min-width:36px;padding:2px 6px;border-radius:999px;background:var(--yel)}
+.g-tete > div.passe{opacity:.55}
+.g-corps{height:900px}
+.g-heures{position:relative}
+.g-heures span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--grey)}
+/* Une colonne par jour : trait plein à chaque heure, trait clair à la demi-heure */
+.g-col{position:relative;border-left:1px solid var(--sand);cursor:cell;
+  background:repeating-linear-gradient(to bottom,var(--sand) 0 1px,transparent 1px 30px,var(--cream) 30px 31px,transparent 31px 60px)}
+.g-col.ferme{cursor:default;background-color:var(--cream)}
+.g-ferme{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;color:var(--grey)}
+/* Plage proposée aux élèves : fond bleu ciel pâle */
+.g-dispo{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--sky) 55%,transparent);pointer-events:none}
+.g-dispo small{position:absolute;right:4px;bottom:2px;font-size:11px;color:var(--grey)}
+/* Ce qui est passé : voilé ; l'heure actuelle : un trait rouge */
+.g-passe{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--cream) 65%,transparent);z-index:1;pointer-events:none}
+.g-maintenant{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3;pointer-events:none}
+.g-maintenant::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.g-col .evt{position:absolute;left:3px;right:3px;width:auto;min-height:0;padding:2px 6px;font-size:12px;line-height:1.2;overflow:hidden;z-index:2;gap:0}
+.g-col .evt b{font-size:12px}
+/* Moins d'une heure : pas la place pour la troisième ligne (durée et format, lisibles dans la fiche) */
+.g-col .evt.moyen span:last-child{display:none}
+.g-col .evt.court{flex-direction:row;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+/* Repère qui suit la souris : le quart d'heure où le clic ajoutera quelque chose */
+.g-fantome{position:absolute;left:3px;right:3px;height:60px;border:2px dashed var(--blue);border-radius:8px;background:color-mix(in srgb,#fff 70%,transparent);color:var(--blue);font:700 12px var(--sans);padding:2px 6px;pointer-events:none;z-index:4;display:none}
+.g-col:hover .g-fantome.vu{display:block}
+.legende i.dispo{border-color:transparent;background:color-mix(in srgb,var(--sky) 55%,#fff)}
+/* Sur téléphone : un jour à la fois, choisi avec ces boutons */
+.jours-mobile{display:none}
+.jours-mobile button{flex:1 1 0;min-height:48px;border:0;border-radius:8px;background:#fff;color:var(--navy);font:700 12px/1.1 var(--sans);cursor:pointer;box-shadow:0 1px 3px rgba(34,48,74,.08)}
+.jours-mobile button span{display:block;font:700 17px var(--serif)}
+.jours-mobile button[aria-pressed=true]{background:var(--navy);color:#fff}
+.jours-mobile button.ferme{color:var(--grey)}
+@media(max-width:720px){.jours-mobile{display:flex;gap:4px;margin-bottom:10px}}
+/* Fenêtre d'ajout : champs propres à un cours ou à une indisponibilité ; la case du trajet, seulement en présentiel */
+#f-cours .si-indispo,#f-cours.indispo .si-cours,#f-cours .si-trajet{display:none}
+#f-cours.indispo .si-indispo,#f-cours.pres:not(.indispo) .si-trajet{display:flex}
+/* Trajet d'un cours en présentiel : hachures rouges, avant et après le cours */
+.g-col .evt.trajet{cursor:default;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);color:var(--red);font-size:11px;font-weight:700;justify-content:center;
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 22%,#fff) 0 2px,var(--rose) 2px 8px)}
+.legende i.trajet{border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 22%,#fff) 0 2px,var(--rose) 2px 6px)}
+
+@media(max-width:900px){
+  .semaine{grid-template-columns:1fr}
+  .jour{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;padding:10px 12px}
+  .jour-nom{text-align:left}
+  .jour .rien{text-align:left}
+  .creneaux{flex-direction:row;flex-wrap:wrap}
+  .creneau{flex:0 0 auto;min-width:78px}
+  .jour.passe{display:none}
+}
+@media(max-width:600px){
+  .nav-semaine .btn .mot{display:none}
+  .nav-semaine h3{font-size:18px}
+  .choix-cours{gap:14px}
+  .choix-cours > div{width:100%}
+  .choix-cours .onglets{display:flex}
+  .choix-cours .onglet{flex:1 1 0}
+  .plages li{grid-template-columns:1fr auto}
+  .plages .h{grid-column:1/-1;order:3}
+  .bloc-dispo{padding:20px}
+  /* Calendrier de l'élève : le jour au-dessus des créneaux, pour en mettre quatre par ligne */
+  .semaine .jour{grid-template-columns:1fr;gap:8px}
+  .semaine .jour-nom span{display:inline;font-size:17px;margin-left:4px}
+  .semaine .creneaux{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .semaine .creneaux .rien{grid-column:1/-1}
+  .semaine .creneau{min-width:0;font-size:14px;padding:0 2px}
+  /* Bouton d'ajout au long libellé : sur toute la largeur, sur deux lignes si besoin */
+  .barre-onglets #ajouter-cours{align-self:stretch;white-space:normal;text-align:center;line-height:1.2;padding-block:8px}
+}
+
 /* Présentation de l'espace élève (accueil, page Exercices) */
 .pub{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 56px;align-items:center}
 .pub-txt{display:flex;flex-direction:column;gap:14px}

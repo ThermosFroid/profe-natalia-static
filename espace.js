@@ -8,7 +8,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=e4351e08';
+} from './firebase.js?v=941f48f5';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -36,6 +36,12 @@ function intro(){
   if(PAGE === 'admin' || PAGE === 'bibliotheque') return {
     eyebrow: PAGE === 'admin' ? 'Administración' : 'Biblioteca', titre: T('Connexion', 'Iniciar sesión'),
     texte: T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.'), liste: [], pied: ''
+  };
+  if(PAGE === 'mes-cours') return {
+    eyebrow: 'Mis clases', titre: T('Connectez-vous à votre espace', 'Entra en tu espacio'),
+    texte: T('Les élèves de Profe Natalia demandent leurs cours ici, dans le calendrier de leur espace. Connectez-vous avec l\'adresse e-mail que vous lui avez donnée.', 'Los alumnos de Profe Natalia piden sus clases aquí, en el calendario de su espacio. Entra con el correo que le diste.'),
+    liste: [],
+    pied: T('Pas encore élève ? <a href="contact.html#reserver">Réservez votre premier cours offert</a>.', '¿Todavía no eres alumno? <a href="contact.html#reserver">Reserva tu primera clase gratis</a>.')
   };
   return {
     eyebrow: EXOS ? 'Práctica' : 'Bienvenidos',
