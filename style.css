@@ -121,6 +121,7 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .res .big{font:700 clamp(54px,7vw,80px)/1 var(--serif);color:var(--yel)}
 .res p{font-size:18px;color:#E8EEF7;margin-top:10px}
 .res-txt{flex:1 1 360px}
+.res .lien-suite{color:#fff}  /* « Déjà élève ? Demandez votre prochain cours… » sur fond bleu (Contact) */
 .plats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1 1 420px}
 .plats .btn{padding:0 12px}
 
@@ -398,6 +399,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .acces-liste li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--yel)}
 .acces-liste li:nth-child(2)::before{background:var(--blue)}
 .acces-liste li:nth-child(3)::before{background:var(--red)}
+/* Liste « Votre espace élève » de l'accueil : petits points discrets, du bleu marine des titres */
+.acces-liste.bleue li::before{background:var(--navy);width:7px;height:7px;left:7px;top:.68em}
 .login{display:flex;flex-direction:column;gap:18px;padding:32px;max-width:460px;width:100%;justify-self:end}
 .login h3{font-size:24px}
 .login .btn{margin-top:6px;width:100%}
