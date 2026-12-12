@@ -4,7 +4,7 @@
 @font-face{font-family:'Caveat';src:url(assets/polices/caveat.woff2) format('woff2');font-weight:700;font-display:swap}
 
 :root{color-scheme:light;--navy:#22304A;--blue:#3465A4;--yel:#FFD428;--red:#BF2E00;--cream:#FAF7F1;--ink:#333A43;--grey:#5A626B;--sky:#DCE7EC;--sand:#E4DFD2;--ok:#127622;
---rose:#F8E4DD;--vert-pale:#E6F2E8;
+--rose:#F8E4DD;--vert-pale:#E6F2E8;--jaune-pale:#FFF3BF;--jaune-texte:#6B5200;
 --serif:'Fraunces',Georgia,serif;--sans:'Nunito Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -194,7 +194,15 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .puce-exo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--sky);background:var(--cream);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
 .puce-exo small{display:block;font-weight:400;font-size:13px;color:var(--grey)}
 .puce-exo:hover{border-color:var(--blue);background:#fff}
+/* Exercice qui regroupe les verbes essentiels réguliers à ce temps : bord en tirets */
+.puce-exo.regulier-ici,.legende-som i.regulier-ici{border-style:dashed;border-color:var(--grey)}
 .puce-exo .note-score,.legende-som .note-score{font-size:12px;padding:1px 8px}
+/* Exercice déjà fait : toute la pastille prend la couleur du meilleur score (sans faute, à revoir, à refaire) */
+.puce-exo.oui{background:var(--vert-pale);border-color:color-mix(in srgb,var(--ok) 45%,#fff)}
+.puce-exo.moyen{background:var(--jaune-pale);border-color:color-mix(in srgb,var(--jaune-texte) 35%,#fff)}
+.puce-exo.non{background:var(--rose);border-color:color-mix(in srgb,var(--red) 40%,#fff)}
+.puce-exo:is(.oui,.moyen,.non) .note-score{background:#fff}
+.puce-exo:is(.oui,.moyen,.non):hover{border-color:var(--blue)}
 .legende-som{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--sand);font-size:14px;color:var(--grey)}
 .legende-som span{display:inline-flex;align-items:center;gap:6px}
 .legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--cream)}
@@ -517,7 +525,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab a:hover{text-decoration:underline}
 .note-score{display:inline-block;padding:3px 12px;border-radius:999px;font:700 15px/1.4 var(--sans);white-space:nowrap}
 .note-score.oui{background:var(--vert-pale);color:var(--ok)}
-.note-score.moyen{background:#FFF3BF;color:#6B5200}
+.note-score.moyen{background:var(--jaune-pale);color:var(--jaune-texte)}
 .note-score.non,.compte-onglet.rouge{background:var(--rose);color:var(--red)}
 .note-score.gris{background:var(--sand);color:var(--grey)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}

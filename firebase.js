@@ -59,8 +59,12 @@ export const erreur = e => {
 
 // Nom de la page d'exercices (pour les tableaux de résultats), dans la langue du site.
 const PAGES = {
-  presente: ['Le présent', 'El presente'],
-  conjugacion: ['Conjugaison', 'Conjugación'], 'conjugacion-avanzada': ['Conjugaison avancée', 'Conjugación avanzada'],
+  presente: ['Le présent', 'El presente'], 'preterito-perfecto': ['Le passé composé', 'El pretérito perfecto'],
+  indefinido: ['Le passé simple', 'El pretérito indefinido'], imperfecto: ["L'imparfait", 'El pretérito imperfecto'],
+  futuro: ['Le futur', 'El futuro'], imperativo: ["L'impératif", 'El imperativo'], condicional: ['Le conditionnel', 'El condicional'],
+  'subjuntivo-presente': ['Le subjonctif présent', 'El presente de subjuntivo'],
+  'subjuntivo-imperfecto': ['Le subjonctif imparfait', 'El imperfecto de subjuntivo'],
+  'tiempos-compuestos': ['Les temps composés', 'Los tiempos compuestos'],
   gramatica: ['Grammaire', 'Gramática'], 'gramatica-avanzada': ['Grammaire avancée', 'Gramática avanzada'],
   pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
   familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], numeros: ['Los números'], saludos: ['Los saludos'],

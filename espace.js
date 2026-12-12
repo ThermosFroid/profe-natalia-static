@@ -8,7 +8,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=01ac957a';
+} from './firebase.js?v=62824b98';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -174,9 +174,11 @@ function majSommaire(){
     let f = 0;
     puces.forEach(a => {
       a.querySelector('.note-score')?.remove();
+      a.classList.remove('oui', 'moyen', 'non');
       const r = meilleurs[cle(a)];
       a.querySelector('.sr-only')?.remove();
-      if(r){ f++; a.insertAdjacentHTML('beforeend', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total)); }
+      if(r){ f++; a.insertAdjacentHTML('beforeend', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total));
+        a.classList.add(a.querySelector('.note-score').classList[1]); }  // toute la pastille à la couleur du score
     });
     etape.querySelector('.etape-compte').textContent = fait(f, puces.length);
     total += puces.length; faits += f;
