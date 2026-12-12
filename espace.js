@@ -8,7 +8,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=078723ba';
+} from './firebase.js?v=e4351e08';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');

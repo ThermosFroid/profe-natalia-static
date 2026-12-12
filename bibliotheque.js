@@ -23,11 +23,11 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=63236288';
+import { quandPret } from './espace.js?v=0c9262cb';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
   query, where
-} from './firebase.js?v=078723ba';
+} from './firebase.js?v=e4351e08';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -78,6 +78,7 @@ function dire(el, t, ok){ el.textContent = t.replace(/\.\.$/, '.'); el.className
 
 // Couverture : la photo si elle existe, sinon un aplat de couleur avec le titre
 function couv1(l, cls = '', image = l.miniature){
+  if(image && !/^data:image\/(jpeg|png|webp);base64,/.test(image)) image = '';  // seulement une image intégrée, jamais une adresse externe
   return image ? `<div class="couv ${cls}"><img src="${esc(image)}" alt=""></div>`
     : `<div class="couv ${couleur(l.id || '')} ${cls}" aria-hidden="true">${esc(l.titre)}</div>`;
 }
@@ -164,8 +165,10 @@ async function charger(debut = false){
       eleves = e.map(x => ({email: x.id, nom: x.nom, actif: x.actif})).sort((a, b) => a.nom.localeCompare(b.nom));
       $('#f-eleve').innerHTML = `<option value="">${T('Tous les élèves', 'Todos los estudiantes')}</option>`
         + eleves.map(x => `<option value="${esc(x.email)}">${esc(x.nom)}</option>`).join('');
-      // Arrivée depuis la page Administration (lien « Livres ») : bibliotheque.html?eleve=…#prets
-      const venue = new URLSearchParams(location.search).get('eleve');
+      // Arrivée depuis la page Administration (lien « Livres ») : l'élève choisi est dans le stockage de session
+      // (pas dans l'adresse, comptée par Umami), lu une seule fois
+      let venue = null;
+      try { venue = sessionStorage.getItem('pn-biblio-eleve'); sessionStorage.removeItem('pn-biblio-eleve'); } catch(err){}
       if(venue && eleves.some(x => x.email === venue)){ $('#f-eleve').value = venue; $('#f-prets').value = 'tous'; }
       onglet(venue ? 'prets' : location.hash.slice(1));
     }

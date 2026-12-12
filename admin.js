@@ -6,11 +6,11 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=63236288';
+import { quandPret } from './espace.js?v=0c9262cb';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
-} from './firebase.js?v=078723ba';
+} from './firebase.js?v=e4351e08';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
@@ -85,7 +85,7 @@ function afficherEleves(){
   filtre.innerHTML = `<option value="">${T('Les 50 derniers, toute la liste', 'Los últimos 50, toda la lista')}</option>`
     + eleves.map(e => `<option value="${esc(e.email)}">${esc(e.nom)}</option>`).join('');
   filtre.value = choisie;
-  if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez votre première élève ci-dessus.', 'Todavía no hay nadie en la lista: agrega tu primer alumno arriba.')}</p></div>`; return; }
+  if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez vos élèves ci-dessus.', 'Todavía no hay nadie en la lista: agrega a tus estudiantes arriba.')}</p></div>`; return; }
   zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
       <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
     </tr></thead><tbody>${eleves.map(e => `<tr data-email="${esc(e.email)}">
@@ -93,7 +93,7 @@ function afficherEleves(){
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
       <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
-        <a class="btn b petit" href="bibliotheque.html?eleve=${encodeURIComponent(e.email)}#prets">${T('Livres', 'Libros')}</a></div></td>
+        <a class="btn b petit" href="bibliotheque.html#prets" data-livres>${T('Livres', 'Libros')}</a></div></td>
       <td class="gestion"><div class="actions">
         <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
         <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
@@ -102,6 +102,11 @@ function afficherEleves(){
       </div></td></tr>`).join('')}</tbody></table></div>
     <p class="acces-msg" aria-live="polite"></p>`;
   zone.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => action(b.dataset.a, b.closest('tr').dataset.email)));
+  // « Livres » : l'élève choisi passe à la page Bibliothèque par le stockage de session, jamais dans l'adresse
+  // (l'adresse des pages est comptée par Umami : aucune adresse e-mail ne doit y figurer)
+  zone.querySelectorAll('a[data-livres]').forEach(a => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('pn-biblio-eleve', a.closest('tr').dataset.email); } catch(err){}
+  }));
 }
 
 // Renommer : le nom devient un champ de saisie dans la ligne, avec Enregistrer / Annuler.
@@ -135,12 +140,15 @@ function renommer(e){
 }
 
 // Crée le compte s'il n'existe pas encore, puis envoie l'e-mail pour choisir le mot de passe.
+// Renvoie true si le compte vient d'être créé, false s'il existait déjà.
 async function inviter(email, langue){
+  let nouveau = true;
   try { await createUserWithEmailAndPassword(second, email, motDePasseAleatoire()); }
-  catch(err){ if(err.code !== 'auth/email-already-in-use') throw err; }
+  catch(err){ if(err.code !== 'auth/email-already-in-use') throw err; nouveau = false; }
   finally { if(second.currentUser) await signOut(second); }
   second.languageCode = langue;
   await sendPasswordResetEmail(second, email, {url: lienEspace(langue)});
+  return nouveau;
 }
 
 async function ajouter(e){
@@ -151,8 +159,12 @@ async function ajouter(e){
   btn.disabled = true; dire(msg, T('Ajout en cours…', 'Agregando…'), true);
   try {
     await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, ajoute: serverTimestamp()});
-    await inviter(email, langue);
-    dire(msg, T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`), true);
+    const nouveau = await inviter(email, langue);
+    if(nouveau) dire(msg, T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`), true);
+    // Un compte de connexion existait déjà pour cette adresse : normal pour un ancien élève, suspect sinon
+    // (n'importe qui peut créer un compte à l'avance avec l'adresse d'un futur élève, voir firestore.rules).
+    else dire(msg, T(`${nom} est ajouté, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
+      `${nom} fue agregado, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`));
     f.reset(); f.langue.value = ES ? 'es' : 'fr';
   } catch(err){ dire(msg, erreur(err)); }
   btn.disabled = false;

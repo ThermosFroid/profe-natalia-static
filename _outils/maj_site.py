@@ -111,8 +111,14 @@ NOINDEX = '<meta name="robots" content="noindex">'
 CONTENU = '_prive/contenu'
 
 # Mesure d'audience Umami (sans cookie). data-domains : rien n'est compté en local.
+# data-exclude-search / data-exclude-hash : Umami ne garde que le chemin de la page, jamais ce qui suit « ? » ou « # »
+# (aucune donnée personnelle ne doit pouvoir partir chez Umami par l'adresse).
 UMAMI = ('<script defer src="https://cloud.umami.is/script.js" '
-         'data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr"></script>')
+         'data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" '
+         'data-exclude-search="true" data-exclude-hash="true"></script>')
+# Adresse de la page d'origine envoyée aux autres sites : seulement le domaine (c'est aussi le choix par défaut
+# des navigateurs, l'écrire le garantit).
+REFERRER = '<meta name="referrer" content="strict-origin-when-cross-origin">'
 
 
 def langue(chemin):
@@ -252,7 +258,8 @@ def partage(chemin, h):
                      for l in LANGUES if l != lang and alternates)
     robots = NOINDEX + '\n' if non_indexee(chemin, h) else ''
     return f'''<!-- partage -->
-{robots}<link rel="canonical" href="{url}">
+{robots}{REFERRER}
+<link rel="canonical" href="{url}">
 {alternates}<meta property="og:type" content="website">
 <meta property="og:site_name" content="Profe Natalia">
 <meta property="og:locale" content="{t['locale']}">

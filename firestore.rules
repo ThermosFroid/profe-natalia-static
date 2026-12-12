@@ -49,6 +49,8 @@ service cloud.firestore {
     function texte(d, champ, max) { return !(champ in d) || (d[champ] is string && d[champ].size() <= max); }
     function oui_non(d, champ) { return !(champ in d) || d[champ] is bool; }
     function dateOuVide(d, champ) { return !(champ in d) || d[champ] is timestamp; }
+    // Image de couverture : vide, ou une image intégrée (data:image/…;base64), jamais une adresse vers un autre site
+    function image(v) { return v == '' || v.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'); }
 
     // Un livre : seul le titre est obligatoire ; chaque champ a son type et une taille maximale
     function livreValide(d) {
@@ -58,6 +60,7 @@ service cloud.firestore {
         && d.exemplaires is int && d.exemplaires >= 1 && d.exemplaires <= 50
         && texte(d, 'auteur', 200) && texte(d, 'isbn', 20) && texte(d, 'type', 20) && texte(d, 'age', 40)
         && texte(d, 'niveau', 2) && texte(d, 'pays', 60) && texte(d, 'resume', 4000) && texte(d, 'miniature', 20000)
+        && (!('miniature' in d) || image(d.miniature))
         && (!('pages' in d) || d.pages == null || (d.pages is int && d.pages >= 1 && d.pages <= 5000))
         && oui_non(d, 'bilingue') && oui_non(d, 'couverture') && dateOuVide(d, 'ajoute') && dateOuVide(d, 'modifie')
         && (!('disponibles' in d) || (d.disponibles is int && d.disponibles >= 0 && d.disponibles <= 50))
@@ -84,7 +87,8 @@ service cloud.firestore {
       allow delete: if admin();
       allow create, update: if admin()
         && request.resource.data.keys().hasOnly(['image'])
-        && request.resource.data.image is string && request.resource.data.image.size() <= 700000;
+        && request.resource.data.image is string && request.resource.data.image.size() <= 700000
+        && image(request.resource.data.image);
     }
 
     match /prets/{id} {
@@ -118,6 +122,9 @@ service cloud.firestore {
         && request.resource.data.total > 0 && request.resource.data.total <= 100
         && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.total
         && request.resource.data.page is string && request.resource.data.page.size() <= 60
+        && request.resource.data.page.matches('[a-z0-9-]+')
+        && request.resource.data.cle is string && request.resource.data.cle.size() <= 60
+        && request.resource.data.langue in ['fr', 'es']
         && request.resource.data.titre is string && request.resource.data.titre.size() <= 300
         && request.resource.data.erreurs is list && request.resource.data.erreurs.size() <= 50;
       allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);

@@ -46,8 +46,10 @@ export const erreur = e => {
   if(c === 'auth/too-many-requests') return T('Trop d\'essais. Réessayez dans quelques minutes.', 'Demasiados intentos. Vuelve a intentarlo en unos minutos.');
   if(c === 'auth/network-request-failed' || c === 'unavailable') return T('Pas de connexion à Internet ?', '¿Sin conexión a Internet?');
   if(c === 'permission-denied') return T('Accès refusé.', 'Acceso denegado.');
-  if(!c) console.error(e);
-  return T('Une erreur est survenue', 'Ocurrió un error') + (c ? ` (${c}).` : e && e.message ? ` : ${e.message}` : '.');
+  // Autre erreur : un message simple pour l'utilisateur, le détail technique seulement dans la console du navigateur
+  console.error(e);
+  return T('Une erreur est survenue. Réessayez, et si cela continue, écrivez à contact@profenatalia.fr.',
+    'Ocurrió un error. Vuelve a intentarlo y, si continúa, escribe a contact@profenatalia.fr.');
 };
 
 // Nom de la page d'exercices (pour les tableaux de résultats), dans la langue du site.
