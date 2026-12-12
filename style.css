@@ -167,6 +167,57 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .kids>div{flex:1 1 380px}
 .card .pill{align-self:flex-start}
 
+/* Liens du bas des pages d'exercices (« ← Tous les exercices · Suite → ») */
+.liens-fin{margin-top:16px}
+/* Texte lu seulement par les lecteurs d'écran */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Pages de conjugaison (une par temps, presente.html…) : sommaire en étapes numérotées. Chaque exercice est une
+   pastille qui mène à son ancre ; espace.js y ajoute le score déjà obtenu, le compteur de l'étape et la progression. */
+.sommaire-conj{background:#fff;border-radius:16px;padding:28px}
+.som-tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-bottom:20px;border-bottom:1px solid var(--sand)}
+.som-tete h2{margin:0 0 6px;font-size:26px}
+.som-tete p{margin:0;max-width:600px}
+.som-progres{display:flex;flex-direction:column;gap:6px;flex:0 1 240px;font-weight:700;color:var(--navy);font-size:15px}
+.som-progres[hidden]{display:none}
+.som-progres .barre{height:10px;border-radius:999px;background:var(--sky);overflow:hidden}
+.som-progres .barre i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px}
+.etapes{list-style:none;margin:0;padding:0}
+.etape{display:grid;grid-template-columns:44px 1fr;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--sand)}
+.etape:last-child{border-bottom:0;padding-bottom:4px}
+.etape-num{grid-row:span 3;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 19px/1 var(--serif)}
+.etape h3{margin:0;font-size:21px}
+.etape-compte{font:600 14px/1.4 var(--sans);color:var(--grey);margin-left:8px;white-space:nowrap}
+.etape > p{margin:2px 0 12px}
+.etape .exemple{font-weight:700;color:var(--blue);white-space:nowrap}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce-exo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--sky);background:var(--cream);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
+.puce-exo small{display:block;font-weight:400;font-size:13px;color:var(--grey)}
+.puce-exo:hover{border-color:var(--blue);background:#fff}
+.puce-exo .note-score,.legende-som .note-score{font-size:12px;padding:1px 8px}
+.legende-som{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--sand);font-size:14px;color:var(--grey)}
+.legende-som span{display:inline-flex;align-items:center;gap:6px}
+.legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--cream)}
+.sommaire-conj + .exlist{margin-top:48px}
+.sommaire-conj + .exlist .exblock{scroll-margin-top:20px}
+/* Aide-mémoire de la conjugaison, fermé par défaut : partie irrégulière en rouge, terminaison régulière en bleu */
+.aide-conj{background:#fff;border-radius:12px;padding:2px 16px 10px}
+.aide-conj summary{cursor:pointer;font-weight:700;color:var(--blue);padding:8px 0;line-height:24px}  /* cible de 40 px */
+.aide-conj table{border-collapse:collapse;margin-top:8px}
+.aide-conj caption{text-align:left;font-weight:700;color:var(--navy)}
+.aide-conj td{padding:3px 14px 3px 0}
+.aide-conj td:first-child{color:var(--grey)}
+.aide-conj b{color:var(--red)}
+.aide-conj strong{color:var(--blue)}
+.aide-conj p{margin:8px 0 0;font-size:14px}
+.retour-som{display:inline-block;padding:9px 0;font-size:15px}  /* cible de 40 px */
+@media(max-width:560px){
+  .sommaire-conj{padding:20px 16px}
+  .etape{grid-template-columns:1fr}
+  .etape-num{grid-row:auto;width:32px;height:32px;font-size:16px}
+  .puce-exo{flex:1 1 calc(50% - 4px)}
+}
+
 /* Sous-menu */
 .has-sub{position:relative;display:flex;align-items:center}
 .sub-btn{background:none;border:0;color:#fff;cursor:pointer;min-width:32px;min-height:44px;padding:0 4px;font-size:14px;opacity:.85}

@@ -8,7 +8,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=941f48f5';
+} from './firebase.js?v=01ac957a';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -144,6 +144,46 @@ async function ouvrir(){
   // Lien vers un exercice précis (#serestar…) : on y va maintenant qu'il est affiché.
   const cible = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if(cible) cible.scrollIntoView();
+  sommaire();
+}
+
+// Sommaire d'une page de conjugaison (.sommaire-conj) : chaque pastille mène à un exercice (#ancre).
+// On y affiche le meilleur score déjà obtenu, le nombre d'exercices faits par étape et sur toute la page.
+const meilleurs = Object.create(null);  // clé d'exercice → meilleur résultat (sans prototype : la clé vient de la base)
+const garde = r => { const m = meilleurs[r.cle]; if(!m || r.score / r.total > m.score / m.total) meilleurs[r.cle] = r; };
+async function sommaire(){
+  if(!document.querySelector('.sommaire-conj')) return;
+  try {
+    // Seulement les résultats de cette page : moins de lectures (quota de la formule Spark).
+    const snap = await getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid), where('page', '==', PAGE)));
+    snap.forEach(d => garde(d.data()));
+  } catch(err){ console.error(err); }
+  majSommaire();
+}
+function majSommaire(){
+  const nav = document.querySelector('.sommaire-conj');
+  if(!nav) return;
+  const cle = a => document.querySelector(`${a.getAttribute('href')} [data-exo]`)?.dataset.exo;
+  const fait = (f, n) => T(`${f} sur ${n} ${f > 1 ? 'faits' : 'fait'}`, `${f} de ${n} ${f === 1 ? 'hecho' : 'hechos'}`);
+  let total = 0, faits = 0;
+  nav.querySelectorAll('.etape').forEach(etape => {
+    const puces = [...etape.querySelectorAll('a.puce-exo')];
+    let f = 0;
+    puces.forEach(a => {
+      a.querySelector('.note-score')?.remove();
+      const r = meilleurs[cle(a)];
+      a.querySelector('.sr-only')?.remove();
+      if(r){ f++; a.insertAdjacentHTML('beforeend', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total)); }
+    });
+    etape.querySelector('.etape-compte').textContent = fait(f, puces.length);
+    total += puces.length; faits += f;
+  });
+  const p = nav.querySelector('.som-progres');
+  p.querySelector('.som-progres-txt').textContent = T(
+    `${faits} ${faits > 1 ? 'exercices faits' : 'exercice fait'} sur ${total}`,
+    `${faits} de ${total} ${faits === 1 ? 'ejercicio hecho' : 'ejercicios hechos'}`);
+  p.querySelector('.barre i').style.width = Math.round(faits / total * 100) + '%';
+  p.hidden = false;
 }
 
 // Titre de l'exercice : le premier titre h2 au-dessus de la zone de l'exercice.
@@ -168,7 +208,8 @@ window.suivi = {
         return o;
       }),
       date: serverTimestamp()
-    }).catch(err => console.error('Résultat non enregistré', err));
+    }).then(() => { garde({cle: String(r.cle || ''), score: Math.max(0, Math.round(r.score)), total: Math.round(r.total)}); majSommaire(); })
+      .catch(err => console.error('Résultat non enregistré', err));
   }
 };
 

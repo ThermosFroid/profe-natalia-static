@@ -23,11 +23,11 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=1c6af055';
+import { quandPret } from './espace.js?v=0e029e90';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
   query, where, NOTIFICATION
-} from './firebase.js?v=941f48f5';
+} from './firebase.js?v=01ac957a';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

@@ -59,6 +59,7 @@ export const erreur = e => {
 
 // Nom de la page d'exercices (pour les tableaux de résultats), dans la langue du site.
 const PAGES = {
+  presente: ['Le présent', 'El presente'],
   conjugacion: ['Conjugaison', 'Conjugación'], 'conjugacion-avanzada': ['Conjugaison avancée', 'Conjugación avanzada'],
   gramatica: ['Grammaire', 'Gramática'], 'gramatica-avanzada': ['Grammaire avancée', 'Gramática avanzada'],
   pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
@@ -70,6 +71,7 @@ export const nomPage = p => { const n = PAGES[p]; return n ? (ES && n[1] ? n[1] 
 
 // Score sous forme de pastille : verte si tout est juste, jaune à partir de la moitié, rouge en dessous.
 export const pastille = (score, total) => {
+  score = Number(score) || 0; total = Number(total) || 1;  // des nombres seulement : le résultat est inséré en HTML
   const c = score === total ? 'oui' : score / total >= .5 ? 'moyen' : 'non';
   return `<span class="note-score ${c}">${score}/${total}</span>`;
 };

@@ -6,11 +6,11 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=1c6af055';
+import { quandPret } from './espace.js?v=0e029e90';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
-} from './firebase.js?v=941f48f5';
+} from './firebase.js?v=01ac957a';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
