@@ -138,7 +138,8 @@ async function notifier(id, action){
 // =====================================================================================================
 // Vue des élèves
 // =====================================================================================================
-let choix = {d: 45, f: 'visio'}, semaineE = null, premiere = null, derniere = null, demandeEnCours = null, annulation = null;
+// Par défaut : 1 h en visio
+let choix = {d: 60, f: 'visio'}, semaineE = null, premiere = null, derniere = null, demandeEnCours = null, annulation = null;
 let dessinerOngletsE = () => {};
 
 async function monterEleve(){
