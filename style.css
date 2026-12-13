@@ -3,14 +3,15 @@
 @font-face{font-family:'Nunito Sans';src:url(assets/polices/nunito-sans.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Caveat';src:url(assets/polices/caveat.woff2) format('woff2');font-weight:700;font-display:swap}
 
-/* --cream : fond de page, une teinte très pâle du jaune du drapeau (11 % de --yel dans du blanc) ; le jaune vif reste réservé aux boutons et accents */
-:root{color-scheme:light;--navy:#22304A;--blue:#3465A4;--yel:#FFD428;--red:#BF2E00;--cream:#FFFAE7;--ink:#333A43;--grey:#5A626B;--sky:#DCE7EC;--sand:#E4DFD2;--ok:#127622;
+/* --fond : fond de page, une teinte très pâle du jaune du drapeau (11 % de --yel dans du blanc) ; le jaune vif reste réservé aux boutons et accents.
+   --surface : petites surfaces claires posées sur du blanc (survols, cases, bulles, bouton ×), gris-bleu tiré de --sky */
+:root{color-scheme:light;--navy:#22304A;--blue:#3465A4;--yel:#FFD428;--red:#BF2E00;--fond:#FFFAE7;--surface:#F1F5F7;--ink:#333A43;--grey:#5A626B;--sky:#DCE7EC;--sand:#E4DFD2;--ok:#127622;
 --rose:#F8E4DD;--vert-pale:#E6F2E8;--jaune-pale:#FFF3BF;--jaune-texte:#6B5200;
 --serif:'Fraunces',Georgia,serif;--sans:'Nunito Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--fond);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
 /* Pied de page toujours en bas de l'écran, même sur une page courte */
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto}
@@ -105,7 +106,7 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .opt.good{background:var(--ok);opacity:1}
 .opt.bad{background:var(--red);opacity:1}
 .fill{display:flex;flex-wrap:wrap;gap:10px}
-.fill input{flex:1 1 200px;min-height:52px;padding:0 14px;font:18px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.fill input{flex:1 1 200px;min-height:52px;padding:0 14px;font:18px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .acc{display:flex;flex-wrap:wrap;gap:6px}
 .acc button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:700 18px var(--sans);cursor:pointer}
 .fb{display:none;padding:14px 16px;border-radius:10px}
@@ -198,7 +199,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .etape > p{margin:2px 0 12px}
 .etape .exemple{font-weight:700;color:var(--blue);white-space:nowrap}
 .puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce-exo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--sky);background:var(--cream);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
+.puce-exo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--sky);background:var(--surface);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
 .puce-exo small{display:block;font-weight:400;font-size:13px;color:var(--grey)}
 .puce-exo:hover{border-color:var(--blue);background:#fff}
 /* Exercice qui regroupe les verbes essentiels réguliers à ce temps : bord en tirets */
@@ -212,7 +213,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .puce-exo:is(.oui,.moyen,.non):hover{border-color:var(--blue)}
 .legende-som{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--sand);font-size:14px;color:var(--grey)}
 .legende-som span{display:inline-flex;align-items:center;gap:6px}
-.legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--cream)}
+.legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--surface)}
 .sommaire-conj + .exlist{margin-top:48px}
 /* Un exercice en grille : le titre (.ex-tete) en haut à gauche ; dessous, la consigne et l'aide-mémoire (.ex-side)
    à gauche et la carte de l'exercice à droite, qui garde sa hauteur quand on ouvre l'aide-mémoire ;
@@ -236,7 +237,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .aide-conj summary::-webkit-details-marker{display:none}
 .aide-conj summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 .aide-conj[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.aide-conj summary:hover{background:var(--cream)}
+.aide-conj summary:hover{background:var(--surface)}
 .aide-conj[open] summary{border-radius:12px 12px 0 0}
 .aide-conj[open] > :not(summary){margin-inline:16px}
 .aide-conj[open] > :last-child{margin-bottom:14px}
@@ -264,7 +265,9 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .has-sub.open .submenu{display:block}
 @media(hover:hover){.has-sub:hover .submenu{display:block}}
 .submenu a{display:block;color:var(--navy);opacity:1;padding:10px 12px;border-radius:6px;font-weight:700;box-shadow:none}
-.submenu a:hover,.submenu a[aria-current=page]{background:var(--cream);color:var(--blue);box-shadow:none}
+/* Sous-menu : la ligne survolée prend un fond gris-bleu, la page en cours est écrite en bleu, sans fond */
+.submenu a:hover{background:var(--surface);color:var(--navy);box-shadow:none}
+.submenu a[aria-current=page]{color:var(--blue);box-shadow:none}
 .submenu small{display:block;font-weight:400;color:var(--grey);font-size:13px}
 /* Dernière ligne du sous-menu de l'espace : « Se déconnecter », sous un trait, avec une petite icône */
 .submenu .sortir{display:flex;align-items:center;gap:8px;border-top:1px solid var(--sand);margin-top:6px;padding-top:12px;border-radius:0 0 6px 6px}
@@ -275,7 +278,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
 .pic{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:#fff;border:2px dashed var(--sand);border-radius:12px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
 .pic svg{width:min(100%,110px);aspect-ratio:1}
-.pic .slot{min-height:36px;display:flex;align-items:center;justify-content:center;width:100%;border-radius:8px;background:var(--cream);color:var(--grey);font-weight:700}
+.pic .slot{min-height:36px;display:flex;align-items:center;justify-content:center;width:100%;border-radius:8px;background:var(--surface);color:var(--grey);font-weight:700}
 .pic.over{border-color:var(--blue);background:#F0F5FB}
 .pic.done{border:2px solid var(--ok);cursor:default}
 .pic.done .slot{background:var(--vert-pale);color:var(--ok)}
@@ -312,7 +315,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .say{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
 #nscore{font-weight:700;color:#C9D0DB;font-size:15px}
 .grid{flex:2 1 420px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px;background:#fff;border-radius:12px}
-.cell{aspect-ratio:1/.8;border:0;border-radius:10px;background:var(--cream);color:var(--navy);font:700 clamp(24px,3.4vw,34px) var(--serif);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .15s}
+.cell{aspect-ratio:1/.8;border:0;border-radius:10px;background:var(--surface);color:var(--navy);font:700 clamp(24px,3.4vw,34px) var(--serif);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .15s}
 .cell:hover:not(:disabled){background:var(--sky)}
 .cell:nth-child(3n+1){box-shadow:inset 0 -4px 0 var(--yel)}
 .cell:nth-child(3n+2){box-shadow:inset 0 -4px 0 var(--blue)}
@@ -364,7 +367,7 @@ html:not(.connecte) .excards a.card:not(:hover) h3{color:var(--grey)}
 .msg.bad .lead{color:var(--red)}
 
 /* Frases en el restaurante */
-.bubble-q{background:var(--cream);border-radius:14px 14px 14px 4px;padding:18px 22px;align-self:flex-start;max-width:100%}
+.bubble-q{background:var(--surface);border-radius:14px 14px 14px 4px;padding:18px 22px;align-self:flex-start;max-width:100%}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .whobtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:0;border-radius:10px;font:700 19px var(--serif);cursor:pointer;transition:filter .15s}
 .whobtn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -373,7 +376,7 @@ html:not(.connecte) .excards a.card:not(:hover) h3{color:var(--grey)}
 .whobtn:hover{filter:brightness(1.08)}
 .whobtn.ok{background:var(--ok);color:#fff}
 .whobtn.no{animation:shake .4s}
-.line{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--cream);border:2px dashed var(--sand)}
+.line{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--surface);border:2px dashed var(--sand)}
 .line.empty::before{content:"Votre phrase apparaîtra ici";color:var(--grey);font-size:15px;padding-left:6px}
 html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .line.done{background:var(--vert-pale);border-color:var(--ok)}
@@ -393,13 +396,13 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 #dialogo-opts{display:flex;flex-direction:column;gap:8px}
 #dialogo-opts .opt{text-align:left;padding:10px 16px;font-family:var(--serif)}
 @media(prefers-reduced-motion:reduce){.whobtn.no,.line.no{animation:none}}
-.card .msg.info{background:var(--cream)}
+.card .msg.info{background:var(--surface)}
 
 /* Sous-menu : une entrée par catégorie */
 .submenu{min-width:min(300px,92vw)}
 .exblock.wide .ex{flex-basis:100%}
 .submenu{left:auto;right:0;transform:none}
-.kidsband{background:#fff}.kidsband .card{background:var(--cream);box-shadow:none}
+.kidsband{background:#fff}.kidsband .card{background:var(--surface);box-shadow:none}
 
 /* Bouton haut-parleur (voz.btn dans nav.js) */
 .voz{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#E3ECF7;color:var(--blue);cursor:pointer;transition:background .15s}
@@ -517,7 +520,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .acces-card .eyebrow{margin-bottom:0}
 .acces-card .btn{align-self:flex-start}
 .login label,.ajout label,.filtre,.fenetre label:not(.btn){display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
 /* Lien « pour aller plus loin » en fin de section ou de page (Tout savoir sur les cours →, ← Tous les exercices…) */
@@ -542,7 +545,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 /* Message sous un tableau (« Tarif de … enregistré ») : détaché du tableau */
 .tab-wrap + .acces-msg{margin-top:16px}
 .tab{width:100%;border-collapse:collapse;font-size:16px}
-.tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--cream);vertical-align:middle}
+.tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--surface);vertical-align:middle}
 .tab th{padding-block:14px;font:700 15px/1.3 var(--sans);color:#fff;background:var(--navy);border-bottom:0}
 .tab tbody tr:hover{background:#FDFBF7}
 .tab tr:last-child td{border-bottom:0}
@@ -626,7 +629,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .barre-onglets .btn{white-space:nowrap}
 .onglets{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(34,48,74,.12)}
 .onglet{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--navy);font:700 17px/1 var(--sans);cursor:pointer}
-.onglet:hover{background:var(--cream)}
+.onglet:hover{background:var(--surface)}
 .onglet[aria-selected=true]{background:var(--navy);color:#fff}
 /* Compteur d'un onglet. Nunito Sans réserve plus de place au-dessus des lettres qu'en dessous :
    3 px de plus en haut recentrent le texte (mesuré ; 0 sur téléphone, en 12 px) */
@@ -679,7 +682,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .fen-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .fen-tete .eyebrow{margin-bottom:6px}
 .fen-tete h2{font-size:26px}
-.fermer{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--cream);font-size:22px;color:var(--navy);cursor:pointer}
+.fermer{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--surface);font-size:22px;color:var(--navy);cursor:pointer}
 .fenetre .champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fenetre .large{grid-column:1/-1}
 .fenetre label small,.etiquette-champ small{font-weight:400;color:var(--grey)}
@@ -689,7 +692,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .boutons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .couv-choix{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
 .couv-choix .actions{flex-direction:column;align-items:flex-start;gap:8px}
-.pret-livre{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--cream)}
+.pret-livre{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--surface)}
 .pret-livre .couv{width:64px;font-size:9px;padding:5px}
 .pret-livre .muted{display:block;font-size:15px}
 .titre-pret{font:700 18px var(--serif);color:var(--navy)}
@@ -708,7 +711,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .fiche .actions{align-items:flex-start;margin-top:6px}
 .statut-fiche{margin-top:4px;font-size:15px;color:var(--grey)}
 .statut-fiche .page{display:block;margin-top:2px}
-.fiche-bloc{margin-top:20px;padding-top:16px;border-top:2px solid var(--cream)}
+.fiche-bloc{margin-top:20px;padding-top:16px;border-top:2px solid var(--surface)}
 .fiche-bloc h3{font:700 15px var(--sans);color:var(--navy);margin-bottom:8px}
 .resume{white-space:pre-line}
 .historique{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
@@ -773,7 +776,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 /* Un créneau : libre (bouton), indisponible (grisé), ou un cours de l'élève (bleu marine) */
 .creneau{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 6px;border-radius:8px;border:2px solid var(--sky);background:#fff;color:var(--blue);font:700 15px/1 var(--sans);cursor:pointer;white-space:nowrap}
 .creneau:hover{border-color:var(--blue);background:color-mix(in srgb,var(--sky) 30%,#fff)}
-.creneau.pris{border-color:transparent;background:var(--cream);color:var(--grey);cursor:default;font-weight:400;opacity:.7}
+.creneau.pris{border-color:transparent;background:var(--surface);color:var(--grey);cursor:default;font-weight:400;opacity:.7}
 .creneau.moi{border-color:var(--navy);background:var(--navy);color:#fff;cursor:default;flex-direction:column;gap:2px;padding:4px 6px}
 /* Demande de l'élève pas encore confirmée : le jaune du site */
 .creneau.moi.attente{border-color:var(--yel);background:var(--yel);color:var(--navy)}
@@ -782,7 +785,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .legende{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--grey)}
 .legende span{display:inline-flex;align-items:center;gap:8px}
 .legende i{width:18px;height:18px;border-radius:5px;border:2px solid var(--sky);background:#fff}
-.legende i.pris{border-color:var(--sand);background:var(--cream)}
+.legende i.pris{border-color:var(--sand);background:var(--surface)}
 .legende i.moi{border-color:var(--navy);background:var(--navy)}
 /* Cartes des prochains cours de l'élève */
 .prochains{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
@@ -793,14 +796,14 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .carte-cours .actions{margin-top:2px}
 .carte-cours .note{font-size:14px}
 /* Résumé du cours dans la fenêtre de demande */
-.resume-cours{padding:14px 16px;border-radius:8px;background:var(--cream);display:flex;flex-direction:column;gap:2px}
+.resume-cours{padding:14px 16px;border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
 .resume-cours b{color:var(--navy)}
 .resume-cours .quand{font:700 19px var(--serif);color:var(--navy)}
 /* Disponibilités (vue de l'administratrice) */
 .bloc-dispo{margin-top:24px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .bloc-dispo h3{font-size:22px}
 .plages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.plages li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:2px solid var(--cream)}
+.plages li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:2px solid var(--surface)}
 .plages li:first-child{border-top:0}
 .plages .j{font:700 17px var(--serif);color:var(--navy)}
 .plages .h{display:flex;flex-wrap:wrap;gap:6px}
@@ -812,7 +815,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .plages button.etiq:hover{background:color-mix(in srgb,var(--sky) 60%,var(--blue))}
 .reglages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .reglages label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.reglages select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:var(--cream);color:var(--ink)}
+.reglages select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .conflit{font-size:14px;color:var(--red);font-weight:700}
 
 /* Agenda de la prof : un bloc par cours, demande ou indisponibilité */
@@ -841,14 +844,14 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .g-heures span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--grey)}
 /* Une colonne par jour : trait plein à chaque heure, trait clair à la demi-heure */
 .g-col{position:relative;border-left:1px solid var(--sand);cursor:cell;
-  background:repeating-linear-gradient(to bottom,var(--sand) 0 1px,transparent 1px 30px,var(--cream) 30px 31px,transparent 31px 60px)}
-.g-col.ferme{cursor:default;background-color:var(--cream)}
+  background:repeating-linear-gradient(to bottom,var(--sand) 0 1px,transparent 1px 30px,var(--surface) 30px 31px,transparent 31px 60px)}
+.g-col.ferme{cursor:default;background-color:var(--surface)}
 .g-ferme{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;color:var(--grey)}
 /* Plage proposée aux élèves : fond bleu ciel pâle */
 .g-dispo{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--sky) 55%,transparent);pointer-events:none}
 .g-dispo small{position:absolute;right:4px;bottom:2px;font-size:11px;color:var(--grey)}
 /* Ce qui est passé : voilé ; l'heure actuelle : un trait rouge */
-.g-passe{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--cream) 65%,transparent);z-index:1;pointer-events:none}
+.g-passe{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--surface) 65%,transparent);z-index:1;pointer-events:none}
 .g-maintenant{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3;pointer-events:none}
 .g-maintenant::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .g-col .evt{position:absolute;left:3px;right:3px;width:auto;min-height:0;padding:2px 6px;font-size:12px;line-height:1.2;overflow:hidden;z-index:2;gap:0}
