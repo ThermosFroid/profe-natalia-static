@@ -947,7 +947,7 @@ html:not(.connecte) header .has-sub .sub-btn,html:not(.connecte) header .has-sub
 html.admin .lib-prof{display:inline}
 
 /* ===== Ouverture des exercices : la prof ouvre les exercices à chaque élève (gestion-exercices.html) ===== */
-/* Petites icônes de trait (cadenas, coche, flèche, loupe, étoile) */
+/* Petites icônes de trait (cadenas, coche, flèche, loupe) */
 .ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* Petite barre de progression : part des exercices ouverts */
 .mini-barre{width:150px;height:6px;margin:6px 0 10px}
@@ -1062,17 +1062,22 @@ html.admin .lib-prof{display:inline}
 .exo-ferme .ico{width:30px;height:30px;color:var(--grey)}
 .exo-ferme p{margin:0}
 .exo-ferme b{display:block;font:700 20px/1.3 var(--serif);color:var(--navy)}
-.nouveautes-zone .wrap{padding-bottom:clamp(28px,4vw,44px)}
-.nouveautes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start;background:#fff;border-radius:16px;padding:22px 24px;border-left:6px solid var(--yel);box-shadow:var(--ombre)}
-.nouveautes .eyebrow{margin-bottom:6px}
-.nouveautes h2{font-size:22px;margin-bottom:6px}
-.nouveautes ul{margin:0;padding-left:20px}
-.nouveautes .etoile{width:44px;height:44px;border-radius:50%;background:var(--jaune-pale);display:grid;place-items:center;color:var(--jaune-texte)}
-.nouveautes .etoile .ico{width:22px;height:22px}
+/* Bandeau des exercices ouverts depuis moins d'une semaine (exercices.html), en haut de la partie Conjugaison :
+   titre, puis une petite carte par page, comme les cartes d'exercices */
+.nouveautes{margin-bottom:clamp(44px,6vw,64px)}
+.nouveautes h2{font-size:24px;margin-bottom:18px}
+.nv-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px 14px}
+.nv-pages a{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:10px;background:#fff;box-shadow:var(--ombre);color:inherit;text-decoration:none}
+.nv-pages a b{font:700 18px/1.25 var(--serif);color:var(--navy)}
+.nv-pages a > span:last-child{font-size:14px;color:var(--grey)}
+.nv-pages .pill{position:absolute;top:-10px;right:14px;padding:3px 10px}
+.nv-pages a:hover b{color:var(--blue)}
+.nouveautes > .muted{margin:14px 0 0}
 .excards a.card{position:relative}
 .excards a.card > .pill{position:absolute;top:-10px;right:14px;padding:3px 10px}
-.excards a.card.ferme{background:rgba(255,255,255,.5);box-shadow:none}
-.excards a.card.ferme:not(:hover) h3{color:var(--grey)}
+/* Carte sans exercice ouvert : grisée et plus cliquable (lien retiré par cartes-exercices.js) */
+.excards a.card.ferme{background:rgba(255,255,255,.5);box-shadow:none;cursor:default}
+.excards a.card.ferme h3{color:var(--grey)}
 .excards .pas-ouvert{margin-top:auto;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--grey)}
 .excards .ouverts{font-size:14px;font-weight:700;color:var(--blue)}
 /* Sommaire des pages de conjugaison : exercice pas encore ouvert, exercice nouveau */

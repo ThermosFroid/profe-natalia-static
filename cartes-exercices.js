@@ -1,6 +1,6 @@
 // Page exercices.html, pour un élève connecté : les cartes suivent les exercices que la prof lui a ouverts
 // (fiche eleves, champ ouverts ; page Gestion des exercices), et un bandeau annonce ceux ouverts depuis moins d'une semaine.
-//   - carte sans exercice ouvert : grisée, « Pas encore ouvert » avec un cadenas (elle mène quand même à la page) ;
+//   - carte sans exercice ouvert : grisée, « Pas encore ouvert » avec un cadenas, et plus cliquable (lien retiré) ;
 //   - carte ouverte en partie : « 3 sur 22 exercices ouverts » ;
 //   - carte avec un exercice ouvert depuis moins d'une semaine : étiquette « Nouveau ».
 // Les visiteurs ne chargent rien de plus : Firebase n'est importé que si le navigateur a noté une connexion (classe connecte,
@@ -12,7 +12,6 @@ if(html.classList.contains('connecte')){
   const SEMAINE = 7 * 24 * 3600e3;
   const L = T(0, 1);  // indice de la langue dans le catalogue : [français, espagnol]
   const CADENAS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-  const ETOILE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>';
 
   // Les cartes du catalogue, retrouvées par leur lien (presente.html, gramatica.html#gustar)
   const cartes = new Map();
@@ -34,6 +33,8 @@ if(html.classList.contains('connecte')){
       const bouton = a.querySelector('.btn.si-connecte');
       if(!o.length){
         a.classList.add('ferme');
+        a.removeAttribute('href');  // plus un lien : rien à faire sur une page sans exercice ouvert
+        a.setAttribute('aria-disabled', 'true');
         bouton?.insertAdjacentHTML('afterend', `<span class="pas-ouvert si-connecte">${CADENAS}${T('Pas encore ouvert', 'Todavía no abierto')}</span>`);
         bouton?.remove();
         return;
@@ -45,25 +46,27 @@ if(html.classList.contains('connecte')){
     if(nouvelles.length) bandeau(nouvelles);
   });
 
-  // Bandeau « ¡Nuevos ejercicios! », sous les onglets : une ligne par page (au plus 5), avec les exercices s'ils sont peu nombreux.
+  // Bandeau « ¡Nuevos ejercicios! », en haut de la partie Conjugaison (sur son fond bleu clair) : un titre, puis une petite
+  // carte par page (au plus 5), avec ses nouveaux exercices s'ils sont peu nombreux (style choisi parmi trois, DECISIONS.md).
   function bandeau(nouvelles){
     const total = nouvelles.reduce((s, [, n]) => s + n.length, 0);
-    const ligne = ([c, n, href]) => {
+    const carte = ([c, n, href]) => {
       const titre = c.titre[L];
-      const detail = n.length > 3 ? T(` : ${n.length} exercices`, `: ${n.length} ejercicios`)
-        : n.length > 1 || n[0].nom[L] !== titre ? T(' : ', ': ') + n.map(x => esc(x.nom[L])).join(', ') : '';
-      return `<li><a href="${esc(href)}">${esc(titre)}</a>${detail}</li>`;
+      const detail = n.length > 3 || (n.length === 1 && n[0].nom[L] === titre)
+        ? T(`${n.length} ${n.length > 1 ? 'exercices' : 'exercice'}`, `${n.length} ${n.length > 1 ? 'ejercicios' : 'ejercicio'}`)
+        : n.map(x => esc(x.nom[L])).join(', ');
+      return `<a href="${esc(href)}"><span class="pill">${T('Nouveau', 'Nuevo')}</span><b>${esc(titre)}</b><span>${detail}</span></a>`;
     };
-    const sec = document.createElement('section');
-    sec.className = 'nouveautes-zone';
-    sec.innerHTML = `<div class="wrap"><div class="nouveautes" role="status"><span class="etoile">${ETOILE}</span><div>
-      <div class="eyebrow">¡Nuevos ejercicios!</div>
+    const reste = nouvelles.length - 5;
+    const sec = document.createElement('div');
+    sec.className = 'nouveautes';
+    sec.setAttribute('role', 'status');
+    sec.innerHTML = `<div class="eyebrow">¡Nuevos ejercicios!</div>
       <h2>${T(`Profe Natalia vous a ouvert ${total > 1 ? `${total} nouveaux exercices` : 'un nouvel exercice'}`,
         `Profe Natalia te abrió ${total > 1 ? `${total} ejercicios nuevos` : 'un ejercicio nuevo'}`)}</h2>
-      <ul>${nouvelles.slice(0, 5).map(ligne).join('')}${nouvelles.length > 5 ? `<li>${T(
-        `et ${nouvelles.length - 5} ${nouvelles.length - 5 > 1 ? 'autres pages' : 'autre page'}, marquées « Nouveau » ci-dessous`,
-        `y ${nouvelles.length - 5} ${nouvelles.length - 5 > 1 ? 'páginas más' : 'página más'}, marcadas «Nuevo» más abajo`)}</li>` : ''}</ul>
-    </div></div></div>`;
-    document.getElementById('conjugaison').before(sec);
+      <div class="nv-pages">${nouvelles.slice(0, 5).map(carte).join('')}</div>
+      ${reste > 0 ? `<p class="muted">${T(`Et ${reste} ${reste > 1 ? 'autres pages' : 'autre page'}, marquées « Nouveau » ci-dessous.`,
+        `Y ${reste} ${reste > 1 ? 'páginas más' : 'página más'}, marcadas «Nuevo» más abajo.`)}</p>` : ''}`;
+    document.querySelector('#conjugaison .wrap').prepend(sec);
   }
 }
