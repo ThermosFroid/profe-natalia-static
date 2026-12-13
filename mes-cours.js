@@ -13,6 +13,8 @@
 //                     f ('visio' ou 'pres'), trajet (30 min bloquées avant et après, en présentiel), statut ('demande',
 //                     'confirme', 'refuse', 'annule'), mot (facultatif), prix (au jour de la demande), quand (début, instant),
 //                     cree, modifie, par ('eleve' ou 'admin'), annulePar ('eleve' ou 'admin', pour un cours annulé)
+//                     Prix : tarif en vigueur (TARIF), ou tarif personnel de l'élève (fiche eleves, champ tarif, voir admin.js),
+//                     ou 0 pour un cours offert par la prof (le premier cours, par exemple).
 //   creneaux/{id}     date, debut, fin (minutes depuis minuit, trajet compris) : le temps pris par un cours confirmé ou demandé,
 //                     ou par une indisponibilité, sans rien d'autre ; même identifiant que le cours ou l'indisponibilité.
 //                     Lu par les élèves pour griser les créneaux pris.
@@ -20,20 +22,21 @@
 // Notification : à chaque demande ou annulation d'un élève, la page appelle le script Google Apps Script (NOTIFICATION),
 // qui vérifie le jeton de connexion et le cours, puis écrit à contact@profenatalia.fr (voir _prive/apps-script/).
 // Les heures sont toujours celles de Paris, même pour un élève connecté depuis un autre pays.
-import { quandPret } from './espace.js?v=93acb5f5';
+import { quandPret } from './espace.js?v=7e12217d';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, writeBatch,
-  Timestamp, NOTIFICATION
-} from './firebase.js?v=62824b98';
+  Timestamp, NOTIFICATION, TARIF, montant
+} from './firebase.js?v=6fb2d929';
 
 const sec = document.getElementById('mes-cours');
-const PRIX = {30: 9, 45: 12, 60: 15}, DEPLACEMENT = 5, TRAJET = 30, PAS = 15;
+const TRAJET = 30, PAS = 15;
 const DUREES = [30, 45, 60];
 const H0 = 7 * 60, H1 = 22 * 60;     // grille de l'agenda : de 7 h à 22 h, 1 px par minute
 const REGLAGES = {plages: {}, fermes: [], delai: 12, semaines: 8};
 const MOBILE = matchMedia('(max-width:720px)');
 
 let moi = null, reglages = {...REGLAGES}, notes = {fermes: {}};
+let monTarif = null;   // vue de l'élève : son tarif personnel, s'il en a un
 let cours = [], creneaux = [], indispos = [], eleves = [];
 
 // --- Dates et heures (toujours celles de Paris) ---
@@ -65,11 +68,18 @@ const hh = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60)
 // « 17 h 30 » en français, « 17:30 » en espagnol
 const heure = m => ES ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
 const horaire = c => `${heure(min(c.h))} – ${heure(min(c.h) + c.d)}`;
-const euros = n => n.toFixed(2).replace('.', ',') + ' €';
-const prix = (d, f) => PRIX[d] + (f === 'pres' ? DEPLACEMENT : 0);
+// Un cours offert (prix 0) s'affiche « Offert »
+const euros = n => n === 0 ? T('Offert', 'Gratis') : n.toFixed(2).replace('.', ',') + ' €';
+// Tarif personnel d'un élève : il vaut tant que sa date de fin (facultative) n'est pas passée à la date du cours
+const tarifCourt = (t, date) => !!t && (!t.fin || date <= t.fin);
+const prixNormal = (d, f) => TARIF[d] + (f === 'pres' ? TARIF.dep : 0);
+const prix = (d, f, t, date) => tarifCourt(t, date) ? t[d] + (f === 'pres' ? t.dep : 0) : prixNormal(d, f);
+// Tarif personnel de l'élève d'un cours : le sien pour un élève, celui de la liste des élèves pour la prof
+const tarifDe = email => moi && !moi.admin ? monTarif : (eleves.find(x => x.email === email) || {}).tarif || null;
+const prixDe = c => prix(c.d, c.f, tarifDe(c.eleve), c.date);
 const duree = d => d === 60 ? '1 h' : d + ' min';
 const format = f => f === 'pres' ? T('en présentiel', 'en persona') : T('en visio', 'en línea');
-const quoi = c => `${duree(c.d)} ${format(c.f)} · ${euros(c.prix ?? prix(c.d, c.f))}`;
+const quoi = c => `${duree(c.d)} ${format(c.f)} · ${euros(c.prix ?? prixDe(c))}`;
 const occupe = c => c.statut === 'confirme' || c.statut === 'demande';
 // Temps pris par un cours, trajet compris
 const bornes = c => [min(c.h) - (c.trajet ? TRAJET : 0), min(c.h) + c.d + (c.trajet ? TRAJET : 0)];
@@ -86,7 +96,7 @@ const fermer = `<button class="fermer" type="button" data-fermer aria-label="${T
 
 // Document d'un cours, prêt à enregistrer (les règles vérifient chaque champ)
 function docCours({eleve, nom, date, h, d, f, trajet, statut, mot, par}){
-  return {eleve, nom, date, h, d, f, trajet: f === 'pres' && !!trajet, statut, mot: mot || '', prix: prix(d, f),
+  return {eleve, nom, date, h, d, f, trajet: f === 'pres' && !!trajet, statut, mot: mot || '', prix: prix(d, f, tarifDe(eleve), date),
     quand: Timestamp.fromMillis(instant(date, min(h))), par};
 }
 const docCreneau = c => { const [debut, fin] = bornes(c); return {date: c.date, debut, fin}; };
@@ -206,14 +216,19 @@ async function chargerEleve(){
     premiere = lundiDe(auj);
     derniere = ajouteJ(premiere, 7 * (Math.max(1, reglages.semaines) - 1));
     if(!semaineE) semaineE = premiere;
-    const [c, o] = await Promise.all([
+    const [c, o, f] = await Promise.all([
       getDocs(query(collection(db, 'cours'), where('eleve', '==', moi.email))),
-      getDocs(query(collection(db, 'creneaux'), where('date', '>=', premiere), where('date', '<=', ajouteJ(derniere, 6))))]);
+      getDocs(query(collection(db, 'creneaux'), where('date', '>=', premiere), where('date', '<=', ajouteJ(derniere, 6)))),
+      getDoc(doc(db, 'eleves', moi.email))]);
     cours = c.docs.map(x => ({id: x.id, ...x.data()}));
+    // Sa fiche : son tarif personnel, s'il en a un (convenu avec la prof, voir admin.js)
+    monTarif = (f.exists() && f.data().tarif) || null;
     creneaux = o.docs.map(x => ({id: x.id, ...x.data()}));
   } catch(err){ $('#prochains').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
-  $('#note-cal').textContent = T(`Un cours se demande au moins ${reglages.delai} heures à l'avance ; le calendrier montre les ${reglages.semaines} semaines à venir. Horaires à l'heure de France. En présentiel, autour de Lyon : 5 € de déplacement en plus.`,
-    `Una clase se pide con al menos ${reglages.delai} horas de anticipación; el calendario muestra las próximas ${reglages.semaines} semanas. Horarios en hora de Francia. En persona, cerca de Lyon: 5 € más por el desplazamiento.`);
+  // Déplacement : celui de son tarif personnel, s'il en a un
+  const dep = tarifCourt(monTarif, maintenant().date) ? monTarif.dep : TARIF.dep, depTxt = montant(dep);
+  $('#note-cal').textContent = T(`Un cours se demande au moins ${reglages.delai} heures à l'avance ; le calendrier montre les ${reglages.semaines} semaines à venir. Horaires à l'heure de France. En présentiel, autour de Lyon : ${dep ? `${depTxt} de déplacement en plus` : 'pas de frais de déplacement'}.`,
+    `Una clase se pide con al menos ${reglages.delai} horas de anticipación; el calendario muestra las próximas ${reglages.semaines} semanas. Horarios en hora de Francia. En persona, cerca de Lyon: ${dep ? `${depTxt} más por el desplazamiento` : 'sin gastos de desplazamiento'}.`);
   afficherProchains();
   afficherChoix();
   afficherHistorique();
@@ -250,7 +265,12 @@ function afficherChoix(){
       const on = String(choix[cle]) === b.dataset.v;
       b.setAttribute('aria-checked', on); b.setAttribute('aria-selected', on);
     });
-  $('#prix-choisi').innerHTML = `${duree(choix.d)} ${format(choix.f)} : <b>${euros(prix(choix.d, choix.f))}</b>`.replace(' :', ES ? ':' : ' :');
+  // Tarif personnel : le prix normal barré, puis le sien, avec « Votre tarif »
+  const auj = maintenant().date, perso = tarifCourt(monTarif, auj);
+  const p = prix(choix.d, choix.f, monTarif, auj), n = prixNormal(choix.d, choix.f);
+  $('#prix-choisi').innerHTML = `${duree(choix.d)} ${format(choix.f)} : `.replace(' :', ES ? ':' : ' :')
+    + (perso && p < n ? `<del><span class="sr-only">${T('Prix normal :', 'Precio normal:')} </span>${euros(n)}</del> <span class="sr-only">${T('votre prix :', 'tu precio:')} </span>` : '')
+    + `<b>${euros(p)}</b>${perso ? `<span class="etiq">${T('Votre tarif', 'Tu tarifa')}</span>` : ''}`;
   afficherSemaine();
 }
 
@@ -376,7 +396,7 @@ function afficherHistorique(){
   const liste = historique(), zone = $('#liste-hist');
   if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Vos cours passés apparaîtront ici.', 'Tus clases pasadas aparecerán aquí.')}</p></div>`; return; }
   zone.innerHTML = `<div class="tab-wrap" style="margin-top:24px"><table class="tab"><thead><tr><th>${T('Date', 'Fecha')}</th><th>${T('Horaire', 'Horario')}</th><th>${T('Cours', 'Clase')}</th><th>${T('Prix', 'Precio')}</th><th>${T('Statut', 'Estado')}</th></tr></thead><tbody>
-    ${liste.map(c => `<tr><td class="date">${esc(dateLongue(c.date))}</td><td>${horaire(c)}</td><td>${duree(c.d)} ${format(c.f)}</td><td>${euros(c.prix ?? prix(c.d, c.f))}</td><td>${pastille(c.statut === 'confirme' ? 'fait' : c.statut)}</td></tr>`).join('')}
+    ${liste.map(c => `<tr><td class="date">${esc(dateLongue(c.date))}</td><td>${horaire(c)}</td><td>${duree(c.d)} ${format(c.f)}</td><td>${euros(c.prix ?? prixDe(c))}</td><td>${pastille(c.statut === 'confirme' ? 'fait' : c.statut)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 
@@ -454,7 +474,7 @@ async function chargerAdmin(debut = false){
     cours = c; indispos = i;
     notes = n.exists() ? {fermes: {}, ...n.data()} : {fermes: {}};
     if(e){
-      eleves = e.filter(x => x.actif).map(x => ({email: x.id, nom: x.nom || x.id})).sort((a, b) => a.nom.localeCompare(b.nom));
+      eleves = e.filter(x => x.actif).map(x => ({email: x.id, nom: x.nom || x.id, tarif: x.tarif || null})).sort((a, b) => a.nom.localeCompare(b.nom));
       $('#a-eleve').innerHTML = eleves.map(x => `<option value="${esc(x.email)}">${esc(x.nom)}</option>`).join('');
     }
   } catch(err){ $('#grille').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
@@ -709,6 +729,9 @@ function ouvrirAjout({date, de, a, cours: c} = {}){
     $('#a-eleve').value = c.eleve; $('#a-duree').value = String(c.d); $('#a-format').value = c.f;
   }
   $('#a-trajet').checked = c ? c.f !== 'pres' || !!c.trajet : true;
+  $('#a-offert').checked = !!c && c.prix === 0;
+  // Un cours modifié garde son élève (son message et son prix lui appartiennent) : pour un autre élève, ajouter un cours
+  $('#a-eleve').disabled = !!c;
   $('#a-pourquoi').value = '';
   $('#f-cours-titre').textContent = c ? T('Modifier le cours', 'Modificar la clase') : T('Ajouter un cours ou une indisponibilité', 'Agregar una clase o un bloqueo');
   $('#a-type').hidden = !!c;
@@ -737,6 +760,10 @@ async function sauverAjout(){
       if(!email){ dire(msg, T('Choisissez un élève.', 'Elige un estudiante.')); return; }
       const data = docCours({eleve: email, nom: el.nom, date, h: de, d: +v('#a-duree'), f: v('#a-format'), trajet: $('#a-trajet').checked,
         statut: modifie ? (modifie.statut === 'demande' ? 'demande' : 'confirme') : 'confirme', mot: modifie ? modifie.mot : '', par: modifie ? modifie.par : 'admin'});
+      // Cours offert : 0 €. Sinon, un cours déplacé garde son prix convenu (CGV, article 5) ; une autre durée ou un autre
+      // format prend le tarif de l'élève (personnel ou en vigueur)
+      if($('#a-offert').checked) data.prix = 0;
+      else if(modifie && modifie.eleve === data.eleve && modifie.d === data.d && modifie.f === data.f && modifie.prix > 0) data.prix = modifie.prix;
       const ref = modifie ? doc(db, 'cours', modifie.id) : doc(collection(db, 'cours'));
       if(modifie) lot.update(ref, {...data, modifie: serverTimestamp()});
       else lot.set(ref, {...data, cree: serverTimestamp()});
@@ -770,6 +797,7 @@ function fenetresAdmin(){
     <label class="si-indispo">${T('À', 'Hasta')}<input type="time" id="a-a" step="900"></label>
     <label class="large si-cours">${T('Format', 'Modalidad')}<select id="a-format"><option value="visio">${T('En visio', 'En línea')}</option><option value="pres">${T('En présentiel', 'En persona')}</option></select></label>
     <label class="large case si-trajet"><input type="checkbox" id="a-trajet" checked> ${T('Bloquer 30 min de trajet avant et après le cours', 'Bloquear 30 min de trayecto antes y después de la clase')}</label>
+    <label class="large case si-cours"><input type="checkbox" id="a-offert"> <span>${T('Cours offert', 'Clase gratis')} <small>${T('(le premier cours, par exemple, si l\'espace de l\'élève existe déjà)', '(la primera clase, por ejemplo, si el espacio del estudiante ya existe)')}</small></span></label>
     <label class="large si-indispo">${T('Pour vous rappeler pourquoi', 'Para recordar el motivo')} <small>${T('(facultatif, les élèves ne le voient pas)', '(opcional, los estudiantes no lo ven)')}</small><input type="text" id="a-pourquoi" maxlength="80"></label>
   </div>
   <p class="acces-msg" id="a-msg" aria-live="polite"></p>

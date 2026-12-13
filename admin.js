@@ -6,16 +6,19 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
-import { quandPret } from './espace.js?v=93acb5f5';
+// Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
+// et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
+import { quandPret } from './espace.js?v=7e12217d';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch
-} from './firebase.js?v=62824b98';
+  doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
+  TARIF, montant
+} from './firebase.js?v=6fb2d929';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
 const second = getAuth(initializeApp(config, 'creation'));
-let eleves = [];       // [{email, nom, actif, ajoute, langue}]
+let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif}]
 let choisie = '';      // e-mail de l'élève dont on regarde les résultats ('' : tout le monde)
 
 const SITE = 'https://profenatalia.fr/';
@@ -61,6 +64,7 @@ function monter(){
     </div>
     <div class="resultats"></div>`;
   sec.querySelector('.ajout').addEventListener('submit', ajouter);
+  monterTarif();
   secR.querySelector('.filtre select').addEventListener('change', e => { choisie = e.target.value; resultats(); });
 }
 
@@ -87,11 +91,12 @@ function afficherEleves(){
   filtre.value = choisie;
   if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez vos élèves ci-dessus.', 'Todavía no hay nadie en la lista: agrega a tus estudiantes arriba.')}</p></div>`; return; }
   zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
-      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
+      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
     </tr></thead><tbody>${eleves.map(e => `<tr data-email="${esc(e.email)}">
       <td><b class="nom">${esc(e.nom)}</b><span class="page">${esc(e.email)}</span></td>
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
+      <td class="tarif-cell">${celluleTarif(e)}<button class="lien" data-a="tarif">${T('Changer', 'Cambiar')}</button></td>
       <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
         <a class="btn b petit" href="bibliotheque.html#prets" data-livres>${T('Livres', 'Libros')}</a></div></td>
       <td class="gestion"><div class="actions">
@@ -177,6 +182,7 @@ async function action(a, email){
   try {
     if(a === 'voir'){ choisie = email; secR.querySelector('.filtre select').value = email; resultats(); secR.scrollIntoView(); return; }
     if(a === 'renommer'){ renommer(e); return; }
+    if(a === 'tarif'){ ouvrirTarif(e); return; }
     if(a === 'actif'){ await updateDoc(doc(db, 'eleves', email), {actif: !e.actif}); }
     if(a === 'inviter'){
       await inviter(email, e.langue || 'fr');
@@ -210,6 +216,111 @@ async function action(a, email){
     }
     chargerEleves();
   } catch(err){ dire(msg(), erreur(err)); }
+}
+
+// --- Tarif personnel d'un élève ---
+const aujourdhui = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Paris'}).format(new Date());
+const finCourte = j => new Date(j + 'T12:00:00').toLocaleDateString(ES ? 'es-CO' : 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'});
+// Un tarif personnel court tant que sa date de fin (facultative) n'est pas passée
+const tarifEnCours = t => !!t && (!t.fin || t.fin >= aujourdhui());
+let tarifDe = null;   // l'élève dont la fenêtre du tarif est ouverte
+
+function celluleTarif(e){
+  const t = e.tarif;
+  if(!tarifEnCours(t)) return `<span class="note-score gris">${T('Normal', 'Normal')}</span>`
+    + (t ? `<span class="detail">${T('tarif personnel terminé le', 'tarifa personal terminada el')} ${finCourte(t.fin)}</span>` : '');
+  return `<span class="etiq">${T('Personnel', 'Personal')}</span><span class="detail">${montant(t[30])} · ${montant(t[45])} · ${montant(t[60])}`
+    + `${t.fin ? `<br>${T('jusqu\'au', 'hasta el')} ${finCourte(t.fin)}` : (t.depuis ? `<br>${T('depuis le', 'desde el')} ${date(t.depuis)}` : '')}</span>`;
+}
+
+function monterTarif(){
+  const champ = (cle, lib, normal) => `<label>${lib}<span class="champ-euros"><input type="number" id="t-${cle}" min="0" max="${TARIF[cle]}" step="0.01" inputmode="decimal" required></span>
+      <small class="tarif-normal">${normal}</small></label>`;
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="fenetre" id="f-tarif" aria-labelledby="t-titre">
+<form method="dialog" class="fen-corps">
+  <div class="fen-tete"><div><div class="eyebrow">Tarifa personal</div><h2 id="t-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+  <p>${T('Prix convenus avec cet élève, pour un cours en visio, au plus le tarif normal. Ils valent pour ses prochaines demandes et pour les cours que vous ajoutez pour lui ; les cours déjà prévus gardent leur prix.', 'Precios acordados con este estudiante, para una clase en línea, como máximo la tarifa normal. Valen para sus próximas solicitudes y para las clases que le agregues; las clases ya previstas conservan su precio.')}</p>
+  <div class="grille-tarif">
+    ${champ(30, '30 min', T(`normal : ${montant(TARIF[30])}`, `normal: ${montant(TARIF[30])}`))}
+    ${champ(45, '45 min', T(`normal : ${montant(TARIF[45])}`, `normal: ${montant(TARIF[45])}`))}
+    ${champ(60, T('1 heure', '1 hora'), T(`normal : ${montant(TARIF[60])}`, `normal: ${montant(TARIF[60])}`))}
+    ${champ('dep', T('Déplacement', 'Desplazamiento'), T(`en présentiel, normal : ${montant(TARIF.dep)}`, `en persona, normal: ${montant(TARIF.dep)}`))}
+  </div>
+  <p class="alerte-tarif" id="t-alerte" role="status"></p>
+  <p class="recap-pres" id="t-pres"></p>
+  <label><span>${T('Jusqu\'au', 'Hasta el')} <small>${T('facultatif : sans date, le tarif dure jusqu\'à ce que vous le changiez', 'opcional: sin fecha, la tarifa dura hasta que la cambies')}</small></span><input type="date" id="t-fin"></label>
+  <p class="note" id="t-vu"></p>
+  <p class="acces-msg" id="t-msg" aria-live="polite"></p>
+  <div class="boutons"><button class="btn y" type="button" id="t-ok">${T('Enregistrer', 'Guardar')}</button><button class="lien" type="button" id="t-normal">${T('Revenir au tarif normal', 'Volver a la tarifa normal')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
+</form>
+</dialog>`);
+  document.querySelectorAll('#f-tarif [data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  document.querySelector('#f-tarif .grille-tarif').addEventListener('input', verifierTarif);
+  document.getElementById('t-ok').addEventListener('click', sauverTarif);
+  document.getElementById('t-normal').addEventListener('click', tarifNormal);
+}
+
+// Les quatre montants saisis (virgule acceptée), ou null si l'un n'est pas un montant
+function lireTarif(){
+  const t = {};
+  for(const cle of [30, 45, 60, 'dep']){
+    const v = Math.round(Number(String(document.getElementById('t-' + cle).value).replace(',', '.')) * 100) / 100;
+    if(document.getElementById('t-' + cle).value === '' || !Number.isFinite(v) || v < 0 || v > TARIF[cle]) return null;
+    t[cle] = v;
+  }
+  return t;
+}
+
+// Avertit si une durée coûte plus cher qu'une durée plus longue, et montre les prix en présentiel
+function verifierTarif(){
+  const t = lireTarif(), alerte = document.getElementById('t-alerte'), pres = document.getElementById('t-pres');
+  if(!t){ alerte.textContent = ''; pres.textContent = ''; return; }
+  const trop = [[30, 45], [45, 60], [30, 60]].find(([a, b]) => t[a] > t[b]);
+  alerte.textContent = !trop ? '' : T(`Le cours de ${trop[0]} min (${montant(t[trop[0]])}) coûte plus cher que le cours ${trop[1] === 60 ? 'd\'une heure' : `de ${trop[1]} min`} (${montant(t[trop[1]])}). Vérifiez avant d'enregistrer.`,
+    `La clase de ${trop[0]} min (${montant(t[trop[0]])}) cuesta más que la clase de ${trop[1] === 60 ? 'una hora' : `${trop[1]} min`} (${montant(t[trop[1]])}). Verifica antes de guardar.`);
+  pres.innerHTML = T(`En présentiel : <b>${montant(t[30] + t.dep)}</b> les 30 min, <b>${montant(t[45] + t.dep)}</b> les 45 min, <b>${montant(t[60] + t.dep)}</b> l'heure.`,
+    `En persona: <b>${montant(t[30] + t.dep)}</b> los 30 min, <b>${montant(t[45] + t.dep)}</b> los 45 min, <b>${montant(t[60] + t.dep)}</b> la hora.`);
+}
+
+function ouvrirTarif(e){
+  tarifDe = e;
+  const t = tarifEnCours(e.tarif) ? e.tarif : TARIF;
+  for(const cle of [30, 45, 60, 'dep']) document.getElementById('t-' + cle).value = String(t[cle]);
+  document.getElementById('t-fin').value = tarifEnCours(e.tarif) ? e.tarif.fin : '';
+  document.getElementById('t-fin').min = aujourdhui();
+  document.getElementById('t-titre').textContent = T(`Tarif de ${e.nom}`, `Tarifa de ${e.nom}`);
+  document.getElementById('t-vu').textContent = T(`${e.nom} voit ce tarif dans « Mes cours et agenda ». Aucun autre élève ne le voit.`, `${e.nom} ve esta tarifa en «Mis clases y agenda». Ningún otro estudiante la ve.`);
+  document.getElementById('t-normal').hidden = !e.tarif;
+  const msg = document.getElementById('t-msg'); msg.textContent = ''; msg.className = 'acces-msg';
+  verifierTarif();
+  document.getElementById('f-tarif').showModal();
+}
+
+async function sauverTarif(){
+  const msg = document.getElementById('t-msg'), t = lireTarif(), fin = document.getElementById('t-fin').value;
+  if(!t){ dire(msg, T(`Chaque prix doit être compris entre 0 € et le tarif normal (${montant(TARIF[30])}, ${montant(TARIF[45])}, ${montant(TARIF[60])}, ${montant(TARIF.dep)} pour le déplacement).`,
+    `Cada precio debe estar entre 0 € y la tarifa normal (${montant(TARIF[30])}, ${montant(TARIF[45])}, ${montant(TARIF[60])}, ${montant(TARIF.dep)} para el desplazamiento).`)); return; }
+  if(fin && fin < aujourdhui()){ dire(msg, T('La date de fin est déjà passée.', 'La fecha de fin ya pasó.')); return; }
+  // Les mêmes prix que le tarif normal, sans date de fin : pas besoin de tarif personnel
+  const commeNormal = [30, 45, 60, 'dep'].every(c => t[c] === TARIF[c]) && !fin;
+  try {
+    await updateDoc(doc(db, 'eleves', tarifDe.email), {tarif: commeNormal ? deleteField() : {...t, fin, depuis: serverTimestamp()}});
+    document.getElementById('f-tarif').close();
+    await chargerEleves();
+    dire(sec.querySelector('.liste-eleves > .acces-msg'), commeNormal ? T(`${tarifDe.nom} paie le tarif normal.`, `${tarifDe.nom} paga la tarifa normal.`)
+      : T(`Tarif de ${tarifDe.nom} enregistré : il vaut pour ses prochains cours.`, `Tarifa de ${tarifDe.nom} guardada: vale para sus próximas clases.`), true);
+  } catch(err){ dire(msg, erreur(err)); }
+}
+
+async function tarifNormal(){
+  const msg = document.getElementById('t-msg');
+  try {
+    await updateDoc(doc(db, 'eleves', tarifDe.email), {tarif: deleteField()});
+    document.getElementById('f-tarif').close();
+    await chargerEleves();
+    dire(sec.querySelector('.liste-eleves > .acces-msg'), T(`${tarifDe.nom} revient au tarif normal pour ses prochains cours.`, `${tarifDe.nom} vuelve a la tarifa normal para sus próximas clases.`), true);
+  } catch(err){ dire(msg, erreur(err)); }
 }
 
 async function resultats(){

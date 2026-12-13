@@ -2,7 +2,8 @@
 // À copier dans la console Firebase : Firestore Database > Règles > Publier (voir _outils/LISEZMOI.md).
 //
 //   admins/{uid}        les comptes qui ont accès à la page Administration (créés à la main dans la console)
-//   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout
+//   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout, et le tarif personnel
+//                       convenu avec l'élève, s'il y en a un (lu seulement par l'élève lui-même et les administratrices)
 //   contenu/{page}      le contenu des exercices de chaque page (envoyé par _outils/publier-exercices.html)
 //   resultats/{id}      un document par exercice terminé : élève, score, erreurs
 //   livres/{id}         la bibliothèque (page Bibliothèque) : un document par livre, avec sa miniature,
@@ -42,9 +43,10 @@ service cloud.firestore {
       allow get: if admin() || (connecte() && email() == mail);
       allow list, delete: if admin();
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute'])
+        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute', 'tarif'])
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
         && request.resource.data.actif is bool
+        && (!('tarif' in request.resource.data) || tarifValide(request.resource.data.tarif))
         && mail == mail.lower();
     }
 
@@ -128,6 +130,22 @@ service cloud.firestore {
       return (d.f == 'visio' && ((d.d == 30 && d.prix == 9) || (d.d == 45 && d.prix == 12) || (d.d == 60 && d.prix == 15)))
         || (d.f == 'pres' && ((d.d == 30 && d.prix == 14) || (d.d == 45 && d.prix == 17) || (d.d == 60 && d.prix == 20)));
     }
+    // Tarif personnel convenu avec un élève (fiche eleves, écrite par les administratrices) : un prix par durée en visio,
+    // le déplacement en présentiel, la date de fin (« AAAA-MM-JJ », ou '' : sans fin) et la date où il a été fixé.
+    // Jamais plus cher que le tarif en vigueur (CGV, article 5 : tarifs préférentiels inférieurs) : un élève qui demande
+    // au tarif en vigueur ne paie donc jamais moins que ce qui a été convenu.
+    function montant(v, max) { return v is number && v >= 0 && v <= max; }
+    function tarifValide(t) {
+      return t is map && t.keys().hasOnly(['30', '45', '60', 'dep', 'fin', 'depuis']) && t.keys().hasAll(['30', '45', '60', 'dep', 'fin'])
+        && montant(t['30'], 9) && montant(t['45'], 12) && montant(t['60'], 15) && montant(t.dep, 5)
+        && (t.fin == '' || jourValide(t.fin)) && (!('depuis' in t) || t.depuis is timestamp);
+    }
+    // Prix d'un cours au tarif personnel de son élève, si l'élève en a un et qu'il court encore à la date du cours
+    function prixPersonnel(d) {
+      let fiche = /databases/$(database)/documents/eleves/$(d.eleve);
+      let t = exists(fiche) ? get(fiche).data.get('tarif', null) : null;
+      return t != null && (t.fin == '' || d.date <= t.fin) && d.prix == t[string(d.d)] + (d.f == 'pres' ? t.dep : 0);
+    }
     // quand (instant du début) correspond à la date et à l'heure de Paris : une heure (hiver) ou deux heures (été)
     // de décalage avec le temps universel, rien entre les deux
     function quandValide(d) {
@@ -143,7 +161,8 @@ service cloud.firestore {
         && d.trajet is bool && (d.f == 'pres' || d.trajet == false)
         && d.statut in ['demande', 'confirme', 'refuse', 'annule'] && d.par in ['eleve', 'admin']
         && (!('annulePar' in d) || d.annulePar in ['eleve', 'admin'])
-        && texte(d, 'mot', 300) && prixValide(d) && quandValide(d) && dateOuVide(d, 'cree') && dateOuVide(d, 'modifie');
+        && d.prix is number && d.prix >= 0 && d.prix <= 100
+        && texte(d, 'mot', 300) && quandValide(d) && dateOuVide(d, 'cree') && dateOuVide(d, 'modifie');
     }
     // Temps pris par un cours : trajet compris (30 min avant et après)
     function creneauDe(c) {
@@ -176,9 +195,20 @@ service cloud.firestore {
     match /cours/{id} {
       allow read: if admin() || (eleve() && resource.data.eleve == email());
       allow delete: if admin();
-      allow create, update: if admin() && coursValide(request.resource.data);
-      allow create: if eleve() && coursValide(request.resource.data)
-        && request.resource.data.eleve == email()
+      // Prix d'un cours ajouté par une administratrice : tarif en vigueur, tarif personnel de l'élève, ou offert (0 €,
+      // le premier cours par exemple : CGV, article 5)
+      allow create: if admin() && coursValide(request.resource.data)
+        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data) || request.resource.data.prix == 0);
+      // Un cours garde le prix convenu (CGV, article 5), même après un changement de tarif, tant que sa durée et son
+      // format ni son élève ne changent pas ; sinon, c'est le tarif en vigueur, le tarif personnel de l'élève, ou offert.
+      allow update: if admin() && coursValide(request.resource.data)
+        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data) || request.resource.data.prix == 0
+            || (request.resource.data.prix == resource.data.prix && request.resource.data.d == resource.data.d
+                && request.resource.data.f == resource.data.f && request.resource.data.eleve == resource.data.eleve));
+      // Demande d'un élève : au tarif en vigueur ou à son tarif personnel, jamais un autre prix (la confirmation vaut
+      // confirmation écrite, CGV article 4)
+      allow create: if eleve() && request.resource.data.eleve == email() && coursValide(request.resource.data)
+        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data))
         && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
         && request.resource.data.statut == 'demande' && request.resource.data.par == 'eleve'
         && request.resource.data.trajet == (request.resource.data.f == 'pres')

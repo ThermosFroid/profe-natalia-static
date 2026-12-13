@@ -560,6 +560,21 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab td.gestion .lien{color:var(--grey);font-weight:400;font-size:14px}
 .tab td.gestion .lien:hover{color:var(--navy)}
 .tab td.gestion .lien.rouge{color:var(--red)}
+/* Colonne « Tarif » de l'Administration (tarif personnel d'un élève, admin.js) */
+.tarif-cell .detail{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--grey)}
+.tarif-cell .lien{display:block;font-size:14px;min-height:40px}
+/* Fenêtre du tarif : quatre montants, le symbole € dans le champ, le tarif normal dessous */
+.grille-tarif{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.champ-euros{position:relative;display:block}
+.fenetre .champ-euros input:not([type=checkbox]){width:100%;padding-right:34px}
+.champ-euros::after{content:"€";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--grey)}
+.tarif-normal{font-weight:400;font-size:13px;color:var(--grey)}
+/* Avertissement à vérifier (fond jaune pâle), réutilisable ; toujours présent pour être annoncé, caché quand il est vide */
+.alerte-tarif:empty{display:none}
+.alerte-tarif{padding:10px 14px;border-radius:8px;background:var(--jaune-pale);color:var(--jaune-texte);font-size:15px;font-weight:700}
+.recap-pres{font-size:15px;color:var(--grey)}
+.recap-pres b{color:var(--navy)}
+@media(max-width:600px){.grille-tarif{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .renommer{display:flex;flex-direction:column;gap:6px;min-width:220px}
 .renommer input{min-height:42px;padding:0 12px;font:700 16px var(--sans);color:var(--navy);border:2px solid var(--blue);border-radius:8px;background:#fff}
 .renommer .actions{margin-top:4px}
@@ -732,6 +747,9 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .choix-cours .etiquette-champ{margin-bottom:6px}
 .prix-choisi{font-size:16px;color:var(--ink);padding-bottom:12px}
 .prix-choisi b{font-weight:700;color:var(--navy)}
+/* Tarif personnel de l'élève : prix normal barré, puis « Votre tarif » */
+.prix-choisi del{color:var(--grey);margin-right:2px}
+.prix-choisi .etiq{font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:1px}
 /* Barre de la semaine : semaine précédente, titre, semaine suivante */
 .nav-semaine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
 .nav-semaine h3{font-size:22px;text-align:center}
