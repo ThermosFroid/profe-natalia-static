@@ -35,8 +35,8 @@ export { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebas
 // Tarif en vigueur des cours en direct (CGV, article 5) : prix d'un cours en visio selon sa durée, et déplacement en présentiel.
 // À changer en même temps que la page Tarifs, les CGV et prixValide dans firestore.rules.
 export const TARIF = {30: 9, 45: 12, 60: 15, dep: 5};
-// Montant court : « 9 € », « 8,50 € »
-export const montant = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
+// Montant court : « 9 € », « 8,50 € » (espace insécable : le « € » ne part jamais seul à la ligne)
+export const montant = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + '\u00a0€';
 
 // Adresse du script Google Apps Script qui prévient Profe Natalia par e-mail d'une demande (livre, cours) ou d'une annulation
 // de cours (déploiement « Application Web », voir _prive/apps-script/LISEZMOI.md). Vide : pas d'e-mail, la demande reste

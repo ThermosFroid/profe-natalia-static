@@ -8,12 +8,12 @@
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
-import { quandPret } from './espace.js?v=7e12217d';
+import { quandPret } from './espace.js?v=8aee202d';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant
-} from './firebase.js?v=6fb2d929';
+} from './firebase.js?v=bc7ad3d2';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
