@@ -27,7 +27,7 @@ import {
 } from './firebase.js?v=62824b98';
 
 const sec = document.getElementById('mes-cours');
-const PRIX = {30: 7.5, 45: 11.25, 60: 15}, DEPLACEMENT = 5, TRAJET = 30, PAS = 15;
+const PRIX = {30: 9, 45: 12, 60: 15}, DEPLACEMENT = 5, TRAJET = 30, PAS = 15;
 const DUREES = [30, 45, 60];
 const H0 = 7 * 60, H1 = 22 * 60;     // grille de l'agenda : de 7 h à 22 h, 1 px par minute
 const REGLAGES = {plages: {}, fermes: [], delai: 12, semaines: 8};

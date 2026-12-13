@@ -123,10 +123,10 @@ service cloud.firestore {
     function jourValide(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
     function heureValide(v) { return v is string && v.matches('([01][0-9]|2[0-3]):(00|15|30|45)'); }
     function minutes(h) { return int(h.split(':')[0]) * 60 + int(h.split(':')[1]); }
-    // Prix d'un cours au tarif en vigueur (CGV, article 5) : 15 € de l'heure, 5 € de déplacement en présentiel
+    // Prix d'un cours au tarif en vigueur (CGV, article 5) : 9 € les 30 min, 12 € les 45 min, 15 € l'heure, 5 € de déplacement en présentiel
     function prixValide(d) {
-      return (d.f == 'visio' && ((d.d == 30 && d.prix == 7.5) || (d.d == 45 && d.prix == 11.25) || (d.d == 60 && d.prix == 15)))
-        || (d.f == 'pres' && ((d.d == 30 && d.prix == 12.5) || (d.d == 45 && d.prix == 16.25) || (d.d == 60 && d.prix == 20)));
+      return (d.f == 'visio' && ((d.d == 30 && d.prix == 9) || (d.d == 45 && d.prix == 12) || (d.d == 60 && d.prix == 15)))
+        || (d.f == 'pres' && ((d.d == 30 && d.prix == 14) || (d.d == 45 && d.prix == 17) || (d.d == 60 && d.prix == 20)));
     }
     // quand (instant du début) correspond à la date et à l'heure de Paris : une heure (hiver) ou deux heures (été)
     // de décalage avec le temps universel, rien entre les deux
