@@ -17,6 +17,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1;text-wrap:bala
 h2{font-size:clamp(28px,3.6vw,38px)}
 h3{font-size:20px}
 p{margin:0}
+/* Le navigateur répartit les mots pour éviter un mot seul sur la dernière ligne d'un paragraphe ou d'une liste */
+p,li{text-wrap:pretty}
 a{color:var(--blue)}
 .wrap{max-width:1160px;margin:0 auto;padding:clamp(44px,6vw,76px) max(4vw,16px)}
 .eyebrow{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
@@ -459,7 +461,8 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 /* Sauf l'adresse e-mail, plus longue : sur un écran très étroit, elle passe à la ligne au lieu de déborder */
 .plats .direct.courriel{white-space:normal;text-align:center;line-height:1.25;padding-block:8px}
 .prix .essai{background:var(--yel)}.prix .essai small{color:var(--navy)}
-.prix-note{margin-top:20px;max-width:720px;font-size:15px}
+/* Largeur en caractères : des lignes d'environ 75 signes au plus, plus faciles à lire */
+.prix-note{margin-top:20px;max-width:62ch;font-size:15px}
 .prix .pres{margin-top:8px;padding-top:8px;border-top:1px solid var(--sand);font-size:15px}.prix .pres b{font:700 20px var(--serif);color:var(--navy)}
 .prix .dep{font-size:13px;color:var(--grey)}
 .prix-note b{color:var(--navy)}
