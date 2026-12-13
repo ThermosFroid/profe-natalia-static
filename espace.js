@@ -2,8 +2,10 @@
 // Chargé (type="module") sur toutes les pages d'exercices, sur espace.html, admin.html et bibliotheque.html.
 //
 // Sur une page d'exercices, les moteurs (exercices.js, match.js…) se sont inscrits dans window.LANCEURS
-// sans démarrer. Une fois l'élève connectée, ce script lit le contenu de la page dans Firestore
-// (contenu/<page>, envoyé par _outils/publier-exercices.html) et lance les moteurs avec ce contenu.
+// sans démarrer. Une fois un compte d'élève connecté, ce script lit dans Firestore le contenu des exercices de la page que la prof
+// lui a ouverts (collection exercices, un document par exercice, envoyé par _outils/publier-exercices.html ; clés ouvertes
+// dans sa fiche eleves, champ ouverts) et lance les moteurs avec ce contenu. Les exercices fermés gardent leur place,
+// avec un cadenas : les règles Firestore refusent leur contenu.
 // À la fin de chaque exercice, les moteurs appellent suivi.fin(…), qui enregistre le résultat.
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
@@ -33,8 +35,8 @@ box.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
 
 // Texte d'accueil du formulaire, selon la page.
 function intro(){
-  if(PAGE === 'admin' || PAGE === 'bibliotheque') return {
-    eyebrow: PAGE === 'admin' ? 'Administración' : 'Biblioteca', titre: T('Connexion', 'Iniciar sesión'),
+  if(PAGE === 'admin' || PAGE === 'bibliotheque' || PAGE === 'gestion-exercices') return {
+    eyebrow: PAGE === 'bibliotheque' ? 'Biblioteca' : 'Administración', titre: T('Connexion', 'Iniciar sesión'),
     texte: T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.'), liste: [], pied: ''
   };
   if(PAGE === 'mes-cours') return {
@@ -99,7 +101,7 @@ function formulaire(){
   });
 }
 
-// Barre de l'élève connectée : juste le bonjour. Mon espace, Administration et la déconnexion
+// Barre d'un compte d'élève connecté : juste le bonjour. Mon espace, Administration et la déconnexion
 // sont dans le sous-menu « Espace élève » du menu du haut (voir maj_site.py).
 // Sur une page d'exercices, pas de bonjour : la zone reste cachée, sauf pour un message (probleme).
 function barre(){
@@ -130,15 +132,55 @@ function probleme(t){
   zone.hidden = false;
 }
 
-// Ouvre les exercices de la page avec leur contenu.
+// Exercices ouverts depuis moins d'une semaine : étiquette « Nouveau ».
+const SEMAINE = 7 * 24 * 3600e3;
+const nouveau = cle => { const t = session.ouverts[cle]; return !session.admin && !!t?.toMillis && Date.now() - t.toMillis() < SEMAINE; };
+const CADENAS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+// Un exercice fermé (ou pas encore publié) : la carte de l'exercice garde sa place, avec un cadenas à la place de l'exercice.
+function fermer(bloc, publie = true){
+  bloc.classList.add('ferme');
+  const carte = bloc.querySelector('.card.ex') || bloc;
+  carte.removeAttribute('data-exo');  // le moteur ne le monte pas, et « Exercice suivant » passe au suivant ouvert
+  carte.innerHTML = `<div class="exo-ferme">${CADENAS}<p><b>${publie ? T('Pas encore ouvert', 'Todavía no abierto') : T('Pas encore disponible', 'Todavía no disponible')}</b>
+    ${publie ? T('Profe Natalia vous ouvrira cet exercice au fil de vos cours.', 'Profe Natalia te abrirá este ejercicio a medida que avancen tus clases.')
+      : T('Cet exercice arrive bientôt.', 'Este ejercicio llega pronto.')}</p></div>`;
+}
+
+// Ouvre les exercices de la page : lit le contenu de ceux qui sont ouverts à l'élève (tous pour une administratrice),
+// réunit leur contenu et lance les moteurs ; met un cadenas sur les autres.
 async function ouvrir(){
   if(ouvert) return;
-  let C;
-  try {
-    const d = await getDoc(doc(db, 'contenu', PAGE));
-    if(!d.exists()){ probleme(T('Ces exercices ne sont pas encore disponibles. Revenez bientôt !', 'Estos ejercicios todavía no están disponibles. ¡Vuelve pronto!')); return; }
-    C = JSON.parse(d.data().json);
-  } catch(err){ probleme(erreur(err)); return; }
+  const blocs = [...main.querySelectorAll('.exblock[id]')];
+  // Clé d'un exercice : « page:ancre » (presente:tener), ou « page » pour une page d'un seul exercice sans bloc (numeros)
+  const exos = blocs.length ? blocs.map(b => ({cle: PAGE + ':' + b.id, bloc: b})) : [{cle: PAGE, bloc: null}];
+  const C = {exos: {}, images: {}, situacion: {}};
+  let lus = 0;
+  await Promise.all(exos.map(async x => {
+    if(!session.admin && !(x.cle in session.ouverts)){ x.etat = 'ferme'; return; }
+    try {
+      const d = await getDoc(doc(db, 'exercices', x.cle));
+      if(!d.exists()){ x.etat = 'absent'; return; }
+      const c = JSON.parse(d.data().json);
+      Object.assign(C.exos, c.exos); Object.assign(C.images, c.images); Object.assign(C.situacion, c.situacion);
+      if(c.saludos) C.saludos = c.saludos;
+      x.etat = 'ouvert'; lus++;
+    } catch(err){ x.etat = err.code === 'permission-denied' ? 'ferme' : 'erreur'; if(x.etat === 'erreur') console.error(err); }
+  }));
+  // Page d'un seul exercice, fermé : un message sous le titre, rien d'autre.
+  if(!blocs.length && exos[0].etat !== 'ouvert'){
+    const e = exos[0].etat;
+    if(e === 'erreur'){ probleme(T('Impossible de charger l\'exercice. Vérifiez votre connexion, puis rechargez la page.', 'No se pudo cargar el ejercicio. Revisa tu conexión y vuelve a cargar la página.')); return; }
+    const carte = document.createElement('div');
+    carte.className = 'card';
+    fermer(carte, e === 'ferme');
+    box.append(carte);
+    zone.hidden = false;
+    return;
+  }
+  if(!lus && exos.every(x => x.etat === 'erreur')){ probleme(T('Impossible de charger les exercices. Vérifiez votre connexion, puis rechargez la page.', 'No se pudieron cargar los ejercicios. Revisa tu conexión y vuelve a cargar la página.')); return; }
+  exos.forEach(x => { if(x.bloc && x.etat !== 'ouvert') fermer(x.bloc, x.etat !== 'absent'); });
+  etats = Object.fromEntries(exos.map(x => [x.cle, x.etat]));
   ouvert = true;
   main.classList.add('ouvert');
   for(const f of window.LANCEURS){
@@ -153,6 +195,8 @@ async function ouvrir(){
 // Sommaire d'une page de conjugaison (.sommaire-conj) : chaque pastille mène à un exercice (#ancre).
 // On y affiche le meilleur score déjà obtenu, le nombre d'exercices faits par étape et sur toute la page.
 const meilleurs = Object.create(null);  // clé d'exercice → meilleur résultat (sans prototype : la clé vient de la base)
+let etats = {};                          // clé du catalogue (presente:tener) → 'ouvert', 'ferme', 'absent' ou 'erreur'
+
 const garde = r => { const m = meilleurs[r.cle]; if(!m || r.score / r.total > m.score / m.total) meilleurs[r.cle] = r; };
 async function sommaire(){
   if(!document.querySelector('.sommaire-conj')) return;
@@ -170,25 +214,35 @@ function majSommaire(){
   const fait = (f, n) => T(`${f} sur ${n} ${f > 1 ? 'faits' : 'fait'}`, `${f} de ${n} ${f === 1 ? 'hecho' : 'hechos'}`);
   let total = 0, faits = 0;
   nav.querySelectorAll('.etape').forEach(etape => {
+    // Les exercices fermés gardent leur pastille, avec un cadenas ; on ne compte que les exercices ouverts.
     const puces = [...etape.querySelectorAll('a.puce-exo')];
-    let f = 0;
+    let f = 0, o = 0;
     puces.forEach(a => {
-      a.querySelector('.note-score')?.remove();
+      a.querySelectorAll('.note-score, .sr-only, .ico, .pill').forEach(x => x.remove());
       a.classList.remove('oui', 'moyen', 'non');
+      const k = PAGE + ':' + a.getAttribute('href').slice(1);
+      const ferme = etats[k] && etats[k] !== 'ouvert';
+      a.classList.toggle('ferme', !!ferme);
+      if(ferme){ a.insertAdjacentHTML('beforeend', CADENAS + `<span class="sr-only">${T('pas encore ouvert', 'todavía no abierto')}</span>`); return; }
+      o++;
       const r = meilleurs[cle(a)];
-      a.querySelector('.sr-only')?.remove();
       if(r){ f++; a.insertAdjacentHTML('beforeend', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total));
         a.classList.add(a.querySelector('.note-score').classList[1]); }  // toute la pastille à la couleur du score
+      else if(nouveau(k)) a.insertAdjacentHTML('beforeend', `<span class="pill">${T('Nouveau', 'Nuevo')}</span>`);
     });
-    etape.querySelector('.etape-compte').textContent = fait(f, puces.length);
-    total += puces.length; faits += f;
+    etape.querySelector('.etape-compte').textContent = o ? fait(f, o) : T('pas encore ouverte', 'todavía no abierta');
+    total += o; faits += f;
   });
+  // Légende : « Pas encore ouvert », s'il y a un exercice fermé
+  const leg = nav.querySelector('.legende-som');
+  if(leg && !leg.querySelector('i.ferme') && nav.querySelector('a.puce-exo.ferme'))
+    leg.insertAdjacentHTML('beforeend', `<span><i class="ferme"></i>${T('Pas encore ouvert', 'Todavía no abierto')}</span>`);
   const p = nav.querySelector('.som-progres');
   p.querySelector('.som-progres-txt').textContent = T(
     `${faits} ${faits > 1 ? 'exercices faits' : 'exercice fait'} sur ${total}`,
     `${faits} de ${total} ${faits === 1 ? 'ejercicio hecho' : 'ejercicios hechos'}`);
-  p.querySelector('.barre i').style.width = Math.round(faits / total * 100) + '%';
-  p.hidden = false;
+  p.querySelector('.barre i').style.width = (total ? Math.round(faits / total * 100) : 0) + '%';
+  p.hidden = !total;
 }
 
 // Titre de l'exercice : le premier titre h2 au-dessus de la zone de l'exercice.
@@ -249,7 +303,7 @@ async function mesResultats(){
   } catch(err){ liste.innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; }
 }
 
-// Le sous-menu de l'espace élève n'est affiché qu'aux élèves connectées : on le note dans le navigateur pour que
+// Le sous-menu de l'espace élève n'est affiché qu'aux comptes d'élèves connectés : on le note dans le navigateur pour que
 // toutes les pages (même sans ce script) le sachent dès leur affichage (voir l'en-tête, dans maj_site.py).
 function noter(oui, admin = false){
   try {
@@ -274,7 +328,9 @@ onAuthStateChanged(auth, async user => {
   const email = (user.email || '').toLowerCase();
   const lire = p => getDoc(p).then(d => d.exists() ? d.data() : null).catch(() => null);
   const [el, ad] = await Promise.all([lire(doc(db, 'eleves', email)), lire(doc(db, 'admins', user.uid))]);
-  session = {user, email, nom: el ? el.nom : '', actif: !!(el && el.actif), admin: !!ad};
+  // ouverts : les exercices que la prof a ouverts à l'élève (clé → date), sans prototype (les clés viennent de la base)
+  session = {user, email, nom: el ? el.nom : '', actif: !!(el && el.actif), admin: !!ad,
+    ouverts: Object.assign(Object.create(null), el && el.ouverts)};
   if(!session.actif && !session.admin){ noter(false); refus(); pret(null); return; }
   noter(true, session.admin);
   barre();

@@ -6,6 +6,7 @@
 /* --fond : fond de page, une teinte très pâle du jaune du drapeau (11 % de --yel dans du blanc) ; le jaune vif reste réservé aux boutons et accents.
    --surface : petites surfaces claires posées sur du blanc (survols, cases, bulles, bouton ×), gris-bleu tiré de --sky */
 :root{color-scheme:light;--navy:#22304A;--blue:#3465A4;--yel:#FFD428;--red:#BF2E00;--fond:#FFFAE7;--surface:#F1F5F7;--ink:#333A43;--grey:#5A626B;--sky:#DCE7EC;--sand:#E4DFD2;--ok:#127622;
+--ombre:0 2px 10px rgba(34,48,74,.08);--ombre-haute:0 10px 30px rgba(34,48,74,.25);
 --rose:#F8E4DD;--vert-pale:#E6F2E8;--jaune-pale:#FFF3BF;--jaune-texte:#6B5200;
 --serif:'Fraunces',Georgia,serif;--sans:'Nunito Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -40,7 +41,7 @@ a{color:var(--blue)}
 /* Focus clavier : trait de 2 px, un peu détaché de l'élément. Bleu marine sur fond clair,
    jaune sur fond bleu marine, blanc sur le bloc bleu ; les surfaces blanches posées sur un fond sombre reviennent au marine */
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus,var(--navy));outline-offset:3px}
-header,footer,.dark,.bank,.call,.bub.m{--focus:var(--yel)}
+header,footer,.dark,.bank,.call,.bub.m,.barre-enreg{--focus:var(--yel)}
 .res{--focus:#fff}
 .submenu,.card,dialog,details{--focus:var(--navy)}
 /* Champs de saisie : le bord bleu suffit, avec un léger halo bleu (pas de contour jaune) */
@@ -188,8 +189,9 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .som-tete p{margin:0;max-width:600px}
 .som-progres{display:flex;flex-direction:column;gap:6px;flex:0 1 240px;font-weight:700;color:var(--navy);font-size:15px}
 .som-progres[hidden]{display:none}
-.som-progres .barre{height:10px;border-radius:999px;background:var(--sky);overflow:hidden}
-.som-progres .barre i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px}
+/* Barre de progression (sommaire de conjugaison, fiche de la page de gestion, mini-barre des tableaux) */
+.som-progres .barre,.barre-double,.mini-barre{display:block;height:10px;border-radius:999px;background:var(--sky);overflow:hidden}
+.som-progres .barre i,.barre-double i,.mini-barre i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px}
 .etapes{list-style:none;margin:0;padding:0}
 .etape{display:grid;grid-template-columns:44px 1fr;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--sand)}
 .etape:last-child{border-bottom:0;padding-bottom:4px}
@@ -261,7 +263,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .sub-btn{background:none;border:0;color:#fff;cursor:pointer;min-width:32px;min-height:44px;padding:0 4px;font-size:14px;opacity:.85}
 .sub-btn:hover{opacity:1;color:var(--yel)}
 .has-sub.open .sub-btn{transform:rotate(180deg)}
-.submenu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:20;min-width:min(250px,92vw);background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(34,48,74,.25);padding:8px}
+.submenu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:20;min-width:min(250px,92vw);background:#fff;border-radius:10px;box-shadow:var(--ombre-haute);padding:8px}
 .has-sub.open .submenu{display:block}
 @media(hover:hover){.has-sub:hover .submenu{display:block}}
 .submenu a{display:block;color:var(--navy);opacity:1;padding:10px 12px;border-radius:6px;font-weight:700;box-shadow:none}
@@ -539,7 +541,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .stats{margin:24px 0}
 .stats .card{gap:6px}
 .stats strong.petit{font-size:20px;line-height:1.3}
-.tab-wrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(34,48,74,.08)}
+.tab-wrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:var(--ombre)}
 .liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap,#liste-livres > .tab-wrap{margin-top:24px}
 .stats + .tab-wrap{margin-top:0!important}
 /* Message sous un tableau (« Tarif de … enregistré ») : détaché du tableau */
@@ -630,12 +632,12 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .onglets{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(34,48,74,.12)}
 .onglet{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--navy);font:700 17px/1 var(--sans);cursor:pointer}
 .onglet:hover{background:var(--surface)}
-.onglet[aria-selected=true]{background:var(--navy);color:#fff}
+.onglet:is([aria-selected=true],[aria-pressed=true]){background:var(--navy);color:#fff}
 /* Compteur d'un onglet. Nunito Sans réserve plus de place au-dessus des lettres qu'en dessous :
    3 px de plus en haut recentrent le texte (mesuré ; 0 sur téléphone, en 12 px) */
 .compte-onglet{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:3px 9px 0;border-radius:999px;font:700 13px/1 var(--sans);white-space:nowrap}
 .compte-onglet,.etiq{background:var(--sky);color:var(--navy)}
-.onglet[aria-selected=true] .compte-onglet:not(.rouge){background:rgba(255,255,255,.16);color:#fff}
+.onglet:is([aria-selected=true],[aria-pressed=true]) .compte-onglet:not(.rouge){background:rgba(255,255,255,.16);color:#fff}
 /* Compteur des demandes en attente (Bibliothèque) : jaune, pour attirer l'œil, aussi sur l'onglet ouvert */
 .compte-onglet.jaune,.onglet[aria-selected=true] .compte-onglet.jaune{background:var(--yel);color:var(--navy)}
 /* Message « réservée à l'administration » sous la connexion (admin.js, bibliotheque.js) */
@@ -720,7 +722,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 /* Vue des élèves : les livres empruntés en ce moment, une carte par livre au-dessus des onglets */
 .titre-chez-moi{font-size:24px;margin-bottom:14px}
 .chez-moi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.carte-pret{border:0;text-align:left;font:inherit;color:var(--ink);background:#fff;box-shadow:0 2px 10px rgba(34,48,74,.08);cursor:pointer;padding:14px}
+.carte-pret{border:0;text-align:left;font:inherit;color:var(--ink);background:#fff;box-shadow:var(--ombre);cursor:pointer;padding:14px}
 .carte-pret > span{display:flex;flex-direction:column;gap:2px}
 .carte-pret:hover .titre-pret{color:var(--blue);text-decoration:underline}
 /* « Emprunté le » devant la date, seulement quand le tableau passe en lignes (écran étroit) */
@@ -832,7 +834,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 #f-cours .onglets{align-self:flex-start}
 .evt:focus-visible{z-index:6}
 /* Agenda de la prof en grille horaire, de 7 h à 22 h (1 px par minute), comme un agenda d'Outlook */
-.grille{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(34,48,74,.08);overflow:clip}
+.grille{background:#fff;border-radius:12px;box-shadow:var(--ombre);overflow:clip}
 .g-tete,.g-corps{display:grid;grid-template-columns:52px repeat(var(--n),minmax(0,1fr))}
 .g-tete{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--sand)}
 .g-tete > div{padding:10px 4px;text-align:center;font:700 14px/1.2 var(--sans);color:var(--navy)}
@@ -943,3 +945,159 @@ html:not(.connecte) header .has-sub .sub-btn,html:not(.connecte) header .has-sub
    Lignes si-eleve : pour les élèves seulement (la Bibliothèque, placée chez l'administratrice sous Administration) */
 .lib-prof,html.admin .lib-eleve,html:not(.admin) .si-admin,html.admin .si-eleve{display:none}
 html.admin .lib-prof{display:inline}
+
+/* ===== Ouverture des exercices : la prof ouvre les exercices à chaque élève (gestion-exercices.html) ===== */
+/* Petites icônes de trait (cadenas, coche, flèche, loupe, étoile) */
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Petite barre de progression : part des exercices ouverts */
+.mini-barre{width:150px;height:6px;margin:6px 0 10px}
+/* Administration : colonne « Exercices » */
+.resume-exos{display:block;font-size:14px;color:var(--grey)}
+.resume-exos b{color:var(--navy);font-size:16px}
+
+/* Page Gestion des exercices : en-tête de l'élève (chiffres et barre) */
+.fiche-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;background:#fff;border-radius:16px;padding:28px;margin-top:14px;box-shadow:var(--ombre)}
+.fiche-tete h2{font-size:30px;margin-bottom:6px}
+.fiche-tete p{margin:0}
+.chiffres{display:flex;gap:28px}
+.chiffre{display:flex;flex-direction:column;gap:2px}
+.chiffre strong{font:700 30px/1 var(--serif);color:var(--navy)}
+.chiffre strong small{font:600 16px var(--sans);color:var(--grey)}
+.chiffre span{font-size:14px;color:var(--grey)}
+.barre-double{grid-column:1/-1}
+.legende-barre{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:14px;color:var(--grey);margin-top:-10px}
+.legende-barre span{display:inline-flex;align-items:center;gap:6px}
+.legende-barre i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legende-barre .leg-ouv{background:var(--blue)}
+.legende-barre .leg-ferme{background:var(--sky)}
+.legende-barre .lien-suite{margin-left:auto}
+/* Ouvrir tout un niveau d'un coup (ce niveau et ceux en dessous, sans rien fermer) */
+.outil-niveau{background:#fff;border-radius:16px;padding:22px 28px;margin-top:16px;box-shadow:var(--ombre)}
+.outil-niveau h3{font-size:20px;margin-bottom:4px}
+.outil-niveau > p{margin:0 0 14px;font-size:15px;color:var(--grey)}
+.niveaux{display:flex;flex-wrap:wrap;gap:10px}
+.niv-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:112px;min-height:56px;padding:8px 16px;border-radius:12px;border:2px solid var(--sand);background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--navy)}
+.niv-btn b{font:700 20px/1.1 var(--serif)}
+.niv-btn small{font-size:13px;color:var(--grey)}
+.niv-btn:hover{border-color:var(--blue)}
+.niv-btn[aria-pressed=true]{border-color:var(--navy);background:var(--navy);color:#fff}
+.niv-btn[aria-pressed=true] small{color:#fff}
+.niv-btn.complet small{font-weight:700}
+.niv-btn.complet:not([aria-pressed=true]) small{color:var(--ok)}
+.confirm-niveau{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px;padding:14px 18px;border-radius:12px;background:var(--surface)}
+.confirm-niveau p{margin:0;font-weight:700;color:var(--navy)}
+/* Recherche et filtres, collés en haut pendant le défilement */
+.outils-exos{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 0;margin-top:20px;background:var(--fond)}
+.recherche{position:relative;flex:1 1 300px;max-width:440px}
+.recherche .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--grey)}
+.recherche input{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px 0 40px;font:17px var(--sans);border:2px solid var(--sand);border-radius:999px;background:#fff;color:var(--ink)}
+.outils-exos .onglet{height:40px;padding:0 14px;font-size:15px}
+.trouves{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px;color:var(--grey);width:100%}
+.trouves:empty{display:none}
+/* Deux colonnes : les catégories à gauche, les exercices à droite */
+.gestion-exos{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.nav-cat{position:sticky;top:90px;display:flex;flex-direction:column;gap:4px}
+.nav-cat a{display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--navy);font-weight:700}
+.nav-cat a:hover{background:#fff}
+.nav-cat a span{display:flex;justify-content:space-between;gap:8px}
+.nav-cat a small{font-weight:600;color:var(--grey);font-size:13px}
+.nav-cat .mini-barre{width:auto;margin:0}
+.cat{scroll-margin-top:90px}
+.cat + .cat{margin-top:40px}
+.cat-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+.cat-tete h3{font-size:24px}
+.cat-tete .compte{font-size:15px;color:var(--grey);font-weight:600}
+.cat-tete .actions{margin-left:auto}
+:is(.cat-tete,.bloc-etat) .actions .lien{font-size:15px;min-height:40px}
+.cat-tete .actions,.bloc-etat .actions{display:flex;gap:14px}
+/* Un bloc par page (le présent…), dépliable ; les cartes d'un seul exercice réunies dans un bloc */
+.bloc{background:#fff;border-radius:14px;box-shadow:var(--ombre)}
+.bloc + .bloc{margin-top:12px}
+.bloc-tete{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding:10px 20px 10px 10px}
+.deplier{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 10px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--navy)}
+.deplier:hover{background:var(--surface)}
+.deplier .fleche{width:20px;height:20px;transition:transform .15s}
+.deplier[aria-expanded=true] .fleche{transform:rotate(90deg)}
+.deplier strong{font:700 20px/1.2 var(--serif)}
+.deplier small{display:block;font-size:14px;color:var(--grey);font-weight:400}
+.niv-pill{font:700 12px/1 var(--sans);color:var(--blue);background:var(--sky);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.bloc-etat{display:flex;align-items:center;gap:16px}
+.bloc-compte{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:14px;color:var(--grey);white-space:nowrap}
+.bloc-compte b{color:var(--navy)}
+.bloc-compte .mini-barre{width:110px;margin:0}
+.bloc-corps{padding:4px 22px 20px;border-top:1px solid var(--sky)}
+.bloc-corps.seules{border-top:0;padding-top:16px}
+.etape-ouv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--sky)}
+.etape-ouv:last-child{border-bottom:0;padding-bottom:4px}
+.etape-ouv.seule{grid-template-columns:minmax(0,1fr)}
+.etape-nom{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.etape-nom b{color:var(--navy);font-size:15px;line-height:1.3}
+.etape-nom small{color:var(--grey);font-size:13px}
+.etape-nom .lien{font-size:14px;min-height:40px}
+/* Pastille d'un exercice : un clic l'ouvre ou le ferme. Ouvert : bleu plein, texte blanc ; fermé : blanc, bord gris en
+   tirets, cadenas (choisi parmi trois styles, voir DECISIONS.md) */
+.puces-ouv{display:flex;flex-wrap:wrap;gap:8px}
+.puce-ouv{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 14px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--grey) 35%,#fff);background:#fff;color:var(--grey);font:700 15px/1.2 var(--sans);text-align:left;cursor:pointer}
+.puce-ouv small{display:block;font-weight:400;font-size:12px;color:var(--grey)}
+.puce-ouv:not(.ouvert):hover{background:var(--surface);border-color:var(--grey)}
+.puce-ouv.ouvert{background:var(--blue);border:2px solid var(--blue);color:#fff}
+.puce-ouv.ouvert small{color:#fff}
+.puce-ouv.ouvert:hover{background:var(--navy);border-color:var(--navy)}
+/* Changement pas encore enregistré : un point jaune */
+.puce-ouv.change::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid #fff}
+.legende-puces{display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 14px;font-size:14px;color:var(--grey)}
+.legende-puces > span{display:inline-flex;align-items:center;gap:8px}
+.legende-puces .puce-ouv{min-height:30px;padding:2px 10px;font-size:13px;cursor:default;pointer-events:none}
+.vide-filtre{padding:24px;text-align:center;color:var(--grey);background:#fff;border-radius:14px}
+/* Barre d'enregistrement, collée en bas dès qu'il y a un changement (fond marine : focus jaune, voir --focus) */
+.barre-enreg{position:sticky;bottom:12px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:24px;padding:14px 20px;border-radius:14px;background:var(--navy);color:#fff;box-shadow:var(--ombre-haute)}
+.barre-enreg p{margin:0}
+.barre-enreg b{color:var(--yel)}
+.barre-enreg .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.barre-enreg .lien{color:#fff}
+.enregistre{margin-top:16px}
+
+/* Côté élève : exercice fermé (cadenas à la place de l'exercice), cartes de exercices.html, bandeau des nouveautés */
+.exo-ferme{display:flex;align-items:center;gap:16px;padding:8px 4px;color:var(--grey)}
+.exo-ferme .ico{width:30px;height:30px;color:var(--grey)}
+.exo-ferme p{margin:0}
+.exo-ferme b{display:block;font:700 20px/1.3 var(--serif);color:var(--navy)}
+.nouveautes-zone .wrap{padding-bottom:clamp(28px,4vw,44px)}
+.nouveautes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start;background:#fff;border-radius:16px;padding:22px 24px;border-left:6px solid var(--yel);box-shadow:var(--ombre)}
+.nouveautes .eyebrow{margin-bottom:6px}
+.nouveautes h2{font-size:22px;margin-bottom:6px}
+.nouveautes ul{margin:0;padding-left:20px}
+.nouveautes .etoile{width:44px;height:44px;border-radius:50%;background:var(--jaune-pale);display:grid;place-items:center;color:var(--jaune-texte)}
+.nouveautes .etoile .ico{width:22px;height:22px}
+.excards a.card{position:relative}
+.excards a.card > .pill{position:absolute;top:-10px;right:14px;padding:3px 10px}
+.excards a.card.ferme{background:rgba(255,255,255,.5);box-shadow:none}
+.excards a.card.ferme:not(:hover) h3{color:var(--grey)}
+.excards .pas-ouvert{margin-top:auto;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--grey)}
+.excards .ouverts{font-size:14px;font-weight:700;color:var(--blue)}
+/* Sommaire des pages de conjugaison : exercice pas encore ouvert, exercice nouveau */
+.puce-exo.ferme{background:#fff;border-color:var(--sand);color:var(--grey)}
+.puce-exo.ferme:hover{border-color:var(--grey)}
+.puce-exo .pill{padding:2px 8px;font-size:12px}
+.legende-som i.ferme{background:#fff;border-color:var(--sand)}
+
+@media (max-width:900px){
+  .gestion-exos{grid-template-columns:minmax(0,1fr)}
+  .nav-cat{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px}
+  .nav-cat a{flex:none;background:#fff;min-width:150px}
+  .fiche-tete{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .fiche-tete,.outil-niveau{padding:20px 16px}
+  .chiffres{gap:18px}
+  .bloc-tete{grid-template-columns:minmax(0,1fr);padding:8px 12px 12px 6px}
+  .bloc-etat{justify-content:space-between;padding-left:10px}
+  .bloc-compte{align-items:flex-start}
+  .bloc-corps{padding:4px 14px 16px}
+  .etape-ouv{grid-template-columns:minmax(0,1fr)}
+  .puce-ouv{flex:1 1 calc(50% - 4px);justify-content:space-between}
+  .outils-exos{position:static}
+  .niv-btn{min-width:calc(50% - 5px);flex:1}
+  .legende-barre .lien-suite{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.deplier .fleche{transition:none}}

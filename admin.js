@@ -6,20 +6,28 @@
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
 // Deux sections de admin.html : #admin (la liste des élèves) et #admin-resultats.
+// Exercices : la colonne « Exercices » dit combien sont ouverts à l'élève ; le bouton « Gérer les exercices » mène à la page
+// gestion-exercices.html (l'élève passe par le stockage de session, jamais dans l'adresse).
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
-import { quandPret } from './espace.js?v=8aee202d';
+import { quandPret } from './espace.js?v=870198fb';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant
 } from './firebase.js?v=bc7ad3d2';
+import { CATALOGUE } from './catalogue-exercices.js?v=7647c511';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
 const second = getAuth(initializeApp(config, 'creation'));
 let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif}]
 let choisie = '';      // e-mail de l'élève dont on regarde les résultats ('' : tout le monde)
+// Venue de la page Gestion des exercices (« Voir les résultats de … ») : on ouvre les résultats de la fiche choisie
+try { choisie = sessionStorage.getItem('pn-resultats-eleve') || ''; sessionStorage.removeItem('pn-resultats-eleve'); } catch(err){}
+// Toutes les clés d'exercice du site (catalogue-exercices.js) : pour compter ceux qui sont ouverts à chaque élève
+const CLES = new Set(CATALOGUE.flatMap(g => g.cartes.flatMap(c => c.etapes.flatMap(e => e.ex.map(x => x.cle)))));
+const nbOuverts = e => Object.keys(e.ouverts || {}).filter(k => CLES.has(k)).length;
 
 const SITE = 'https://profenatalia.fr/';
 const lienEspace = langue => SITE + (langue === 'es' ? 'es/' : '') + 'espace.html';
@@ -33,7 +41,7 @@ quandPret(s => {
     return;
   }
   monter();
-  chargerEleves().then(resultats);
+  chargerEleves().then(resultats).then(() => { if(choisie) secR.scrollIntoView(); });
 });
 
 // Construit les deux sections de la page (la liste se remplit ensuite).
@@ -91,12 +99,13 @@ function afficherEleves(){
   filtre.value = choisie;
   if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez vos élèves ci-dessus.', 'Todavía no hay nadie en la lista: agrega a tus estudiantes arriba.')}</p></div>`; return; }
   zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
-      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
+      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Exercices', 'Ejercicios')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
     </tr></thead><tbody>${eleves.map(e => `<tr data-email="${esc(e.email)}">
       <td><b class="nom">${esc(e.nom)}</b><span class="page">${esc(e.email)}</span></td>
       <td class="date">${date(e.ajoute)}</td>
       <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
       <td class="tarif-cell">${celluleTarif(e)}<button class="lien" data-a="tarif">${T('Changer', 'Cambiar')}</button></td>
+      <td class="exos-cell">${celluleExos(e)}<a class="btn b petit" href="gestion-exercices.html" data-gerer>${T('Gérer les exercices', 'Gestionar los ejercicios')}</a></td>
       <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
         <a class="btn b petit" href="bibliotheque.html#prets" data-livres>${T('Livres', 'Libros')}</a></div></td>
       <td class="gestion"><div class="actions">
@@ -112,6 +121,16 @@ function afficherEleves(){
   zone.querySelectorAll('a[data-livres]').forEach(a => a.addEventListener('click', () => {
     try { sessionStorage.setItem('pn-biblio-eleve', a.closest('tr').dataset.email); } catch(err){}
   }));
+  zone.querySelectorAll('a[data-gerer]').forEach(a => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('pn-gestion-eleve', a.closest('tr').dataset.email); } catch(err){}
+  }));
+}
+
+// « 39 exercices ouverts sur 211 », avec une petite barre
+function celluleExos(e){
+  const n = nbOuverts(e), t = CLES.size;
+  return `<span class="resume-exos">${T(`<b>${n}</b> ${n > 1 ? 'exercices ouverts' : 'exercice ouvert'} sur ${t}`, `<b>${n}</b> ${n === 1 ? 'ejercicio abierto' : 'ejercicios abiertos'} de ${t}`)}`
+    + `<span class="mini-barre" aria-hidden="true"><i style="width:${Math.round(n / t * 100)}%"></i></span></span>`;
 }
 
 // Renommer : le nom devient un champ de saisie dans la ligne, avec Enregistrer / Annuler.
@@ -240,7 +259,7 @@ function monterTarif(){
 <dialog class="fenetre" id="f-tarif" aria-labelledby="t-titre">
 <form method="dialog" class="fen-corps">
   <div class="fen-tete"><div><div class="eyebrow">Tarifa personal</div><h2 id="t-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
-  <p>${T('Prix convenus avec cet élève, pour un cours en visio, au plus le tarif normal. Ils valent pour ses prochaines demandes et pour les cours que vous ajoutez pour lui ; les cours déjà prévus gardent leur prix.', 'Precios acordados con este estudiante, para una clase en línea, como máximo la tarifa normal. Valen para sus próximas solicitudes y para las clases que le agregues; las clases ya previstas conservan su precio.')}</p>
+  <p>${T('Prix convenus pour un cours en visio, au plus le tarif normal. Ils valent pour ses prochaines demandes et pour les cours que vous ajoutez à son nom ; les cours déjà prévus gardent leur prix.', 'Precios acordados para una clase en línea, como máximo la tarifa normal. Valen para sus próximas solicitudes y para las clases que agregues a su nombre; las clases ya previstas conservan su precio.')}</p>
   <div class="grille-tarif">
     ${champ(30, '30 min', T(`normal : ${montant(TARIF[30])}`, `normal: ${montant(TARIF[30])}`))}
     ${champ(45, '45 min', T(`normal : ${montant(TARIF[45])}`, `normal: ${montant(TARIF[45])}`))}

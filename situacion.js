@@ -17,8 +17,9 @@ const shake = x => { x.classList.remove('no'); void x.offsetWidth; x.classList.a
 const plural = n => ES ? `${n} error${n === 1 ? '' : 'es'}` : `${n} erreur${n > 1 ? 's' : ''}`;
 
 /* ---------- 1. ¿Quién lo dice? ---------- */
-// Chaque exercice est facultatif : la page de démo n'affiche que le dialogue.
-if(document.getElementById('quien')){
+// Chaque exercice est facultatif : la page de démo n'affiche que le dialogue, et un exercice fermé à l'élève
+// n'a ni sa zone (remplacée par un cadenas par espace.js) ni son contenu.
+if(document.getElementById('quien') && SIT && SIT.quien){
 const P = SIT.quien;
 const WHO = SIT.who;
 const box = document.getElementById('quien');
@@ -81,7 +82,7 @@ start();
 }
 
 /* ---------- 2. Ordena la frase ---------- */
-if(document.getElementById('orden')){
+if(document.getElementById('orden') && SIT && SIT.orden){
 // Chaque phrase : les mots dans l'ordre, la phrase affichée à la fin, la traduction, et d'autres ordres acceptés.
 const S = SIT.orden;
 const box = document.getElementById('orden');
@@ -152,7 +153,7 @@ start();
 }
 
 /* ---------- 3. El diálogo ---------- */
-if(document.getElementById('chat')){
+if(document.getElementById('chat') && SIT && SIT.dialogo){
 const D = SIT.dialogo;
 const chat = document.getElementById('chat');
 const opts = document.getElementById('dialogo-opts');

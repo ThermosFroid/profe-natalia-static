@@ -22,7 +22,10 @@ et du dossier es/ (en espagnol, mêmes noms de fichiers) :
      (guillemets « », espace avant : ; ? !), et que titres et descriptions sont
      présents et uniques dans chaque langue ;
   7. signale, sans bloquer, les classes CSS utilisées mais jamais définies dans
-     style.css, et les règles de style.css que plus rien n'utilise.
+     style.css, et les règles de style.css que plus rien n'utilise ;
+  8. régénère catalogue-exercices.js, la liste de tous les exercices (catégories,
+     cartes de exercices.html, étapes, exercices, niveaux, en français et en
+     espagnol), lue par la page Gestion des exercices et l'espace élève.
 
 Avec --verifier, le script ne modifie aucun fichier : il échoue si une page
 n'est pas à jour ou s'il reste un problème. C'est ce que lance le crochet git
@@ -36,6 +39,7 @@ import datetime
 import glob
 import hashlib
 import html
+import json
 import os
 import re
 import sys
@@ -107,7 +111,7 @@ HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
 # S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
 # un visiteur venu de Google n'y trouverait que la connexion. Voir non_indexee().
-NON_INDEXEES = {'admin.html', 'bibliotheque.html', 'mes-cours.html'}
+NON_INDEXEES = {'admin.html', 'gestion-exercices.html', 'bibliotheque.html', 'mes-cours.html'}
 NOINDEX = '<meta name="robots" content="noindex">'
 
 # Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
@@ -165,6 +169,8 @@ def ligne_espace(page):
     """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
     if page in ('admin.html', 'bibliotheque.html', 'mes-cours.html'):
         return page
+    if page == 'gestion-exercices.html':
+        return 'admin.html'  # sans ligne à elle dans le menu : on y arrive depuis le tableau des élèves de l'Administration
     if page in SANS_RUBRIQUE or page in dict(MENU['fr']):
         return None
     return 'exercices.html'  # exercices.html et toutes les pages d'exercices
@@ -307,7 +313,7 @@ def version(fichier, cache={}):
 
 
 def versions_modules():
-    """Les modules JavaScript (espace.js, admin.js…) s'importent entre eux (from './firebase.js') :
+    """Les modules JavaScript (espace.js, admin.js…) s'importent entre eux (from './firebase.js', ou import('./firebase.js')) :
     on met aussi un numéro de version sur ces imports. On recommence tant que quelque chose change,
     car le numéro d'un module dépend de ceux qu'il importe."""
     modifies = set()
@@ -317,7 +323,7 @@ def versions_modules():
             avant = open(js, encoding='utf-8').read()
             def avec_version(m):
                 return f"{m[1]}./{m[2]}?v={hashlib.sha1(open(m[2], 'rb').read()).hexdigest()[:8]}{m[3]}"
-            apres = re.sub(r"(from ')\./([\w-]+\.js)(?:\?v=\w+)?(')", avec_version, avant)
+            apres = re.sub(r"(from '|import\(')\./([\w-]+\.js)(?:\?v=\w+)?(')", avec_version, avant)
             if apres != avant:
                 ecrit(js, apres)
                 modifies.add(js)
@@ -325,6 +331,127 @@ def versions_modules():
         if not change or VERIFIER:
             return sorted(modifies)
     sys.exit('versions des modules : les imports tournent en rond.')
+
+
+# --- Catalogue des exercices (catalogue-exercices.js) ---
+# Un exercice = un bloc .exblock d'une page d'exercices (clé « page:ancre », presente:tener), ou toute la page quand elle
+# n'a qu'un exercice sans bloc (clé « page », numeros). La prof ouvre les exercices un par un à chaque élève
+# (gestion-exercices.html) : la fiche de l'élève garde les clés ouvertes, et les règles Firestore ne laissent lire
+# que le contenu de celles-là (collection exercices, même clé).
+CATALOGUE = 'catalogue-exercices.js'
+NIVEAU = r'\b([ABC][12](?:–[ABC][12])?)\b'
+
+
+def texte_seul(fragment):
+    """Le texte d'un morceau de HTML, sans balises, espaces regroupées."""
+    return ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', fragment)).split())
+
+
+def niveau_bas(niveau):
+    """« A1–A2 » → « A1 » : le niveau à partir duquel l'exercice s'ouvre avec « Ouvrir tout un niveau »."""
+    return niveau.split('–')[0]
+
+
+def cartes_exercices(lang):
+    """Les catégories et les cartes de exercices.html dans une langue : [(id, titre, [(href, titre, info, niveau)])]."""
+    h = contenu_principal(open(DOSSIER[lang] + 'exercices.html', encoding='utf-8').read())
+    groupes = []
+    for m in re.finditer(r'<section class="[^"]*" id="(\w+)">(.*?)</section>', h, re.S):
+        cartes = []
+        for c in re.finditer(r'<a class="card" href="([^"]+)"><h3>(.*?)</h3><span class="muted">(.*?)</span>', m[2]):
+            muet = texte_seul(c[3])
+            info, _, niveau = muet.rpartition(' · ')
+            cartes.append((c[1], texte_seul(c[2]), info, niveau))
+        if cartes:
+            groupes.append((m[1], texte_seul(re.search(r'<h2>(.*?)</h2>', m[2])[1]), cartes))
+    return groupes
+
+
+def exercices_page(chemin):
+    """Les exercices d'une page : [(ancre, titre h2, niveau de la pastille ou '')], et ses étapes (pages de conjugaison) :
+    [(titre, [(ancre, nom, sous-titre)])]."""
+    h = contenu_principal(open(chemin, encoding='utf-8').read())
+    blocs = []
+    parts = re.split(r'<div class="exblock[^"]*" id="([^"]+)">', h)
+    for ancre, corps in zip(parts[1::2], parts[2::2]):
+        titre = re.search(r'<h2[^>]*>(.*?)</h2>', corps, re.S)
+        pill = re.search(r'<span class="pill[^"]*">([^<]*)</span>', corps)
+        niveau = re.search(NIVEAU, pill[1]) if pill else None
+        blocs.append((ancre, texte_seul(titre[1]) if titre else ancre, niveau[1] if niveau else ''))
+    etapes = []
+    for e in re.finditer(r'<li class="etape">(.*?)</li>', h, re.S):
+        titre = texte_seul(re.search(r'<h3>(.*?)<span class="etape-compte">', e[1], re.S)[1])
+        puces = []
+        for a in re.finditer(r'<a class="puce-exo[^"]*" href="#([^"]+)">(.*?)</a>', e[1], re.S):
+            nom, _, sous = a[2].partition('<small')
+            puces.append((a[1], texte_seul(nom), texte_seul('<small' + sous) if sous else ''))
+        etapes.append((titre, puces))
+    return blocs, etapes
+
+
+def catalogue(signale):
+    """Écrit catalogue-exercices.js à partir des cartes de exercices.html et des pages d'exercices, FR et ES."""
+    fr, es = cartes_exercices('fr'), cartes_exercices('es')
+    if [(g[0], [c[0] for c in g[2]]) for g in fr] != [(g[0], [c[0] for c in g[2]]) for g in es]:
+        signale('exercices.html', 'cartes différentes entre exercices.html et es/exercices.html : catalogue non mis à jour')
+        return
+    groupes, vues = [], set()
+    for (gid, gfr, cfr), (_, ges, ces) in zip(fr, es):
+        cartes = []
+        for (href, tfr, ifr, niv), (_, tes, ies, _) in zip(cfr, ces):
+            fichier, _, ancre = href.partition('#')
+            page = fichier[:-len('.html')]
+            blocs_fr, etapes_fr = exercices_page(fichier)
+            blocs_es, etapes_es = exercices_page('es/' + fichier)
+            noms_es = dict((a, t) for a, t, _ in blocs_es)
+            # Les exercices de la carte : un seul bloc (lien avec ancre), tous ceux de la page, ou la page entière.
+            blocs = [b for b in blocs_fr if b[0] == ancre] if ancre else blocs_fr
+            def exo(a, nom, sous, n):
+                cle = page + ':' + a if a else page
+                vues.add(cle)
+                return {'cle': cle, 'nom': nom, 'sous': sous, 'niveau': n or niv}
+            if not blocs:
+                etapes = [{'titre': ['', ''], 'ex': [exo('', [tfr, tes], ['', ''], niv)]}]
+            elif etapes_fr and not ancre:
+                puces_es = {a: (n, s) for _, ps in etapes_es for a, n, s in ps}
+                niveaux = {a: n for a, _, n in blocs_fr}
+                etapes = [{'titre': [t, te], 'ex': [exo(a, [n, puces_es.get(a, (n, ''))[0]], [s, puces_es.get(a, ('', s))[1]], niveaux.get(a, ''))
+                                                      for a, n, s in ps]}
+                          for (t, ps), (te, _) in zip(etapes_fr, etapes_es)]
+                dans = {a for _, ps in etapes_fr for a, _, _ in ps}
+                for a, _, _ in blocs_fr:
+                    if a not in dans:
+                        signale(fichier, f'exercice #{a} absent du sommaire : il ne pourra pas être ouvert aux élèves')
+            else:
+                etapes = [{'titre': ['', ''], 'ex': [exo(a, [t, noms_es.get(a, t)], ['', ''], n) for a, t, n in blocs]}]
+            if ancre and not blocs:
+                signale('exercices.html', f'carte {href} : bloc #{ancre} introuvable dans {fichier}')
+            cartes.append({'page': page, 'ancre': ancre, 'titre': [tfr, tes], 'info': [ifr, ies], 'niveau': niv, 'etapes': etapes})
+        groupes.append({'id': gid, 'titre': [gfr, ges], 'cartes': cartes})
+    # Un bloc d'exercice qu'aucune carte ne montre ne pourrait jamais être ouvert.
+    for _, _, cartes in fr:
+        for fichier in {c[0].partition('#')[0] for c in cartes}:
+            for a, _, _ in exercices_page(fichier)[0]:
+                if fichier[:-5] + ':' + a not in vues:
+                    signale(fichier, f'exercice #{a} sans carte dans exercices.html : il ne pourra pas être ouvert aux élèves')
+    for g in groupes:
+        for c in g['cartes']:
+            for e in c['etapes']:
+                for x in e['ex']:
+                    if not re.fullmatch(NIVEAU, x['niveau']):
+                        signale(c['page'] + '.html', f'niveau introuvable pour l\'exercice {x["cle"]}')
+                    x['niv'] = niveau_bas(x['niveau'])
+    lignes = ',\n'.join('  ' + json.dumps(g, ensure_ascii=False, separators=(',', ':')) for g in groupes)
+    texte = ('// Fichier généré par _outils/maj_site.py à partir de exercices.html et des pages d\'exercices (FR et ES) :\n'
+             '// ne pas le modifier à la main. Chaque catégorie de exercices.html, ses cartes, leurs étapes et leurs exercices.\n'
+             '// Exercice : cle (« page:ancre », ou « page » pour une page d\'un seul exercice sans bloc), nom et sous-titre\n'
+             '// [français, espagnol], niveau (« A1–A2 ») et niv (le plus bas : « A1 »). Lu par gestion-exercices.js, admin.js\n'
+             '// et cartes-exercices.js.\n'
+             'export const CATALOGUE = [\n' + lignes + '\n];\n')
+    if not os.path.exists(CATALOGUE) or open(CATALOGUE, encoding='utf-8').read() != texte:
+        ecrit(CATALOGUE, texte)
+        return [CATALOGUE]
+    return []
 
 
 def remplace_un(motif, nouveau, texte, page, quoi):
@@ -440,9 +567,11 @@ def coherence(pages, signale, surveille):
 def main():
     os.chdir(RACINE)
     pages = sorted(glob.glob('*.html')) + sorted(glob.glob('es/*.html'))
-    modifiees = versions_modules()
     problemes = {}  # message -> pages concernées
     signale = lambda page, msg: problemes.setdefault(msg, []).append(page)
+    # Le catalogue d'abord : les modules qui l'importent prennent ensuite son numéro de version.
+    modifiees = catalogue(signale) or []
+    modifiees += versions_modules()
     ids = {}
     hors_sitemap = set()
 

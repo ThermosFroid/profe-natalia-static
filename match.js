@@ -8,6 +8,8 @@
 const ES = document.documentElement.lang === 'es';
 const T = (fr, es) => ES ? es : fr;
 const board = document.getElementById('board');
+// Exercice fermé à l'élève (espace.js l'a remplacé par un cadenas) ou contenu absent : rien à monter.
+if(!board || !C.images || !C.images[board.dataset.set]) return;
 const bank = document.getElementById('bank');
 const status = document.getElementById('status');
 const scoreEl = document.getElementById('score');

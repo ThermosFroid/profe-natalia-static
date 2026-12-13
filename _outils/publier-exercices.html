@@ -21,7 +21,9 @@
 <body>
 <h1>Publier les exercices vers Firebase</h1>
 <p>Outil local : il lit le contenu des exercices dans <code>_prive/contenu/</code> et les pages du site, puis envoie
-un document par page dans Firestore (<code>contenu/&lt;page&gt;</code>). Ouvrir avec le serveur local
+un document par exercice dans Firestore (<code>exercices/&lt;clé&gt;</code>, clé du catalogue : <code>presente:tener</code>,
+<code>restaurante:vocab</code>, <code>numeros</code>). Un élève ne peut lire que les exercices que la prof lui a ouverts
+(page Gestion des exercices). Ouvrir avec le serveur local
 (<code>http://localhost:8765/_outils/publier-exercices.html</code>), se connecter avec un compte administrateur, puis « Publier ».</p>
 
 <h2>1. Ce qui sera envoyé</h2>
@@ -40,7 +42,8 @@ un document par page dans Firestore (<code>contenu/&lt;page&gt;</code>). Ouvrir 
 <p style="margin-top:12px" id="journal"></p>
 
 <script type="module">
-import { auth, db, onAuthStateChanged, signInWithEmailAndPassword, doc, getDoc, setDoc, serverTimestamp } from '../firebase.js';
+import { auth, db, onAuthStateChanged, signInWithEmailAndPassword, doc, getDoc, getDocs, setDoc, deleteDoc, collection, serverTimestamp } from '../firebase.js';
+import { CATALOGUE } from '../catalogue-exercices.js';
 
 const $ = s => document.querySelector(s);
 const journal = t => { $('#journal').textContent += t + '\n'; };
@@ -63,39 +66,53 @@ async function chargerContenu(){
   return {C: window.CONTENU, fichiers};
 }
 
-// 2. Les pages d'exercices : celles vers lesquelles pointe exercices.html et qui chargent espace.js.
+// 2. Les pages d'exercices, dans l'ordre du catalogue (catalogue-exercices.js, généré par maj_site.py).
 async function pagesExercices(){
-  const h = await (await fetch('../exercices.html')).text();
-  const noms = [...new Set([...h.matchAll(/href="([\w-]+)\.html[#"]/g)].map(m => m[1]))];
   const pages = {};
-  for(const p of noms){
-    const t = await (await fetch('../' + p + '.html')).text();
-    if(/src="espace\.js/.test(t) && /window\.LANCEURS|src="(exercices|match|situacion|numeros|saludos)\.js/.test(t)) pages[p] = t;
-  }
+  for(const g of CATALOGUE) for(const c of g.cartes)
+    if(!pages[c.page]) pages[c.page] = await (await fetch('../' + c.page + '.html')).text();
   return pages;
+}
+
+// Les blocs .exblock d'une page : ancre → HTML du bloc.
+function blocs(h){
+  const parts = h.split(/<div class="exblock[^"]*" id="([^"]+)">/);
+  const out = {};
+  for(let i = 1; i < parts.length; i += 2) out[parts[i]] = parts[i + 1];
+  return out;
+}
+
+// Le contenu d'un exercice : ce que les moteurs lisent (C.exos, C.images, C.situacion, C.saludos), pour lui seul.
+// Une situation est coupée en trois (quien, orden, dialogo) ; chaque partie garde les petits textes communs (who, speaker…).
+function contenuDe(C, cle, page, h){
+  const morceau = cle.includes(':') ? blocs(h)[cle.split(':')[1]] : h;
+  if(morceau === undefined){ erreurs.push(`${cle} : bloc introuvable dans ${page}.html`); return null; }
+  const d = {};
+  const exo = (morceau.match(/data-exo="(\w+)"/) || [])[1];
+  if(exo){ if(C.exos && C.exos[exo]) d.exos = {[exo]: C.exos[exo]}; else erreurs.push(`${cle} : exercice « ${exo} » absent de _prive/contenu/`); }
+  const set = (morceau.match(/data-set="(\w+)"/) || [])[1];
+  if(set){ if(C.images && C.images[set]) d.images = {[set]: C.images[set]}; else erreurs.push(`${cle} : jeu d'images « ${set} » absent de _prive/contenu/images.js`); }
+  const partie = [['quien', 'quien'], ['orden', 'orden'], ['chat', 'dialogo']].find(([id]) => morceau.includes(`id="${id}"`));
+  if(partie){
+    const sit = C.situaciones && C.situaciones[(h.match(/data-set="(\w+)"/) || [])[1]];
+    if(!sit || !sit[partie[1]]) erreurs.push(`${cle} : situation absente ou incomplète (_prive/contenu/situacion-${page}.js)`);
+    else {
+      const commun = Object.fromEntries(Object.entries(sit).filter(([k]) => !['quien', 'orden', 'dialogo'].includes(k)));
+      d.situacion = {...commun, [partie[1]]: sit[partie[1]]};
+    }
+  }
+  if(/id="col-es"/.test(morceau)){ if(C.saludos) d.saludos = C.saludos; else erreurs.push(`${cle} : _prive/contenu/saludos.js manquant`); }
+  // Los números : rien à envoyer (l'exercice est fabriqué par numeros.js), mais le document doit exister : il n'est lisible
+  // que si l'exercice est ouvert à l'élève.
+  if(!Object.keys(d).length && !/id="grid"/.test(morceau)) erreurs.push(`${cle} : aucun exercice reconnu`);
+  return JSON.stringify(d);
 }
 
 function construire(C, pages){
   const out = {};
-  for(const [p, h] of Object.entries(pages)){
-    const d = {};
-    const exos = [...h.matchAll(/data-exo="(\w+)"/g)].map(m => m[1]);
-    if(exos.length){
-      d.exos = {};
-      for(const k of exos){ if(C.exos && C.exos[k]) d.exos[k] = C.exos[k]; else erreurs.push(`${p} : exercice « ${k} » absent de _prive/contenu/exos.js`); }
-    }
-    const set = (h.match(/data-set="(\w+)"/) || [])[1];
-    if(set){
-      if(C.images && C.images[set]) d.images = {[set]: C.images[set]};
-      else erreurs.push(`${p} : jeu d'images « ${set} » absent de _prive/contenu/images.js`);
-      if(/id="quien"/.test(h)){
-        if(C.situaciones && C.situaciones[set]) d.situacion = C.situaciones[set];
-        else erreurs.push(`${p} : situation « ${set} » absente (_prive/contenu/situacion-${set}.js)`);
-      }
-    }
-    if(/id="col-es"/.test(h)){ if(C.saludos) d.saludos = C.saludos; else erreurs.push(`${p} : _prive/contenu/saludos.js manquant`); }
-    if(!Object.keys(d).length && !/id="grid"/.test(h)) erreurs.push(`${p} : aucun exercice reconnu dans la page`);
-    out[p] = JSON.stringify(d);
+  for(const g of CATALOGUE) for(const c of g.cartes) for(const e of c.etapes) for(const x of e.ex){
+    const j = contenuDe(C, x.cle, c.page, pages[c.page]);
+    if(j !== null) out[x.cle] = j;
   }
   return out;
 }
@@ -104,10 +121,11 @@ try {
   const [{C, fichiers}, pages] = await Promise.all([chargerContenu(), pagesExercices()]);
   docs = construire(C, pages);
   $('#resume').innerHTML = `<p>${fichiers.length} fichiers de contenu lus : ${fichiers.join(', ')}.</p>
-    <table><thead><tr><th>Page</th><th>Contenu</th><th>Taille</th></tr></thead><tbody>${Object.entries(docs).map(([p, j]) => {
+    <p>${Object.keys(docs).length} exercices à envoyer.</p>
+    <table><thead><tr><th>Exercice (clé)</th><th>Contenu</th><th>Taille</th></tr></thead><tbody>${Object.entries(docs).map(([k, j]) => {
       const d = JSON.parse(j);
-      const quoi = [d.exos && Object.keys(d.exos).join(', '), d.images && 'images', d.situacion && 'situation', d.saludos && 'saludos'].filter(Boolean).join(' · ') || '(aucune donnée : exercice généré par son script)';
-      return `<tr><td>${p}</td><td>${quoi}</td><td>${(j.length / 1024).toFixed(1)} Ko</td></tr>`;
+      const quoi = [d.exos && Object.keys(d.exos).join(', '), d.images && 'images', d.situacion && 'situation : ' + Object.keys(d.situacion).filter(x => ['quien', 'orden', 'dialogo'].includes(x)).join(''), d.saludos && 'saludos'].filter(Boolean).join(' · ') || '(aucune donnée : exercice fabriqué par son script)';
+      return `<tr><td>${k}</td><td>${quoi}</td><td>${(j.length / 1024).toFixed(1)} Ko</td></tr>`;
     }).join('')}</tbody></table>`
     + (erreurs.length ? `<p class="non"><b>À corriger avant de publier :</b><br>${erreurs.join('<br>')}</p>` : '<p class="ok">Tout est cohérent.</p>');
 } catch(e){
@@ -131,11 +149,18 @@ $('#publier').addEventListener('click', async () => {
   $('#publier').disabled = true;
   $('#journal').textContent = '';
   let n = 0;
-  for(const [p, json] of Object.entries(docs)){
-    try { await setDoc(doc(db, 'contenu', p), {json, maj: serverTimestamp()}); journal('✓ ' + p); n++; }
-    catch(err){ journal('✗ ' + p + ' : ' + (err.code || err.message)); }
+  for(const [k, json] of Object.entries(docs)){
+    try { await setDoc(doc(db, 'exercices', k), {json, maj: serverTimestamp()}); journal('✓ ' + k); n++; }
+    catch(err){ journal('✗ ' + k + ' : ' + (err.code || err.message)); }
   }
-  journal(`\n${n} / ${Object.keys(docs).length} pages publiées.`);
+  journal(`\n${n} / ${Object.keys(docs).length} exercices publiés.`);
+  // Les exercices retirés du site (plus dans le catalogue) : leur document est effacé.
+  if(n === Object.keys(docs).length){
+    try {
+      const vieux = (await getDocs(collection(db, 'exercices'))).docs.map(d => d.id).filter(k => !(k in docs));
+      for(const k of vieux){ await deleteDoc(doc(db, 'exercices', k)); journal('effacé (plus sur le site) : ' + k); }
+    } catch(err){ journal('Anciens exercices non vérifiés : ' + (err.code || err.message)); }
+  }
   $('#publier').disabled = false;
 });
 </script>

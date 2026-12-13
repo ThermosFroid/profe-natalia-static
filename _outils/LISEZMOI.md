@@ -67,14 +67,25 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 - `firebase.js` : la connexion au projet (configuration publique, pas un secret).
 - `espace.js` : formulaire de connexion, ouverture des exercices, enregistrement des résultats. Chargé sur
   toutes les pages d'exercices, sur `espace.html` (« Mon espace »), `admin.html` et `bibliotheque.html`.
-- `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats).
+- `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats ; combien d'exercices
+  sont ouverts à chacun, et le bouton « Gérer les exercices »).
+- `gestion-exercices.js` : la page Gestion des exercices (administratrices seulement, sans entrée dans le menu : on y arrive
+  depuis le tableau de l'Administration) : ouvrir ou fermer les exercices d'un élève (fiche `eleves`, champ `ouverts`).
+- `catalogue-exercices.js` : **généré par `maj_site.py`** à partir de `exercices.html` et des pages d'exercices (FR et ES) :
+  catégories, cartes, étapes et exercices, avec leur niveau. Un exercice = un bloc `.exblock` (clé `page:ancre`,
+  `presente:tener`), ou une page sans bloc (clé `page`, `numeros`). Pour qu'un exercice puisse être ouvert, son bloc doit
+  être montré par une carte de `exercices.html` et, sur une page de conjugaison, par une pastille du sommaire (le script
+  le vérifie). Changer l'ancre d'un bloc change sa clé : les élèves devront se le voir rouvrir.
+- `cartes-exercices.js` : sur `exercices.html`, pour un élève connecté, les cartes « Pas encore ouvert », « 3 sur 22
+  exercices ouverts », « Nouveau », et le bandeau des exercices ouverts depuis moins d'une semaine.
 - `bibliotheque.js` : la page Bibliothèque (administratrices seulement) : les livres prêtés aux élèves
   (collections `livres`, `couvertures`, `prets`). Les photos de couverture sont réduites dans le navigateur
   avant l'envoi (pas de Storage en formule Spark) : une miniature dans la fiche du livre, la grande image à part.
-- `firestore.rules` : les règles de sécurité, à copier dans la console (voir plus bas).
+- `firestore.rules` : les règles de sécurité, publiées par `npm run regles` dans `_prive/outils-node/` (voir plus bas).
 - Les moteurs (`exercices.js`, `match.js`, `situacion.js`, `numeros.js`, `saludos.js`) sont publics mais
   ne contiennent plus les questions : ils s'inscrivent dans `window.LANCEURS` et `espace.js` les lance avec
-  le contenu de la page lu dans Firestore (`contenu/<page>`).
+  le contenu des exercices de la page ouverts à l'élève, lu dans Firestore (`exercices/<clé>`, un document par exercice ;
+  les règles refusent les autres). Les exercices fermés gardent leur place, avec un cadenas.
 
 ### Le contenu des exercices : `_prive/`
 
@@ -86,7 +97,8 @@ Sur un autre ordinateur, après avoir cloné le site : `git clone https://github
 Après toute modification d'un exercice :
 
 1. lancer le serveur local, puis ouvrir `http://localhost:8765/_outils/publier-exercices.html` ;
-2. vérifier le tableau (« Tout est cohérent »), se connecter avec un compte administrateur, cliquer sur « Publier ».
+2. vérifier le tableau (« Tout est cohérent »), se connecter avec un compte administrateur, cliquer sur « Publier » :
+   un document par exercice (`exercices/<clé>`) ; ceux des exercices retirés du site sont effacés.
 3. enregistrer dans le dépôt privé : `cd _prive && git add -A && git commit -m "…" && git push`.
 
 Ajouter un exercice : sa question dans `_prive/contenu/exos.js` (ou son jeu dans `images.js`, sa situation
@@ -96,7 +108,9 @@ dans `situacion-<nom>.js`), son bloc dans la page (`data-exo`, `data-set`), puis
 
 1. **Authentication > Mode de connexion** : « Adresse e-mail/Mot de passe » activé.
    **Paramètres > Domaines autorisés** : `profenatalia.fr` (et `localhost`, présent par défaut).
-2. **Firestore Database > Règles** : coller le contenu de `firestore.rules`, puis « Publier ».
+2. **Règles Firestore** : `cd _prive/outils-node && npm run regles` (tests, puis publication de `firestore.rules` par l'outil
+   Firebase, après `npx firebase login` une fois sur l'ordinateur). Sans l'outil : *Firestore Database > Règles*, coller
+   le contenu de `firestore.rules`, puis « Publier ».
 3. **Comptes administrateurs** : *Authentication > Utilisateurs > Ajouter un utilisateur* (e-mail + mot de passe
    provisoire), copier son « UID utilisateur », puis *Firestore > Commencer une collection* `admins`,
    document dont l'ID est cet UID (un champ au choix, par exemple `nom`). Le mot de passe se change ensuite
