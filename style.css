@@ -564,13 +564,34 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .note-score.gris{background:var(--sand);color:var(--grey)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 .tab .actions .lien{font-size:15px;min-height:40px}
-/* Tableau des élèves : la colonne « Gestion du compte », plus discrète que le suivi */
-.tab td.gestion .lien{color:var(--grey);font-weight:400;font-size:14px}
-.tab td.gestion .lien:hover{color:var(--navy)}
-.tab td.gestion .lien.rouge{color:var(--red)}
-/* Colonne « Tarif » de l'Administration (tarif personnel d'un élève, admin.js) */
+/* Tableau des élèves de l'Administration (admin.js) : cinq colonnes alignées en haut, sans défilement sur ordinateur */
+.tab-eleves th,.tab-eleves td{padding-inline:16px}
+.tab-eleves td{vertical-align:top}
+.tab-eleves .nom-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.tab-eleves .nom-ligne .note-score{font-size:13px;padding:1px 10px}
+.tab-eleves .ajoute{display:block;margin-top:2px;font-size:14px;color:var(--grey)}
+.tab-eleves tr.suspendu .nom{color:var(--grey)}
+.tab-eleves .exos-cell{min-width:170px}
+.tab-eleves .exos-cell .mini-barre{width:100%;max-width:170px}
+.tab-eleves .btn{white-space:nowrap;gap:6px}
+.tab-eleves .tarif-cell{min-width:165px}
+.tab-eleves .suivi .actions{flex-direction:column;align-items:stretch;gap:8px}
+/* Sur téléphone (une ligne = un bloc) : un peu d'air entre les parties, Résultats et Livres côte à côte */
+@media(max-width:600px){
+  .tab-eleves td + td{margin-top:10px}
+  .tab-eleves td.suivi .actions{flex-direction:row;align-items:center}
+}
+/* Colonne « Tarif » : l'étiquette, puis un prix par ligne avec sa durée */
 .tarif-cell .detail{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--grey)}
 .tarif-cell .lien{display:block;font-size:14px;min-height:40px}
+.prix-perso{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 12px;margin:6px 0 0;font-size:14px;line-height:1.5}
+.prix-perso dt{color:var(--grey)}
+.prix-perso dd{margin:0;font-weight:700;color:var(--navy)}
+/* Menu « Compte ▾ » du compte d'un élève (popover, posé sous son bouton par admin.js) */
+.menu-compte{position:fixed;inset:auto;margin:0;min-width:240px;padding:8px;border:0;border-radius:10px;background:#fff;box-shadow:var(--ombre-haute)}
+.menu-compte button{display:flex;align-items:center;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;font:15px var(--sans);color:var(--navy);text-align:left;cursor:pointer}
+.menu-compte button:hover{background:var(--surface)}
+.menu-compte button.rouge{color:var(--red);margin-top:4px;border-top:1px solid var(--surface);border-radius:0 0 6px 6px}
 /* Fenêtre du tarif : quatre montants, le symbole € dans le champ, le tarif normal dessous */
 .grille-tarif{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .champ-euros{position:relative;display:block}

@@ -44,6 +44,9 @@ quandPret(s => {
   chargerEleves().then(resultats).then(() => { if(choisie) secR.scrollIntoView(); });
 });
 
+// Le menu « Compte ▾ » d'un élève est posé sous son bouton : on le referme dès que la page ou le tableau défile
+document.addEventListener('scroll', () => document.querySelectorAll('.menu-compte:popover-open').forEach(m => m.hidePopover()), {capture: true, passive: true});
+
 // Construit les deux sections de la page (la liste se remplit ensuite).
 function monter(){
   sec.hidden = secR.hidden = false;
@@ -98,24 +101,37 @@ function afficherEleves(){
     + eleves.map(e => `<option value="${esc(e.email)}">${esc(e.nom)}</option>`).join('');
   filtre.value = choisie;
   if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez vos élèves ci-dessus.', 'Todavía no hay nadie en la lista: agrega a tus estudiantes arriba.')}</p></div>`; return; }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab"><thead><tr>
-      <th>${T('Élève', 'Alumno')}</th><th>${T('Ajout', 'Agregado')}</th><th>${T('Accès', 'Acceso')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Exercices', 'Ejercicios')}</th><th>${T('Suivi', 'Seguimiento')}</th><th class="gestion">${T('Gestion du compte', 'Gestión de la cuenta')}</th>
-    </tr></thead><tbody>${eleves.map(e => `<tr data-email="${esc(e.email)}">
-      <td><b class="nom">${esc(e.nom)}</b><span class="page">${esc(e.email)}</span></td>
-      <td class="date">${date(e.ajoute)}</td>
-      <td>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</td>
+  // Cinq colonnes, sans défilement sur un écran d'ordinateur : l'accès et la date d'ajout sont sous le nom,
+  // la gestion du compte (rarement utile) dans un petit menu « Compte ▾ »
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-eleves"><thead><tr>
+      <th>${T('Élève', 'Alumno')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Exercices', 'Ejercicios')}</th><th>${T('Suivi', 'Seguimiento')}</th><th>${T('Compte', 'Cuenta')}</th>
+    </tr></thead><tbody>${eleves.map((e, i) => `<tr data-email="${esc(e.email)}"${e.actif ? '' : ' class="suspendu"'}>
+      <td class="td-eleve"><span class="nom-ligne"><b class="nom">${esc(e.nom)}</b>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</span>
+        <span class="page">${esc(e.email)}</span>${e.ajoute ? `<span class="ajoute">${T('Ajouté le', 'Agregado el')} ${jour(e.ajoute)}</span>` : ''}</td>
       <td class="tarif-cell">${celluleTarif(e)}<button class="lien" data-a="tarif">${T('Changer', 'Cambiar')}</button></td>
       <td class="exos-cell">${celluleExos(e)}<a class="btn b petit" href="gestion-exercices.html" data-gerer>${T('Gérer les exercices', 'Gestionar los ejercicios')}</a></td>
-      <td><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
+      <td class="suivi"><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
         <a class="btn b petit" href="bibliotheque.html#prets" data-livres>${T('Livres', 'Libros')}</a></div></td>
-      <td class="gestion"><div class="actions">
-        <button class="lien" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
-        <button class="lien" data-a="actif">${e.actif ? T('Suspendre', 'Suspender') : T('Réactiver', 'Reactivar')}</button>
-        <button class="lien" data-a="inviter">${T('Renvoyer l\'e-mail', 'Reenviar el correo')}</button>
-        <button class="lien rouge" data-a="suppr">${T('Supprimer', 'Eliminar')}</button>
-      </div></td></tr>`).join('')}</tbody></table></div>
+      <td class="gestion"><button class="btn o clair petit" type="button" popovertarget="compte-${i}" aria-label="${T(`Gérer le compte de ${esc(e.nom)}`, `Gestionar la cuenta de ${esc(e.nom)}`)}">${T('Compte', 'Cuenta')} <span aria-hidden="true">▾</span></button>
+        <div class="menu-compte" id="compte-${i}" popover>
+          <button type="button" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
+          <button type="button" data-a="actif">${e.actif ? T('Suspendre l\'accès', 'Suspender el acceso') : T('Réactiver l\'accès', 'Reactivar el acceso')}</button>
+          <button type="button" data-a="inviter">${T('Renvoyer l\'e-mail du mot de passe', 'Reenviar el correo de la contraseña')}</button>
+          <button type="button" class="rouge" data-a="suppr">${T('Supprimer de la liste', 'Eliminar de la lista')}</button>
+        </div></td></tr>`).join('')}</tbody></table></div>
     <p class="acces-msg" aria-live="polite"></p>`;
-  zone.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => action(b.dataset.a, b.closest('tr').dataset.email)));
+  // Menu « Compte ▾ » : posé sous son bouton à l'ouverture (il s'affiche au-dessus de la page), refermé au défilement
+  zone.querySelectorAll('.menu-compte').forEach(m => m.addEventListener('toggle', ev => {
+    if(ev.newState !== 'open') return;
+    const r = zone.querySelector(`[popovertarget="${m.id}"]`).getBoundingClientRect();
+    const bas = r.bottom + 6 + m.offsetHeight > innerHeight;
+    m.style.top = (bas ? Math.max(8, r.top - 6 - m.offsetHeight) : r.bottom + 6) + 'px';
+    m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
+  }));
+  zone.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => {
+    b.closest('[popover]')?.hidePopover();
+    action(b.dataset.a, b.closest('tr').dataset.email);
+  }));
   // « Livres » : l'élève choisi passe à la page Bibliothèque par le stockage de session, jamais dans l'adresse
   // (l'adresse des pages est comptée par Umami : aucune adresse e-mail ne doit y figurer)
   zone.querySelectorAll('a[data-livres]').forEach(a => a.addEventListener('click', () => {
@@ -126,10 +142,10 @@ function afficherEleves(){
   }));
 }
 
-// « 39 exercices ouverts sur 211 », avec une petite barre
+// « 39 ouverts sur 211 » (sous le titre « Exercices » de la colonne), avec une petite barre
 function celluleExos(e){
   const n = nbOuverts(e), t = CLES.size;
-  return `<span class="resume-exos">${T(`<b>${n}</b> ${n > 1 ? 'exercices ouverts' : 'exercice ouvert'} sur ${t}`, `<b>${n}</b> ${n === 1 ? 'ejercicio abierto' : 'ejercicios abiertos'} de ${t}`)}`
+  return `<span class="resume-exos">${T(`<b>${n}</b> ${n > 1 ? 'ouverts' : 'ouvert'} sur ${t}`, `<b>${n}</b> ${n === 1 ? 'abierto' : 'abiertos'} de ${t}`)}`
     + `<span class="mini-barre" aria-hidden="true"><i style="width:${Math.round(n / t * 100)}%"></i></span></span>`;
 }
 
@@ -239,6 +255,8 @@ async function action(a, email){
 
 // --- Tarif personnel d'un élève ---
 const aujourdhui = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Paris'}).format(new Date());
+// Date sans l'heure : « 9 déc. 2026 » (jour au format AAAA-MM-JJ, ou date de Firestore)
+const jour = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString(ES ? 'es-CO' : 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
 const finCourte = j => new Date(j + 'T12:00:00').toLocaleDateString(ES ? 'es-CO' : 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'});
 // Un tarif personnel court tant que sa date de fin (facultative) n'est pas passée
 const tarifEnCours = t => !!t && (!t.fin || t.fin >= aujourdhui());
@@ -248,8 +266,9 @@ function celluleTarif(e){
   const t = e.tarif;
   if(!tarifEnCours(t)) return `<span class="note-score gris">${T('Normal', 'Normal')}</span>`
     + (t ? `<span class="detail">${T('tarif personnel terminé le', 'tarifa personal terminada el')} ${finCourte(t.fin)}</span>` : '');
-  return `<span class="etiq">${T('Personnel', 'Personal')}</span><span class="detail">${montant(t[30])} · ${montant(t[45])} · ${montant(t[60])}`
-    + `${t.fin ? `<br>${T('jusqu\'au', 'hasta el')} ${finCourte(t.fin)}` : (t.depuis ? `<br>${T('depuis le', 'desde el')} ${date(t.depuis)}` : '')}</span>`;
+  return `<span class="etiq">${T('Personnel', 'Personal')}</span><dl class="prix-perso"><dt>30 min</dt><dd>${montant(t[30])}</dd>`
+    + `<dt>45 min</dt><dd>${montant(t[45])}</dd><dt>1 h</dt><dd>${montant(t[60])}</dd></dl>`
+    + `${t.fin ? `<span class="detail">${T('jusqu\'au', 'hasta el')} ${finCourte(t.fin)}</span>` : (t.depuis ? `<span class="detail">${T('depuis le', 'desde el')} ${jour(t.depuis)}</span>` : '')}`;
 }
 
 function monterTarif(){
