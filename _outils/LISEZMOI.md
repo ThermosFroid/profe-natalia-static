@@ -76,7 +76,7 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
   `presente:tener`), ou une page sans bloc (clé `page`, `numeros`). Pour qu'un exercice puisse être ouvert, son bloc doit
   être montré par une carte de `exercices.html` et, sur une page de conjugaison, par une pastille du sommaire (le script
   le vérifie). Sur toute page à sommaire « Votre parcours », FR et ES, le script signale aussi un bloc sans pastille.
-  Les étapes ne passent dans le catalogue que pour les pages de conjugaison (plusieurs pastilles par étape). Changer l'ancre d'un bloc change sa clé : les élèves devront se le voir rouvrir.
+  Les étapes ne passent dans le catalogue que pour une carte sans ancre dont le sommaire a des titres d'étape et plusieurs pastilles par étape (conjugaison) ; les situations (sommaire sans étapes) et les cartes à ancre gardent la liste simple. Changer l'ancre d'un bloc change sa clé : les élèves devront se le voir rouvrir.
 - `cartes-exercices.js` : sur `exercices.html`, pour un élève connecté, les cartes « Pas encore ouvert », « 3 sur 22
   exercices ouverts », « Nouveau », et le bandeau des exercices ouverts depuis moins d'une semaine.
 - `bibliotheque.js` : la page Bibliothèque (administratrices seulement) : les livres prêtés aux élèves

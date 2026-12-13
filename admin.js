@@ -10,13 +10,13 @@
 // gestion-exercices.html (l'élève passe par le stockage de session, jamais dans l'adresse).
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
-import { quandPret } from './espace.js?v=c94b1ba2';
+import { quandPret } from './espace.js?v=e2266b31';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant
 } from './firebase.js?v=bc7ad3d2';
-import { CATALOGUE } from './catalogue-exercices.js?v=773c88bf';
+import { CATALOGUE } from './catalogue-exercices.js?v=a42fe1bd';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');

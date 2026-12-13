@@ -368,8 +368,8 @@ def cartes_exercices(lang):
 
 
 def exercices_page(chemin):
-    """Les exercices d'une page : [(ancre, titre h2, niveau de la pastille ou '')], et ses étapes (pages de conjugaison) :
-    [(titre, [(ancre, nom, sous-titre)])]."""
+    """Les exercices d'une page : [(ancre, titre h2, niveau de la pastille ou '')], et les étapes de son sommaire :
+    [(titre, [(ancre, nom, sous-titre)])]. Sommaire sans étapes (situations) : une seule étape, de titre vide."""
     h = contenu_principal(open(chemin, encoding='utf-8').read())
     blocs = []
     parts = re.split(r'<div class="exblock[^"]*" id="([^"]+)">', h)
@@ -378,14 +378,20 @@ def exercices_page(chemin):
         pill = re.search(r'<span class="pill[^"]*">([^<]*)</span>', corps)
         niveau = re.search(NIVEAU, pill[1]) if pill else None
         blocs.append((ancre, texte_seul(titre[1]) if titre else ancre, niveau[1] if niveau else ''))
+    def puces(zone):
+        ps = []
+        for a in re.finditer(r'<a class="puce-exo[^"]*" href="#([^"]+)">(.*?)</a>', zone, re.S):
+            nom, _, sous = re.sub(r'<span class="puce-num"[^>]*>.*?</span>', '', a[2]).partition('<small')
+            ps.append((a[1], texte_seul(nom), texte_seul('<small' + sous) if sous else ''))
+        return ps
     etapes = []
     for e in re.finditer(r'<li class="etape">(.*?)</li>', h, re.S):
-        titre = texte_seul(re.search(r'<h3>(.*?)<span class="etape-compte">', e[1], re.S)[1])
-        puces = []
-        for a in re.finditer(r'<a class="puce-exo[^"]*" href="#([^"]+)">(.*?)</a>', e[1], re.S):
-            nom, _, sous = a[2].partition('<small')
-            puces.append((a[1], texte_seul(nom), texte_seul('<small' + sous) if sous else ''))
-        etapes.append((titre, puces))
+        # Titre de l'étape, sans sa pastille de niveau (« Les bases A1–A2 »)
+        titre = re.sub(r'<span class="pill[^"]*">.*?</span>', '', re.search(r'<h3>(.*?)<span class="etape-compte">', e[1], re.S)[1])
+        etapes.append((texte_seul(titre), puces(e[1])))
+    nav = re.search(r'<nav class="sommaire-conj".*?</nav>', h, re.S)
+    if nav and not etapes:
+        etapes.append(('', puces(nav[0])))
     return blocs, etapes
 
 
@@ -412,9 +418,9 @@ def catalogue(signale):
                 return {'cle': cle, 'nom': nom, 'sous': sous, 'niveau': n or niv}
             if not blocs:
                 etapes = [{'titre': ['', ''], 'ex': [exo('', [tfr, tes], ['', ''], niv)]}]
-            elif etapes_fr and not ancre and any(len(ps) > 1 for _, ps in etapes_fr):
-                # Étapes reprises dans le catalogue pour les pages de conjugaison seulement : ailleurs (situations),
-                # une étape n'a qu'un exercice, la liste simple suffit à la page de gestion.
+            elif etapes_fr and not ancre and all(t for t, _ in etapes_fr) and any(len(ps) > 1 for _, ps in etapes_fr):
+                # Étapes reprises dans le catalogue pour les pages de conjugaison seulement : les situations n'ont pas
+                # d'étapes (titre vide), et les autres pages ont une carte par exercice ; la liste simple suffit à la page de gestion.
                 puces_es = {a: (n, s) for _, ps in etapes_es for a, n, s in ps}
                 niveaux = {a: n for a, _, n in blocs_fr}
                 etapes = [{'titre': [t, te], 'ex': [exo(a, [n, puces_es.get(a, (n, ''))[0]], [s, puces_es.get(a, ('', s))[1]], niveaux.get(a, ''))

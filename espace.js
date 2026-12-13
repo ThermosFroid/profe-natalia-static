@@ -215,7 +215,9 @@ function majSommaire(){
   const cle = a => { const c = document.getElementById(a.getAttribute('href').slice(1))?.querySelector('[data-exo], [data-cle]'); return c && (c.dataset.exo || c.dataset.cle); };
   const fait = (f, n) => T(`${f} sur ${n} ${f > 1 ? 'faits' : 'fait'}`, `${f} de ${n} ${f === 1 ? 'hecho' : 'hechos'}`);
   let total = 0, faits = 0;
-  nav.querySelectorAll('.etape').forEach(etape => {
+  // Sans étapes (situations : une seule rangée de pastilles), tout le sommaire forme un seul groupe, sans compteur.
+  const etapes = [...nav.querySelectorAll('.etape')];
+  (etapes.length ? etapes : [nav]).forEach(etape => {
     // Les exercices fermés gardent leur pastille, avec un cadenas ; on ne compte que les exercices ouverts.
     const puces = [...etape.querySelectorAll('a.puce-exo')];
     let f = 0, o = 0;
@@ -232,8 +234,9 @@ function majSommaire(){
         a.classList.add(a.querySelector('.note-score').classList[1]); }  // toute la pastille à la couleur du score
       else if(nouveau(k)) a.insertAdjacentHTML('beforeend', `<span class="pill">${T('Nouveau', 'Nuevo')}</span>`);
     });
-    // Une étape d'un seul exercice (grammaire, situations…) : « fait », ou rien ; sinon « 2 sur 3 faits ».
-    etape.querySelector('.etape-compte').textContent = puces.length === 1
+    // Une étape d'un seul exercice (prononciation, expressions…) : « fait », ou rien ; sinon « 2 sur 3 faits ».
+    const compte = etape.querySelector('.etape-compte');
+    if(compte) compte.textContent = puces.length === 1
       ? (o ? (f ? T('fait', 'hecho') : '') : T('pas encore ouvert', 'todavía no abierto'))
       : o ? fait(f, o) : T('pas encore ouverte', 'todavía no abierta');
     total += o; faits += f;
