@@ -842,16 +842,20 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .g-corps{height:900px}
 .g-heures{position:relative}
 .g-heures span{position:absolute;right:8px;transform:translateY(-50%);font-size:12px;color:var(--grey)}
-/* Une colonne par jour : trait plein à chaque heure, trait clair à la demi-heure */
-.g-col{position:relative;border-left:1px solid var(--sand);cursor:cell;
-  background:repeating-linear-gradient(to bottom,var(--sand) 0 1px,transparent 1px 30px,var(--surface) 30px 31px,transparent 31px 60px)}
-.g-col.ferme{cursor:default;background-color:var(--surface)}
-.g-ferme{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;color:var(--grey)}
-/* Plage proposée aux élèves : fond bleu ciel pâle */
-.g-dispo{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--sky) 55%,transparent);pointer-events:none}
-.g-dispo small{position:absolute;right:4px;bottom:2px;font-size:11px;color:var(--grey)}
-/* Ce qui est passé : voilé ; l'heure actuelle : un trait rouge */
-.g-passe{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--surface) 65%,transparent);z-index:1;pointer-events:none}
+/* Couleurs de la grille : hors des plages proposées aux élèves, gris clair ; le passé, gris plus marqué */
+.grille,.legende{--g-hors:color-mix(in srgb,var(--grey) 9%,#fff);--g-passe:color-mix(in srgb,var(--grey) 20%,#fff);--g-trait:color-mix(in srgb,var(--grey) 22%,transparent);--g-demi:color-mix(in srgb,var(--grey) 10%,transparent)}
+/* Une colonne par jour, grise hors des plages ; les traits (plein à chaque heure, clair à la demi-heure)
+   sont dessinés par-dessus les plages et le passé, sous les cours */
+.g-col{position:relative;border-left:1px solid var(--g-trait);cursor:cell;background:var(--g-hors)}
+.g-col::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,var(--g-trait) 0 1px,transparent 1px 30px,var(--g-demi) 30px 31px,transparent 31px 60px)}
+.g-col.ferme{cursor:default}
+.g-ferme{position:absolute;top:12px;left:0;right:0;z-index:2;text-align:center;font-size:13px;color:var(--grey)}
+/* Plage proposée aux élèves : blanche, ouverte */
+.g-dispo{position:absolute;left:0;right:0;background:#fff;pointer-events:none}
+.g-dispo small{position:absolute;right:4px;bottom:2px;z-index:2;font-size:11px;color:var(--grey)}  /* « visio seulement » reste lisible au-dessus du passé grisé */
+/* Ce qui est passé : grisé, plages comprises ; l'heure actuelle : un trait rouge */
+.g-passe{position:absolute;left:0;right:0;top:0;background:color-mix(in srgb,var(--g-passe) 85%,transparent);z-index:1;pointer-events:none}
 .g-maintenant{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3;pointer-events:none}
 .g-maintenant::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .g-col .evt{position:absolute;left:3px;right:3px;width:auto;min-height:0;padding:2px 6px;font-size:12px;line-height:1.2;overflow:hidden;z-index:2;gap:0}
@@ -862,7 +866,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 /* Repère qui suit la souris : le quart d'heure où le clic ajoutera quelque chose */
 .g-fantome{position:absolute;left:3px;right:3px;height:60px;border:2px dashed var(--blue);border-radius:8px;background:color-mix(in srgb,#fff 70%,transparent);color:var(--blue);font:700 12px var(--sans);padding:2px 6px;pointer-events:none;z-index:4;display:none}
 .g-col:hover .g-fantome.vu{display:block}
-.legende i.dispo{border-color:transparent;background:color-mix(in srgb,var(--sky) 55%,#fff)}
+.legende i.dispo{border:1px solid var(--g-trait);background:#fff}
 /* Sur téléphone : un jour à la fois, choisi avec ces boutons */
 .jours-mobile{display:none}
 .jours-mobile button{flex:1 1 0;min-height:48px;border:0;border-radius:8px;background:#fff;color:var(--navy);font:700 12px/1.1 var(--sans);cursor:pointer;box-shadow:0 1px 3px rgba(34,48,74,.08)}
