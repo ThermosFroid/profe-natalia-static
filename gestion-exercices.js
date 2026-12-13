@@ -108,7 +108,7 @@ function monter(zone, retour){
       <span><span class="puce-ouv ouvert change"><span>ser</span>${ICO.ok}</span>${T('Changé, pas encore enregistré', 'Cambiado, todavía sin guardar')}</span>
     </div>
     <div class="gestion-exos">
-      <nav class="nav-cat" aria-label="${T('Catégories d\'exercices', 'Categorías de ejercicios')}" id="nav-cat"></nav>
+      <nav class="nav-cat" aria-labelledby="titre-cat"><h3 id="titre-cat">${T('Catégories', 'Categorías')}</h3><div class="liens-cat" id="nav-cat"></div></nav>
       <div id="liste-exos"></div>
     </div>
     <div class="barre-enreg" id="barre-enreg" hidden></div>
