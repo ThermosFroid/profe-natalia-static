@@ -31,7 +31,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=b9d47278">
+<link rel="stylesheet" href="style.css?v=71a99046">
 </head>
 <body data-suite="exercices.html" data-suite-titre="tous les exercices">
 
@@ -63,7 +63,36 @@
 </section>
 <section class="ex-band">
 <div class="wrap">
-<nav class="tabs" aria-label="Exercices de la page"><a href="#falsos">Les faux amis</a><a href="#modismos">Les expressions idiomatiques</a><a href="#colombia">Le parler colombien</a></nav>
+<nav class="sommaire-conj" id="sommaire" aria-labelledby="sommaire-titre">
+<div class="som-tete">
+<div>
+<h2 id="sommaire-titre">Votre parcours sur les expressions</h2>
+<p>Cliquez sur un exercice pour y aller directement, ou faites-les dans l'ordre&nbsp;: à la fin de chacun, un bouton mène au suivant.</p>
+</div>
+<p class="som-progres" hidden><span class="som-progres-txt"></span><span class="barre"><i></i></span></p>
+</div>
+<ol class="etapes">
+<li class="etape">
+<span class="etape-num" aria-hidden="true">1</span>
+<h3>Éviter les pièges <span class="etape-compte"></span></h3>
+<p>Des mots qui ressemblent au français, avec un autre sens. <span class="exemple" lang="es">éxito, constipado</span></p>
+<div class="puces"><a class="puce-exo" href="#falsos"><span>Les faux amis<small>Niveau B1–B2</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">2</span>
+<h3>Parler comme en Colombie <span class="etape-compte"></span></h3>
+<p>Les mots qu'on entend partout là-bas, du café du matin aux conversations entre amis. <span class="exemple" lang="es">un tinto, ¡qué chévere!</span></p>
+<div class="puces"><a class="puce-exo" href="#colombia"><span>Le parler colombien<small>Niveau B1–C1</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">3</span>
+<h3>Comprendre les expressions imagées <span class="etape-compte"></span></h3>
+<p>Les expressions de tous les jours, qu'on ne traduit pas mot à mot. <span class="exemple" lang="es">meter la pata</span></p>
+<div class="puces"><a class="puce-exo" href="#modismos"><span>Les expressions idiomatiques<small>Niveau B2–C1</small></span></a></div>
+</li>
+</ol>
+<p class="legende-som"><span><i></i>À faire</span><span><b class="note-score oui">8/8</b>Sans faute</span><span><b class="note-score moyen">5/8</b>À revoir</span><span><b class="note-score non">3/8</b>À refaire</span></p>
+</nav>
 <div class="exlist">
 <div class="exblock" id="falsos">
 <div class="ex-side">
@@ -72,14 +101,7 @@
 <span class="pill b">Niveau B1–B2</span>
 </div>
 <div class="card ex" data-exo="falsos" aria-live="polite"></div>
-</div>
-<div class="exblock" id="modismos">
-<div class="ex-side">
-<h2>Les expressions idiomatiques</h2>
-<p>Meter la pata, ser pan comido, ponerse las pilas : comprendre les images de l'espagnol.</p>
-<span class="pill b">Niveau B2–C1</span>
-</div>
-<div class="card ex" data-exo="modismos" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="colombia">
 <div class="ex-side">
@@ -88,6 +110,16 @@
 <span class="pill b">Niveau B1–C1</span>
 </div>
 <div class="card ex" data-exo="colombia" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
+</div>
+<div class="exblock" id="modismos">
+<div class="ex-side">
+<h2>Les expressions idiomatiques</h2>
+<p>Meter la pata, ser pan comido, ponerse las pilas : comprendre les images de l'espagnol.</p>
+<span class="pill b">Niveau B2–C1</span>
+</div>
+<div class="card ex" data-exo="modismos" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 </div>
 <p class="muted">Choisissez la bonne traduction. Après chaque réponse, vous pouvez écouter l'expression en espagnol.</p>
@@ -105,6 +137,6 @@
 </footer>
 <script src="nav.js?v=0730af47"></script>
 <script src="exercices.js?v=e11f2cc4"></script>
-<script type="module" src="espace.js?v=870198fb"></script>
+<script type="module" src="espace.js?v=c94b1ba2"></script>
 </body>
 </html>

@@ -90,6 +90,9 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .ex-side .eyebrow{margin:0}
 .ex-side .pill{align-self:flex-start}
 .ex{flex:2 1 480px;display:flex;flex-direction:column;gap:18px;padding:28px}
+/* Carte d'exercice un peu plus serrée (situations, démo), et colonne de questions à l'intérieur (.questions : #quien, #orden) */
+.ex.serre{gap:16px}
+.questions{display:flex;flex-direction:column;gap:16px}
 .ex-head{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:14px;font-weight:700;color:var(--grey)}
 .bar{flex:1;height:8px;border-radius:99px;background:var(--sand);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
@@ -217,20 +220,23 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .legende-som span{display:inline-flex;align-items:center;gap:6px}
 .legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--surface)}
 .sommaire-conj + .exlist{margin-top:48px}
-/* Un exercice en grille : le titre (.ex-tete) en haut à gauche ; dessous, la consigne et l'aide-mémoire (.ex-side)
+/* Page de conjugaison, un exercice en grille : le titre (.ex-tete) en haut à gauche ; dessous, la consigne et l'aide-mémoire (.ex-side)
    à gauche et la carte de l'exercice à droite, qui garde sa hauteur quand on ouvre l'aide-mémoire ;
    le lien de retour sous le tout. Sur téléphone, une seule colonne dans le même ordre. */
-.sommaire-conj + .exlist .exblock{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 32px;align-items:start;scroll-margin-top:20px}
+.sommaire-conj + .exlist .exblock{scroll-margin-top:20px}
+.sommaire-conj + .exlist .exblock:has(> .ex-tete){display:grid;grid-template-columns:minmax(0,1fr);gap:14px 32px;align-items:start}
 .ex-tete{display:flex;flex-direction:column;gap:14px}
 .ex-tete .eyebrow,.ex-tete h2{margin:0}
-.sommaire-conj + .exlist .ex{margin-top:10px}
+.sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex{margin-top:10px}
 @media(min-width:820px){
-  .sommaire-conj + .exlist .exblock{grid-template-columns:minmax(240px,1fr) minmax(0,2fr);grid-template-areas:"tete ." "side carte" "retour retour"}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete){grid-template-columns:minmax(240px,1fr) minmax(0,2fr);grid-template-areas:"tete ." "side carte" "retour retour"}
   .sommaire-conj + .exlist .ex-tete{grid-area:tete}
-  .sommaire-conj + .exlist .ex-side{grid-area:side}
-  .sommaire-conj + .exlist .ex{grid-area:carte;margin-top:0}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex-side{grid-area:side}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex{grid-area:carte;margin-top:0}
   .sommaire-conj + .exlist .retour-som{grid-area:retour}
 }
+/* Autres pages à sommaire (grammaire, situations…) : les blocs gardent leur mise en page ; le lien de retour passe dessous */
+.exblock:not(:has(> .ex-tete)) > .retour-som{flex-basis:100%;margin-top:-12px}
 .nowrap{white-space:nowrap}  /* terminaisons (-amos) jamais coupées après le tiret */
 /* Aide-mémoire de la conjugaison, fermé par défaut : partie irrégulière en rouge, terminaison régulière en bleu */
 .aide-conj{background:#fff;border-radius:12px;padding:0;margin:0}  /* sans la marge des details de la FAQ */

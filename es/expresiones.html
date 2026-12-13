@@ -31,7 +31,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=b9d47278">
+<link rel="stylesheet" href="../style.css?v=71a99046">
 </head>
 <body data-suite="exercices.html" data-suite-titre="todos los ejercicios">
 
@@ -63,7 +63,36 @@
 </section>
 <section class="ex-band">
 <div class="wrap">
-<nav class="tabs" aria-label="Ejercicios de la página"><a href="#falsos">Los falsos amigos</a><a href="#modismos">Las expresiones idiomáticas</a><a href="#colombia">El habla colombiana</a></nav>
+<nav class="sommaire-conj" id="sommaire" aria-labelledby="sommaire-titre">
+<div class="som-tete">
+<div>
+<h2 id="sommaire-titre">Tu recorrido por las expresiones</h2>
+<p>Haz clic en un ejercicio para ir directamente, o hazlos en orden: al final de cada uno, un botón te lleva al siguiente.</p>
+</div>
+<p class="som-progres" hidden><span class="som-progres-txt"></span><span class="barre"><i></i></span></p>
+</div>
+<ol class="etapes">
+<li class="etape">
+<span class="etape-num" aria-hidden="true">1</span>
+<h3>Evitar las trampas <span class="etape-compte"></span></h3>
+<p>Palabras que se parecen al francés, pero con otro sentido. <span class="exemple">éxito, constipado</span></p>
+<div class="puces"><a class="puce-exo" href="#falsos"><span>Los falsos amigos<small>Nivel B1–B2</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">2</span>
+<h3>Hablar como en Colombia <span class="etape-compte"></span></h3>
+<p>Las palabras que se oyen por todas partes allá, del café de la mañana a las charlas entre amigos. <span class="exemple">un tinto, ¡qué chévere!</span></p>
+<div class="puces"><a class="puce-exo" href="#colombia"><span>El habla colombiana<small>Nivel B1–C1</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">3</span>
+<h3>Entender el sentido figurado <span class="etape-compte"></span></h3>
+<p>Las expresiones de todos los días, que no se traducen palabra por palabra. <span class="exemple">meter la pata</span></p>
+<div class="puces"><a class="puce-exo" href="#modismos"><span>Las expresiones idiomáticas<small>Nivel B2–C1</small></span></a></div>
+</li>
+</ol>
+<p class="legende-som"><span><i></i>Por hacer</span><span><b class="note-score oui">8/8</b>Todo correcto</span><span><b class="note-score moyen">5/8</b>Para repasar</span><span><b class="note-score non">3/8</b>Para rehacer</span></p>
+</nav>
 <div class="exlist">
 <div class="exblock" id="falsos">
 <div class="ex-side">
@@ -72,14 +101,7 @@
 <span class="pill b">Nivel B1–B2</span>
 </div>
 <div class="card ex" data-exo="falsos" aria-live="polite"></div>
-</div>
-<div class="exblock" id="modismos">
-<div class="ex-side">
-<h2>Las expresiones idiomáticas</h2>
-<p>Meter la pata, ser pan comido, ponerse las pilas: entender las imágenes del español.</p>
-<span class="pill b">Nivel B2–C1</span>
-</div>
-<div class="card ex" data-exo="modismos" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Volver al resumen</a>
 </div>
 <div class="exblock" id="colombia">
 <div class="ex-side">
@@ -88,6 +110,16 @@
 <span class="pill b">Nivel B1–C1</span>
 </div>
 <div class="card ex" data-exo="colombia" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Volver al resumen</a>
+</div>
+<div class="exblock" id="modismos">
+<div class="ex-side">
+<h2>Las expresiones idiomáticas</h2>
+<p>Meter la pata, ser pan comido, ponerse las pilas: entender las imágenes del español.</p>
+<span class="pill b">Nivel B2–C1</span>
+</div>
+<div class="card ex" data-exo="modismos" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Volver al resumen</a>
 </div>
 </div>
 <p class="muted">Elige el significado correcto. Después de cada respuesta, puedes escuchar la expresión.</p>
@@ -105,6 +137,6 @@
 </footer>
 <script src="../nav.js?v=0730af47"></script>
 <script src="../exercices.js?v=e11f2cc4"></script>
-<script type="module" src="../espace.js?v=870198fb"></script>
+<script type="module" src="../espace.js?v=c94b1ba2"></script>
 </body>
 </html>

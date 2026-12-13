@@ -22,7 +22,7 @@
 // Notification : à chaque demande ou annulation d'un élève, la page appelle le script Google Apps Script (NOTIFICATION),
 // qui vérifie le jeton de connexion et le cours, puis écrit à contact@profenatalia.fr (voir _prive/apps-script/).
 // Les heures sont toujours celles de Paris, même pour un élève connecté depuis un autre pays.
-import { quandPret } from './espace.js?v=870198fb';
+import { quandPret } from './espace.js?v=c94b1ba2';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, writeBatch,
   Timestamp, NOTIFICATION, TARIF, montant

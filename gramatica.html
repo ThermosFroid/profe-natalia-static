@@ -31,7 +31,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=b9d47278">
+<link rel="stylesheet" href="style.css?v=71a99046">
 </head>
 <body data-suite="gramatica-avanzada.html" data-suite-titre="Grammaire avancée (B2–C1)">
 
@@ -63,7 +63,42 @@
 </section>
 <section class="ex-band">
 <div class="wrap">
-<nav class="tabs" aria-label="Exercices de la page"><a href="#gustar">Me gusta, me gustan</a><a href="#hayestar">Hay ou estar ?</a><a href="#serestar">Ser ou estar ?</a><a href="#porpara">Por ou para ?</a></nav>
+<nav class="sommaire-conj" id="sommaire" aria-labelledby="sommaire-titre">
+<div class="som-tete">
+<div>
+<h2 id="sommaire-titre">Votre parcours en grammaire</h2>
+<p>Cliquez sur un exercice pour y aller directement, ou faites-les dans l'ordre&nbsp;: à la fin de chacun, un bouton mène au suivant.</p>
+</div>
+<p class="som-progres" hidden><span class="som-progres-txt"></span><span class="barre"><i></i></span></p>
+</div>
+<ol class="etapes">
+<li class="etape">
+<span class="etape-num" aria-hidden="true">1</span>
+<h3>Dire ce qu'on aime <span class="etape-compte"></span></h3>
+<p><span lang="es">Gustar</span> s'accorde avec ce qui plaît ; le pronom (<span lang="es">me, te, le, nos, les</span>) dit à qui ça plaît. <span class="exemple" lang="es">nos gustan los libros</span></p>
+<div class="puces"><a class="puce-exo" href="#gustar"><span>Me gusta, me gustan<small>Niveau A1–A2</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">2</span>
+<h3>Dire ce qu'il y a et où c'est <span class="etape-compte"></span></h3>
+<p><span lang="es">Hay</span> dit qu'une chose existe ; <span lang="es">estar</span> dit où se trouve une chose ou une personne précise. <span class="exemple" lang="es">¿Hay un banco? ¿Dónde está?</span></p>
+<div class="puces"><a class="puce-exo" href="#hayestar"><span>Hay ou estar ?<small>Niveau A1–A2</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">3</span>
+<h3>Les deux verbes « être » <span class="etape-compte"></span></h3>
+<p><span lang="es">Ser</span> pour l'identité, l'origine, le métier et l'heure d'un événement ; <span lang="es">estar</span> pour l'état et le lieu où se trouve une chose ou une personne. <span class="exemple" lang="es">es de Bogotá, está en París</span></p>
+<div class="puces"><a class="puce-exo" href="#serestar"><span>Ser ou estar ?<small>Niveau A2–B1</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">4</span>
+<h3>Deux façons de dire « pour » <span class="etape-compte"></span></h3>
+<p><span lang="es">Para</span> : le but, la destination, le destinataire, l'échéance ; <span lang="es">por</span> : la cause, le moyen, le passage par un lieu, le prix. <span class="exemple" lang="es">es para ti, gracias por todo</span></p>
+<div class="puces"><a class="puce-exo" href="#porpara"><span>Por ou para ?<small>Niveau B1</small></span></a></div>
+</li>
+</ol>
+<p class="legende-som"><span><i></i>À faire</span><span><b class="note-score oui">8/8</b>Sans faute</span><span><b class="note-score moyen">5/8</b>À revoir</span><span><b class="note-score non">3/8</b>À refaire</span></p>
+</nav>
 <div class="exlist">
 <div class="exblock" id="gustar">
 <div class="ex-side">
@@ -72,6 +107,7 @@
 <span class="pill b">Niveau A1–A2</span>
 </div>
 <div class="card ex" data-exo="gustar" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="hayestar">
 <div class="ex-side">
@@ -80,6 +116,7 @@
 <span class="pill b">Niveau A1–A2</span>
 </div>
 <div class="card ex" data-exo="hayestar" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="serestar">
 <div class="ex-side">
@@ -88,6 +125,7 @@
 <span class="pill b">Niveau A2–B1</span>
 </div>
 <div class="card ex" data-exo="serestar" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="porpara">
 <div class="ex-side">
@@ -96,6 +134,7 @@
 <span class="pill b">Niveau B1</span>
 </div>
 <div class="card ex" data-exo="porpara" aria-live="polite"></div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 </div>
 <p class="muted">Pour les accents, utilisez les boutons sous le champ. Un accent oublié est signalé, mais pas compté faux.</p>
@@ -113,6 +152,6 @@
 </footer>
 <script src="nav.js?v=0730af47"></script>
 <script src="exercices.js?v=e11f2cc4"></script>
-<script type="module" src="espace.js?v=870198fb"></script>
+<script type="module" src="espace.js?v=c94b1ba2"></script>
 </body>
 </html>

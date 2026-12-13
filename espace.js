@@ -192,8 +192,8 @@ async function ouvrir(){
   sommaire();
 }
 
-// Sommaire d'une page de conjugaison (.sommaire-conj) : chaque pastille mène à un exercice (#ancre).
-// On y affiche le meilleur score déjà obtenu, le nombre d'exercices faits par étape et sur toute la page.
+// Sommaire « Votre parcours » (.sommaire-conj : conjugaison, grammaire, prononciation, expressions, situations) :
+// chaque pastille mène à un exercice (#ancre). On y affiche le meilleur score déjà obtenu, le nombre d'exercices faits par étape et sur toute la page.
 const meilleurs = Object.create(null);  // clé d'exercice → meilleur résultat (sans prototype : la clé vient de la base)
 let etats = {};                          // clé du catalogue (presente:tener) → 'ouvert', 'ferme', 'absent' ou 'erreur'
 
@@ -201,7 +201,8 @@ const garde = r => { const m = meilleurs[r.cle]; if(!m || r.score / r.total > m.
 async function sommaire(){
   if(!document.querySelector('.sommaire-conj')) return;
   try {
-    // Seulement les résultats de cette page : moins de lectures (quota de la formule Spark).
+    // Seulement les résultats de cette page : moins de lectures (quota de la formule Spark). Ce filtre est aussi
+    // indispensable : les clés des situations (quien, orden…) sont les mêmes sur toutes les pages.
     const snap = await getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid), where('page', '==', PAGE)));
     snap.forEach(d => garde(d.data()));
   } catch(err){ console.error(err); }
@@ -210,7 +211,8 @@ async function sommaire(){
 function majSommaire(){
   const nav = document.querySelector('.sommaire-conj');
   if(!nav) return;
-  const cle = a => document.querySelector(`${a.getAttribute('href')} [data-exo]`)?.dataset.exo;
+  // Clé du résultat : data-exo pour les exercices de exercices.js, data-cle pour ceux des situations (quien, orden…).
+  const cle = a => { const c = document.getElementById(a.getAttribute('href').slice(1))?.querySelector('[data-exo], [data-cle]'); return c && (c.dataset.exo || c.dataset.cle); };
   const fait = (f, n) => T(`${f} sur ${n} ${f > 1 ? 'faits' : 'fait'}`, `${f} de ${n} ${f === 1 ? 'hecho' : 'hechos'}`);
   let total = 0, faits = 0;
   nav.querySelectorAll('.etape').forEach(etape => {
@@ -230,7 +232,10 @@ function majSommaire(){
         a.classList.add(a.querySelector('.note-score').classList[1]); }  // toute la pastille à la couleur du score
       else if(nouveau(k)) a.insertAdjacentHTML('beforeend', `<span class="pill">${T('Nouveau', 'Nuevo')}</span>`);
     });
-    etape.querySelector('.etape-compte').textContent = o ? fait(f, o) : T('pas encore ouverte', 'todavía no abierta');
+    // Une étape d'un seul exercice (grammaire, situations…) : « fait », ou rien ; sinon « 2 sur 3 faits ».
+    etape.querySelector('.etape-compte').textContent = puces.length === 1
+      ? (o ? (f ? T('fait', 'hecho') : '') : T('pas encore ouvert', 'todavía no abierto'))
+      : o ? fait(f, o) : T('pas encore ouverte', 'todavía no abierta');
     total += o; faits += f;
   });
   // Légende : « Pas encore ouvert », s'il y a un exercice fermé

@@ -31,7 +31,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=b9d47278">
+<link rel="stylesheet" href="style.css?v=71a99046">
 </head>
 <body>
 
@@ -63,15 +63,51 @@
 </section>
 <section class="ex-band">
 <div class="wrap">
-<nav class="tabs" aria-label="Exercices de la page"><a href="#vocab">Vocabulario</a><a href="#quien-b">¿Quién lo dice?</a><a href="#orden-b">Ordena la frase</a><a href="#dialogo-b">El diálogo</a></nav>
+<nav class="sommaire-conj" id="sommaire" aria-labelledby="sommaire-titre">
+<div class="som-tete">
+<div>
+<h2 id="sommaire-titre">Votre parcours pour louer un appartement</h2>
+<p>Quatre exercices, des mots jusqu'au dialogue. Faites-les dans l'ordre, ou cliquez sur un exercice pour y aller directement.</p>
+</div>
+<p class="som-progres" hidden><span class="som-progres-txt"></span><span class="barre"><i></i></span></p>
+</div>
+<ol class="etapes">
+<li class="etape">
+<span class="etape-num" aria-hidden="true">1</span>
+<h3>Les mots <span class="etape-compte"></span></h3>
+<p>Les meubles, les appareils et les éléments de l'appartement, à placer sur les images. <span class="exemple" lang="es">la nevera, la estufa</span></p>
+<div class="puces"><a class="puce-exo" href="#vocab"><span><span lang="es">Vocabulario</span><small>mots et images</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">2</span>
+<h3>Qui parle ? <span class="etape-compte"></span></h3>
+<p>Reconnaître les phrases du locataire et celles de la propriétaire.</p>
+<div class="puces"><a class="puce-exo" href="#quien-b"><span><span lang="es">¿Quién lo dice?</span><small>locataire ou propriétaire</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">3</span>
+<h3>Les phrases utiles <span class="etape-compte"></span></h3>
+<p>Remettre les mots dans l'ordre pour construire les phrases de la situation.</p>
+<div class="puces"><a class="puce-exo" href="#orden-b"><span><span lang="es">Ordena la frase</span><small>l'ordre des mots</small></span></a></div>
+</li>
+<li class="etape">
+<span class="etape-num" aria-hidden="true">4</span>
+<h3>La conversation <span class="etape-compte"></span></h3>
+<p>Tout ensemble, dans un vrai dialogue : de la visite à la remise des clés.</p>
+<div class="puces"><a class="puce-exo" href="#dialogo-b"><span><span lang="es">El diálogo</span><small>répondre à la propriétaire</small></span></a></div>
+</li>
+</ol>
+<p class="legende-som"><span><i></i>À faire</span><span><b class="note-score oui">8/8</b>Sans faute</span><span><b class="note-score moyen">5/8</b>À revoir</span><span><b class="note-score non">3/8</b>À refaire</span></p>
+</nav>
 <div class="exlist">
 <div class="exblock wide" id="vocab">
 <div class="ex-side">
 <div class="eyebrow">Ejercicio 1</div>
 <h2>Vocabulario</h2>
 <p>Glissez chaque mot sur le bon élément de l'appartement. Sur téléphone, touchez un mot puis l'image.</p>
+<span class="pill b">Niveau B1</span>
 </div>
-<div class="card ex" style="gap:16px">
+<div class="card ex serre" data-cle="images">
 <div class="rhead"><b style="font:700 20px var(--serif);color:var(--navy)">El apartamento</b><span id="score" aria-live="polite"></span></div>
 <div class="board" id="board" data-set="apartamento"></div>
 <p id="status" aria-live="polite"></p>
@@ -82,36 +118,43 @@
 </div>
 <p class="note"><span lang="es">La cocina</span> est la pièce (la cuisine) ; l'appareil pour cuisiner s'appelle <span lang="es">la estufa</span> en Colombie.</p>
 </div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="quien-b">
 <div class="ex-side">
 <div class="eyebrow">Ejercicio 2</div>
 <h2>¿Quién lo dice?</h2>
 <p>Le futur locataire ou la propriétaire ? Pour chaque phrase, choisissez qui la dit.</p>
+<span class="pill b">Niveau B1</span>
 </div>
-<div class="card ex" style="gap:16px">
-<div id="quien" style="display:flex;flex-direction:column;gap:16px"></div><p id="quien-msg" aria-live="polite"></p>
+<div class="card ex serre" data-cle="quien">
+<div id="quien" class="questions"></div><p id="quien-msg" aria-live="polite"></p>
 </div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="orden-b">
 <div class="ex-side">
 <div class="eyebrow">Ejercicio 3</div>
 <h2>Ordena la frase</h2>
 <p>Touchez les mots dans le bon ordre pour reconstruire la phrase.</p>
+<span class="pill b">Niveau B1</span>
 </div>
-<div class="card ex" style="gap:16px">
-<div id="orden" style="display:flex;flex-direction:column;gap:16px"></div><p id="orden-msg" aria-live="polite"></p>
+<div class="card ex serre" data-cle="orden">
+<div id="orden" class="questions"></div><p id="orden-msg" aria-live="polite"></p>
 </div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 <div class="exblock" id="dialogo-b">
 <div class="ex-side">
 <div class="eyebrow">Ejercicio 4</div>
 <h2>El diálogo</h2>
 <p>Vous visitez un appartement : répondez à la propriétaire, de la visite jusqu'à la remise des clés.</p>
+<span class="pill b">Niveau B1</span>
 </div>
-<div class="card ex" style="gap:16px">
+<div class="card ex serre" data-cle="dialogo">
 <div class="chat" id="chat" aria-live="polite"></div><div id="dialogo-opts"></div><button class="btn b" id="dialogo-again" type="button" hidden style="align-self:flex-start">Recommencer le dialogue</button><p id="dialogo-msg" aria-live="polite"></p>
 </div>
+<a class="lien-suite retour-som" href="#sommaire">↑ Retour au sommaire</a>
 </div>
 </div>
 <p class="note">En Colombie, le loyer se dit <span lang="es">el arriendo</span> (en Espagne, <span lang="es">el alquiler</span>), le placard <span lang="es">el clóset</span> (<span lang="es">el armario</span>), les charges <span lang="es">la administración</span> et les factures d'eau, d'électricité et de gaz <span lang="es">los servicios</span>. Meublé se dit <span lang="es">amoblado</span> (<span lang="es">amueblado</span> en Espagne).</p>
@@ -129,6 +172,6 @@
 <script src="nav.js?v=0730af47"></script>
 <script src="match.js?v=c345e65f"></script>
 <script src="situacion.js?v=72ee6fe9"></script>
-<script type="module" src="espace.js?v=870198fb"></script>
+<script type="module" src="espace.js?v=c94b1ba2"></script>
 </body>
 </html>

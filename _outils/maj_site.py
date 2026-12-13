@@ -412,16 +412,14 @@ def catalogue(signale):
                 return {'cle': cle, 'nom': nom, 'sous': sous, 'niveau': n or niv}
             if not blocs:
                 etapes = [{'titre': ['', ''], 'ex': [exo('', [tfr, tes], ['', ''], niv)]}]
-            elif etapes_fr and not ancre:
+            elif etapes_fr and not ancre and any(len(ps) > 1 for _, ps in etapes_fr):
+                # Étapes reprises dans le catalogue pour les pages de conjugaison seulement : ailleurs (situations),
+                # une étape n'a qu'un exercice, la liste simple suffit à la page de gestion.
                 puces_es = {a: (n, s) for _, ps in etapes_es for a, n, s in ps}
                 niveaux = {a: n for a, _, n in blocs_fr}
                 etapes = [{'titre': [t, te], 'ex': [exo(a, [n, puces_es.get(a, (n, ''))[0]], [s, puces_es.get(a, ('', s))[1]], niveaux.get(a, ''))
                                                       for a, n, s in ps]}
                           for (t, ps), (te, _) in zip(etapes_fr, etapes_es)]
-                dans = {a for _, ps in etapes_fr for a, _, _ in ps}
-                for a, _, _ in blocs_fr:
-                    if a not in dans:
-                        signale(fichier, f'exercice #{a} absent du sommaire : il ne pourra pas être ouvert aux élèves')
             else:
                 etapes = [{'titre': ['', ''], 'ex': [exo(a, [t, noms_es.get(a, t)], ['', ''], n) for a, t, n in blocs]}]
             if ancre and not blocs:
@@ -429,11 +427,16 @@ def catalogue(signale):
             cartes.append({'page': page, 'ancre': ancre, 'titre': [tfr, tes], 'info': [ifr, ies], 'niveau': niv, 'etapes': etapes})
         groupes.append({'id': gid, 'titre': [gfr, ges], 'cartes': cartes})
     # Un bloc d'exercice qu'aucune carte ne montre ne pourrait jamais être ouvert.
+    # Sur une page à sommaire « Votre parcours », chaque bloc a sa pastille, dans les deux langues.
     for _, _, cartes in fr:
         for fichier in {c[0].partition('#')[0] for c in cartes}:
-            for a, _, _ in exercices_page(fichier)[0]:
-                if fichier[:-5] + ':' + a not in vues:
-                    signale(fichier, f'exercice #{a} sans carte dans exercices.html : il ne pourra pas être ouvert aux élèves')
+            for f in (fichier, 'es/' + fichier):
+                blocs, etapes = exercices_page(f)
+                for a, _, _ in blocs:
+                    if f == fichier and fichier[:-5] + ':' + a not in vues:
+                        signale(fichier, f'exercice #{a} sans carte dans exercices.html : il ne pourra pas être ouvert aux élèves')
+                    if etapes and a not in {x for _, ps in etapes for x, _, _ in ps}:
+                        signale(f, f'exercice #{a} sans pastille dans le sommaire « Votre parcours »')
     for g in groupes:
         for c in g['cartes']:
             for e in c['etapes']:
