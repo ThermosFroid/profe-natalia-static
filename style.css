@@ -35,8 +35,12 @@ a{color:var(--blue)}
 .btn.b{background:var(--blue);color:#fff}
 .btn.w{background:#fff;color:var(--navy)}
 .btn.o{border-color:currentColor;color:inherit;background:transparent}
-/* Focus clavier : anneau bleu marine bordé de jaune, visible sur fond clair comme sur fond sombre */
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 8px var(--yel)}
+/* Focus clavier : trait de 2 px, un peu détaché de l'élément. Bleu marine sur fond clair,
+   jaune sur fond bleu marine, blanc sur le bloc bleu ; les surfaces blanches posées sur un fond sombre reviennent au marine */
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus,var(--navy));outline-offset:3px}
+header,footer,.dark,.bank,.call,.bub.m{--focus:var(--yel)}
+.res{--focus:#fff}
+.submenu,.card,dialog,details{--focus:var(--navy)}
 /* Champs de saisie : le bord bleu suffit, avec un léger halo bleu (pas de contour jaune) */
 input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(52,101,164,.2)}
 main input:focus,main select:focus,main textarea:focus{border-color:var(--blue)!important}
