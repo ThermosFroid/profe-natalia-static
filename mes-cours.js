@@ -268,12 +268,12 @@ function afficherChoix(){
       const on = String(choix[cle]) === b.dataset.v;
       b.setAttribute('aria-checked', on); b.setAttribute('aria-selected', on);
     });
-  // Tarif personnel : le prix normal barré, puis le sien, avec « Votre tarif » et sa date de fin s'il en a une
+  // Tarif personnel : le prix normal barré, puis le sien, avec « Votre tarif préférentiel » et sa date de fin s'il en a une
   const auj = maintenant().date, perso = tarifCourt(monTarif, auj);
   const p = prix(choix.d, choix.f, monTarif, auj), n = prixNormal(choix.d, choix.f);
   $('#prix-choisi').innerHTML = `${duree(choix.d)} ${format(choix.f)} : `.replace(' :', ES ? ':' : ' :')
     + (perso && p < n ? `<del><span class="sr-only">${T('Prix normal :', 'Precio normal:')} </span>${euros(n)}</del> <span class="sr-only">${T('votre prix :', 'tu precio:')} </span>` : '')
-    + `<b>${euros(p)}</b>${perso ? `<span class="etiq">${T('Votre tarif', 'Tu tarifa')}</span>` : ''}`
+    + `<b>${euros(p)}</b>${perso ? `<span class="etiq">${T('Votre tarif préférentiel', 'Tu tarifa preferencial')}</span>` : ''}`
     + (perso && monTarif.fin ? ` <span class="fin-tarif">${T('jusqu\'au', 'hasta el')} ${dateFin(monTarif.fin)}</span>` : '');
   afficherSemaine();
 }
