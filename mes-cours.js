@@ -69,8 +69,11 @@ const hh = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60)
 const heure = m => ES ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
 const horaire = c => `${heure(min(c.h))} – ${heure(min(c.h) + c.d)}`;
 // Un cours offert (prix 0) s'affiche « Offert »
-const euros = n => n === 0 ? T('Offert', 'Gratis') : n.toFixed(2).replace('.', ',') + ' €';
+// Prix ronds comme sur la page Tarifs (« 9 € », « 8,50 € ») ; un cours offert est écrit « Offert »
+const euros = n => n === 0 ? T('Offert', 'Gratis') : montant(n);
 // Tarif personnel d'un élève : il vaut tant que sa date de fin (facultative) n'est pas passée à la date du cours
+// Date de fin d'un tarif : « 1er juillet 2027 », « 30 de junio de 2027 »
+const dateFin = s => jourUTC(s).toLocaleDateString(LOC, {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).replace(/^1 /, ES ? '1 ' : '1er ');
 const tarifCourt = (t, date) => !!t && (!t.fin || date <= t.fin);
 const prixNormal = (d, f) => TARIF[d] + (f === 'pres' ? TARIF.dep : 0);
 const prix = (d, f, t, date) => tarifCourt(t, date) ? t[d] + (f === 'pres' ? t.dep : 0) : prixNormal(d, f);
@@ -265,12 +268,13 @@ function afficherChoix(){
       const on = String(choix[cle]) === b.dataset.v;
       b.setAttribute('aria-checked', on); b.setAttribute('aria-selected', on);
     });
-  // Tarif personnel : le prix normal barré, puis le sien, avec « Votre tarif »
+  // Tarif personnel : le prix normal barré, puis le sien, avec « Votre tarif » et sa date de fin s'il en a une
   const auj = maintenant().date, perso = tarifCourt(monTarif, auj);
   const p = prix(choix.d, choix.f, monTarif, auj), n = prixNormal(choix.d, choix.f);
   $('#prix-choisi').innerHTML = `${duree(choix.d)} ${format(choix.f)} : `.replace(' :', ES ? ':' : ' :')
     + (perso && p < n ? `<del><span class="sr-only">${T('Prix normal :', 'Precio normal:')} </span>${euros(n)}</del> <span class="sr-only">${T('votre prix :', 'tu precio:')} </span>` : '')
-    + `<b>${euros(p)}</b>${perso ? `<span class="etiq">${T('Votre tarif', 'Tu tarifa')}</span>` : ''}`;
+    + `<b>${euros(p)}</b>${perso ? `<span class="etiq">${T('Votre tarif', 'Tu tarifa')}</span>` : ''}`
+    + (perso && monTarif.fin ? ` <span class="fin-tarif">${T('jusqu\'au', 'hasta el')} ${dateFin(monTarif.fin)}</span>` : '');
   afficherSemaine();
 }
 

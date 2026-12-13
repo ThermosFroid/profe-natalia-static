@@ -750,6 +750,8 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 /* Tarif personnel de l'élève : prix normal barré, puis « Votre tarif » */
 .prix-choisi del{color:var(--grey);margin-right:2px}
 .prix-choisi .etiq{font-size:13px;padding:2px 10px;margin-left:8px;vertical-align:1px}
+/* Date de fin du tarif personnel, après « Votre tarif » */
+.prix-choisi .fin-tarif{color:var(--grey);font-size:14px;white-space:nowrap}
 /* Barre de la semaine : semaine précédente, titre, semaine suivante */
 .nav-semaine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
 .nav-semaine h3{font-size:22px;text-align:center}
