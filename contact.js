@@ -17,19 +17,24 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const champ = n => form.elements[n].value;
-    // Le champ Message contient une trame à compléter (écrite dans la page) : on ne l'envoie pas telle quelle
-    const zone = form.elements.message;
-    if(zone.value.trim() === zone.defaultValue.trim()){
-      dire(T('Complétez le message avant de l\'envoyer : remplacez les « … » par vos réponses.', 'Completa el mensaje antes de enviarlo: cambia los «…» por tus respuestas.'), false);
-      zone.focus();
-      return;
-    }
+    // Les choix (pour qui, format, niveau) sont écrits en tête du message, en français pour Natalia :
+    // le script d'envoi ne reçoit qu'un texte, et n'a pas à changer
+    const choix = n => (form.elements[n].value || '').trim();
+    const lignes = [];
+    if(choix('pour') === 'moi') lignes.push('Cours pour : la personne qui écrit');
+    if(choix('pour') === 'enfant') lignes.push('Cours pour : son enfant' + (choix('age') ? ' (âge : ' + choix('age') + ')' : ' (âge non précisé)'));
+    const FORMAT = {visio: 'en visio', presentiel: 'en présentiel', indecis: 'pas encore choisi'};
+    if(FORMAT[choix('format')]) lignes.push('Format : ' + FORMAT[choix('format')]);
+    const NIVEAU = {zero: 'aucune base', a1a2: 'quelques bases (A1–A2)', b1: 'intermédiaire (B1)', b2: 'bon niveau (B2)', c1c2: 'très bon niveau (C1–C2)'};
+    lignes.push('Niveau : ' + (NIVEAU[choix('niveau')] || 'pas connu'));
+    const texte = champ('message').trim();
+    const message = lignes.join('\n') + '\n\n' + (texte || '(pas de message)');
     bouton.disabled = true;
     dire(T('Envoi en cours…', 'Enviando…'), true);
     let etat = '';
     try {
       const r = await fetch(SCRIPT, {method: 'POST', body: JSON.stringify({contact: {
-        nom: champ('nom'), email: champ('email'), message: champ('message'), piege: champ('pn_verif'),
+        nom: champ('nom'), email: champ('email'), message, piege: champ('pn_verif'),
         duree: Date.now() - debut, langue: es ? 'es' : 'fr'}})});
       etat = (await r.json()).etat;
     } catch(err){ console.error(err); }
@@ -41,7 +46,7 @@
     } else if(etat === 'vite'){
       dire(T('Le message est parti un peu vite : relisez-le, puis cliquez de nouveau sur « Envoyer ».', 'El mensaje salió muy rápido: reléelo y vuelve a hacer clic en «Enviar».'), false);
     } else if(etat === 'refus'){
-      dire(T('Le message n\'a pas pu partir : vérifiez votre adresse e-mail, et que le message fait au moins quelques mots.', 'El mensaje no se pudo enviar: revisa tu correo y que el mensaje tenga al menos unas palabras.') + AILLEURS, false);
+      dire(T('Le message n\'a pas pu partir : vérifiez votre nom et votre adresse e-mail.', 'El mensaje no se pudo enviar: revisa tu nombre y tu correo.') + AILLEURS, false);
     } else if(etat === 'limite'){
       dire(T('Le formulaire a reçu beaucoup de messages aujourd\'hui et ne peut plus en envoyer.', 'El formulario recibió muchos mensajes hoy y ya no puede enviar más.') + AILLEURS, false);
     } else {

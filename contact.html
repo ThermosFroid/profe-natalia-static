@@ -30,7 +30,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=23101410">
+<link rel="stylesheet" href="style.css?v=0acc9b64">
 </head>
 <body>
 
@@ -70,18 +70,35 @@
 <form class="card form-contact" id="form-contact" method="post">
 <label>Votre nom<input name="nom" autocomplete="name" required minlength="2" maxlength="100"></label>
 <label>Votre adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
-<label>Votre message<textarea name="message" rows="8" required minlength="10" maxlength="3000">
-Bonjour Natalia,
-
-Je voudrais des cours d'espagnol pour moi / pour mon enfant (âge : …).
-Mon niveau : …
-En visio ou en présentiel : …
-Mes disponibilités : …
-</textarea></label>
+<fieldset>
+<legend>Pour qui sont les cours ?</legend>
+<div class="onglets">
+<label class="onglet"><input type="radio" name="pour" value="moi" checked>Pour moi</label>
+<label class="onglet"><input type="radio" name="pour" value="enfant">Pour mon enfant</label>
+</div>
+</fieldset>
+<label class="age-enfant">Son âge<input name="age" inputmode="numeric" maxlength="20" autocomplete="off"></label>
+<fieldset>
+<legend>En visio ou en présentiel (Lyon et alentours) ?</legend>
+<div class="onglets">
+<label class="onglet"><input type="radio" name="format" value="visio" checked>Visio</label>
+<label class="onglet"><input type="radio" name="format" value="presentiel">Présentiel</label>
+<label class="onglet"><input type="radio" name="format" value="indecis">Je ne sais pas</label>
+</div>
+</fieldset>
+<label>Niveau en espagnol<select name="niveau">
+<option value="">Je ne sais pas</option>
+<option value="zero">Aucune base</option>
+<option value="a1a2">Quelques bases (A1–A2)</option>
+<option value="b1">Intermédiaire (B1)</option>
+<option value="b2">Bon niveau (B2)</option>
+<option value="c1c2">Très bon niveau (C1–C2)</option>
+</select></label>
+<label><span>Votre message <small>(facultatif)</small></span><textarea name="message" rows="5" maxlength="2800" placeholder="Vos disponibilités, vos questions…"></textarea></label>
 <label class="piege" aria-hidden="true">Laissez ce champ vide<input name="pn_verif" tabindex="-1" autocomplete="off"></label>
 <button class="btn y" type="submit">Envoyer</button>
 <p class="acces-msg" role="status" aria-live="polite"></p>
-<p class="note">Votre nom, votre adresse et votre message me sont envoyés par e-mail : ils ne sont pas gardés sur le site. <a href="mentions-legales.html">Mentions légales</a></p>
+<p class="note">Votre nom, votre adresse, vos réponses et votre message me sont envoyés par e-mail : ils ne sont pas gardés sur le site. <a href="mentions-legales.html">Mentions légales</a></p>
 <p class="sans-js">Ce formulaire a besoin de JavaScript. Écrivez-moi à <a href="mailto:contact@profenatalia.fr">contact@profenatalia.fr</a>.</p>
 </form>
 </div>
@@ -122,6 +139,6 @@ Mes disponibilités : …
 </div>
 </footer>
 <script src="nav.js?v=f1e03d7e"></script>
-<script src="contact.js?v=9ea82f7e"></script>
+<script src="contact.js?v=d120b4e2"></script>
 </body>
 </html>
