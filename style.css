@@ -149,7 +149,22 @@ html:not(.js) .lv .voir{display:none}
 .res p{font-size:18px;color:#E8EEF7;margin-top:10px}
 .res-txt{flex:1 1 360px}
 .res .lien-suite{color:#fff}  /* « Déjà élève ? Demandez votre prochain cours… » sur fond bleu (Contact) */
-.plats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1 1 420px}
+
+/* Formulaire de contact (page Contact), sur fond bleu clair : texte à gauche, formulaire dans une carte blanche à droite */
+.ecrire{background:var(--sky)}
+.ecrire .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:28px 48px;align-items:start}
+.ecrire-txt p{font-size:18px;margin-top:10px}
+.form-contact{display:flex;flex-direction:column;gap:18px;padding:32px}
+.form-contact .btn{align-self:flex-start}
+/* Champ piège contre les robots : hors de l'écran, ignoré par le clavier et les lecteurs d'écran */
+.form-contact .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Sans JavaScript, le formulaire ne peut pas partir : on montre seulement l'adresse e-mail */
+html:not(.js) .form-contact > :not(.sans-js){display:none}
+html.js .form-contact .sans-js{display:none}
+@media(max-width:860px){.ecrire .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){.form-contact{padding:24px}}
+/* Boutons de réservation (WhatsApp, formulaire, e-mail, téléphone), l'un sous l'autre */
+.plats{display:grid;gap:12px;flex:1 1 420px}
 .plats .btn{padding:0 12px}
 
 .faq .wrap{max-width:840px}
@@ -162,7 +177,7 @@ footer{background:#1A2539;color:#B9C1CE;font-size:15px}
 footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 footer a{color:#fff}
 .note{font-size:14px;color:var(--grey)}
-@media(max-width:600px){.plats{grid-template-columns:1fr}.hero-pic{order:-1}.portrait{width:min(70%,260px)}}
+@media(max-width:600px){.hero-pic{order:-1}.portrait{width:min(70%,260px)}}
 
 /* Multipage */
 nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
@@ -450,7 +465,6 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .submenu{min-width:min(300px,92vw)}
 .exblock.wide .ex{flex-basis:100%}
 .submenu{left:auto;right:0;transform:none}
-.kidsband{background:#fff}.kidsband .card{background:var(--surface);box-shadow:none}
 
 /* Bouton haut-parleur (voz.btn dans nav.js) */
 .voz{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#E3ECF7;color:var(--blue);cursor:pointer;transition:background .15s}
@@ -507,20 +521,20 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 
 /* Touche manuscrite près de la photo de l'accueil */
 .manus{position:absolute;left:-6%;top:-4%;transform:rotate(-8deg);font:700 clamp(26px,3.2vw,36px)/1 'Caveat',cursive;color:#fff;pointer-events:none}
-.plats .direct{grid-column:1/-1}
 /* Bouton WhatsApp : exception voulue à la charte (vert et logo de WhatsApp, pour être reconnu tout de suite).
    Texte bleu marine sur le vert, pour un contraste suffisant. */
 .btn.wa{gap:10px;background:#25D366;color:var(--navy)}
 .btn.wa::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:url(assets/whatsapp.svg) center/contain no-repeat;mask:url(assets/whatsapp.svg) center/contain no-repeat}
-/* Boutons de réservation par e-mail (enveloppe) et par téléphone (combiné, numéro écrit dans le bouton) */
-.btn.courriel,.btn.tel{gap:10px}
-.btn.courriel::before,.btn.tel::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--icone) center/contain no-repeat;mask:var(--icone) center/contain no-repeat}
+/* Boutons de réservation par le formulaire (bulle), par e-mail (enveloppe) et par téléphone (combiné, numéro écrit dans le bouton) */
+.btn.formulaire,.btn.courriel,.btn.tel{gap:10px}
+.btn.formulaire::before,.btn.courriel::before,.btn.tel::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--icone) center/contain no-repeat;mask:var(--icone) center/contain no-repeat}
+.btn.formulaire{--icone:url(assets/message.svg)}
 .btn.courriel{--icone:url(assets/email.svg)}
 .btn.tel{--icone:url(assets/telephone.svg)}
-/* Texte des boutons de réservation sur une seule ligne (e-mail et WhatsApp prennent chacun toute la largeur) */
+/* Texte des boutons de réservation sur une seule ligne */
 .plats .direct{white-space:nowrap}
-/* Sauf l'adresse e-mail, plus longue : sur un écran très étroit, elle passe à la ligne au lieu de déborder */
-.plats .direct.courriel{white-space:normal;text-align:center;line-height:1.25;padding-block:8px}
+/* Sauf l'adresse e-mail et le bouton du formulaire, plus longs : sur un écran très étroit, ils passent à la ligne au lieu de déborder */
+.plats .direct:is(.courriel,.formulaire){white-space:normal;text-align:center;line-height:1.25;padding-block:8px}
 .prix .essai{background:var(--yel)}.prix .essai small{color:var(--navy)}
 /* Largeur en caractères : des lignes d'environ 75 signes au plus, plus faciles à lire */
 .prix-note{margin-top:20px;max-width:62ch;font-size:15px}
@@ -572,8 +586,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .acces-card{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:32px}
 .acces-card .eyebrow{margin-bottom:0}
 .acces-card .btn{align-self:flex-start}
-.login label,.ajout label,.filtre,.fenetre label:not(.btn){display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
+.login label,.ajout label,.filtre,.fenetre label:not(.btn),.form-contact label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea,.form-contact input,.form-contact textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
 /* Lien « pour aller plus loin » en fin de section ou de page (Tout savoir sur les cours →, ← Tous les exercices…) */
@@ -761,7 +775,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .fenetre .large{grid-column:1/-1}
 .fenetre label small,.etiquette-champ small{font-weight:400;color:var(--grey)}
 .fenetre label.case{flex-direction:row}
-.fenetre textarea{min-height:110px;padding:12px 14px;resize:vertical}
+.fenetre textarea,.form-contact textarea{min-height:110px;padding:12px 14px;resize:vertical}
 .etiquette-champ{display:block;font-weight:700;font-size:15px;color:var(--navy);margin-bottom:6px}
 .boutons{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .couv-choix{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}

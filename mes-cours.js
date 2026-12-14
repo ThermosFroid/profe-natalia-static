@@ -719,7 +719,7 @@ function typeAjout(t){
   $('#a-de-lib').textContent = t === 'indispo' ? T('De', 'Desde') : T('Heure de début', 'Hora de inicio');
   $('#a-explique').textContent = t === 'indispo'
     ? T('Un rendez-vous, un empêchement : ces créneaux sont grisés pour les élèves, sans la raison.', 'Una cita, un imprevisto: estos horarios aparecen en gris para los estudiantes, sin el motivo.')
-    : T('Pour un cours réservé par WhatsApp, par téléphone ou sur une plateforme : le créneau devient indisponible pour les autres élèves, et l\'élève le voit dans ses cours.', 'Para una clase reservada por WhatsApp, por teléfono o en una plataforma: el horario deja de estar disponible para los demás estudiantes, y el estudiante la ve en sus clases.');
+    : T('Pour un cours réservé par WhatsApp, par téléphone ou par e-mail : le créneau devient indisponible pour les autres élèves, et l\'élève le voit dans ses cours.', 'Para una clase reservada por WhatsApp, por teléfono o por correo: el horario deja de estar disponible para los demás estudiantes, y el estudiante la ve en sus clases.');
 }
 const formatAjout = () => $('#f-cours').classList.toggle('pres', $('#a-format').value === 'pres');
 function ouvrirAjout({date, de, a, cours: c} = {}){

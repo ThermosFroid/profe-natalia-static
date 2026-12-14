@@ -30,7 +30,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=d81fcfac">
+<link rel="stylesheet" href="../style.css?v=23101410">
 </head>
 <body>
 
@@ -60,22 +60,23 @@
 <p>¿Una pregunta, ganas de empezar? Te respondo el mismo día, o al día siguiente si me escribes por la noche.</p>
 </div>
 </section>
-<section class="res" id="reserver">
+<section class="ecrire" id="message">
 <div class="wrap">
-<div class="res-txt">
-<div class="big" aria-hidden="true">¡Vamos!</div>
-<h2>¿Cómo reservar?</h2>
-<p>Escríbeme o llámame para reservar directamente: la primera clase de 45 min, en línea, es gratis. También puedes reservar en la plataforma que prefieras, donde encontrarás las opiniones de mis estudiantes.</p>
-<p><a class="lien-suite" href="mes-cours.html">¿Ya eres alumno? Pide tu próxima clase en tu&nbsp;espacio&nbsp;→</a></p>
+<div class="ecrire-txt">
+<div class="eyebrow">Escríbeme</div>
+<h2>Déjame un mensaje</h2>
+<p>Una pregunta sobre las clases o las tarifas, para ti o para tu hijo: escríbeme aquí y te respondo por correo.</p>
 </div>
-<div class="plats">
-<a class="btn wa direct" href="https://wa.me/33743527847?text=%C2%A1Hola%2C%20Natalia%21%20Quisiera%20reservar%20una%20clase%20de%20espa%C3%B1ol." data-umami-event="whatsapp">Escríbeme por WhatsApp</a>
-<a class="btn w tel direct" href="tel:+33743527847" data-umami-event="telephone">Llámame al +33 7 43 52 78 47</a>
-<a class="btn w direct courriel" href="mailto:contact@profenatalia.fr?subject=Reservar%20una%20clase">Escríbeme a contact@profenatalia.fr</a>
-<a class="btn y" href="https://www.superprof.fr/professeure-despagnol-diplomee-native-cours-adaptes-besoins-rythme.html">Superprof</a>
-<a class="btn y" href="https://sherpas.com/t/professeure-despagnol-diplomee-et-native-des-cours-personnalises-pour-tous-les-ages-et-tous-les-niveaux">Les Sherpas</a>
-<a class="btn y" href="https://www.apprentus.fr/cours-particuliers/en-ligne/langue/espagnol/professeure-despagnol-diplomee-native-adap">Apprentus</a>
-</div>
+<form class="card form-contact" id="form-contact" method="post">
+<label>Tu nombre<input name="nom" autocomplete="name" required minlength="2" maxlength="100"></label>
+<label>Tu correo<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+<label>Tu mensaje<textarea name="message" rows="6" required minlength="10" maxlength="3000"></textarea></label>
+<label class="piege" aria-hidden="true">Deja este campo vacío<input name="pn_verif" tabindex="-1" autocomplete="off"></label>
+<button class="btn y" type="submit">Enviar</button>
+<p class="acces-msg" role="status" aria-live="polite"></p>
+<p class="note">Tu nombre, tu correo y tu mensaje me llegan por correo: no se guardan en el sitio. <a href="mentions-legales.html">Aviso legal</a></p>
+<p class="sans-js">Este formulario necesita JavaScript. Escríbeme a <a href="mailto:contact@profenatalia.fr">contact@profenatalia.fr</a>.</p>
+</form>
 </div>
 </section>
 
@@ -84,6 +85,23 @@
 <div class="eyebrow">Preguntas</div>
 <h2>Tus preguntas</h2>
 <details><summary>¿Cómo son las clases?</summary><p>Como prefieras: en línea, desde tu casa en computador o tableta, o en persona en Lyon y alrededores.</p></details><details><summary>¿Qué español voy a aprender?</summary><p>Un español que se entiende en todas partes. Soy colombiana: te haré descubrir el acento y las expresiones de mi país, sin olvidar las palabras propias de España y del resto de América Latina.</p></details><details><summary>¿Desde qué edad?</summary><p>Desde los 3 años, y sin límite de edad: de los más pequeños a los adolescentes, hasta los adultos. No hace falta saber leer para empezar. <a href="cours.html#enfants">Las clases para niños</a></p></details><details><summary>¿Los padres pueden asistir a la clase?</summary><p>Sí, a la primera clase, si quieres. Para un menor de edad, uno de los padres hace la reserva y es mi contacto. En persona, un adulto debe estar presente o localizable durante la clase.</p></details>
+</div>
+</section>
+
+<section class="res" id="reserver">
+<div class="wrap">
+<div class="res-txt">
+<div class="big" aria-hidden="true">¡Vamos!</div>
+<h2>¿Cómo reservar?</h2>
+<p>Escríbeme o llámame para reservar: la primera clase de 45 min, en línea, es gratis.</p>
+<p><a class="lien-suite" href="mes-cours.html">¿Ya eres alumno? Pide tu próxima clase en tu&nbsp;espacio&nbsp;→</a></p>
+</div>
+<div class="plats">
+<a class="btn wa direct" href="https://wa.me/33743527847?text=%C2%A1Hola%2C%20Natalia%21%20Quisiera%20reservar%20una%20clase%20de%20espa%C3%B1ol." data-umami-event="whatsapp">Escríbeme por WhatsApp</a>
+<a class="btn y direct formulaire" href="#message">Déjame un mensaje en el sitio</a>
+<a class="btn y direct courriel" href="mailto:contact@profenatalia.fr?subject=Reservar%20una%20clase">Escríbeme a contact@profenatalia.fr</a>
+<a class="btn y tel direct" href="tel:+33743527847" data-umami-event="telephone">Llámame al +33 7 43 52 78 47</a>
+</div>
 </div>
 </section>
 
@@ -97,5 +115,6 @@
 </div>
 </footer>
 <script src="../nav.js?v=f1e03d7e"></script>
+<script src="../contact.js?v=71d6f8f4"></script>
 </body>
 </html>

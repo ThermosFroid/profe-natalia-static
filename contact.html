@@ -30,7 +30,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=d81fcfac">
+<link rel="stylesheet" href="style.css?v=23101410">
 </head>
 <body>
 
@@ -60,22 +60,23 @@
 <p>Une question, une envie de commencer ? Je vous réponds dans la journée, ou le lendemain si vous m'écrivez le soir.</p>
 </div>
 </section>
-<section class="res" id="reserver">
+<section class="ecrire" id="message">
 <div class="wrap">
-<div class="res-txt">
-<div class="big" aria-hidden="true">¡Vamos!</div>
-<h2>Comment réserver ?</h2>
-<p>Écrivez-moi ou appelez-moi pour réserver directement : le premier cours de 45 min, en visio, est offert. Vous pouvez aussi passer par la plateforme de votre choix, où vous trouverez les avis de mes élèves.</p>
-<p><a class="lien-suite" href="mes-cours.html">Déjà élève ? Demandez votre prochain cours dans votre&nbsp;espace&nbsp;→</a></p>
+<div class="ecrire-txt">
+<div class="eyebrow">Escríbeme</div>
+<h2>Laissez-moi un message</h2>
+<p>Une question sur les cours ou les tarifs, pour vous ou pour votre enfant : écrivez-moi ici, je vous réponds par e-mail.</p>
 </div>
-<div class="plats">
-<a class="btn wa direct" href="https://wa.me/33743527847?text=Bonjour%20Natalia%2C%20je%20voudrais%20r%C3%A9server%20un%20cours%20d%27espagnol." data-umami-event="whatsapp">Écrivez-moi sur WhatsApp</a>
-<a class="btn w tel direct" href="tel:+33743527847" data-umami-event="telephone">Appelez-moi au 07 43 52 78 47</a>
-<a class="btn w direct courriel" href="mailto:contact@profenatalia.fr?subject=R%C3%A9server%20un%20cours">Écrivez-moi à contact@profenatalia.fr</a>
-<a class="btn y" href="https://www.superprof.fr/professeure-despagnol-diplomee-native-cours-adaptes-besoins-rythme.html">Superprof</a>
-<a class="btn y" href="https://sherpas.com/t/professeure-despagnol-diplomee-et-native-des-cours-personnalises-pour-tous-les-ages-et-tous-les-niveaux">Les Sherpas</a>
-<a class="btn y" href="https://www.apprentus.fr/cours-particuliers/en-ligne/langue/espagnol/professeure-despagnol-diplomee-native-adap">Apprentus</a>
-</div>
+<form class="card form-contact" id="form-contact" method="post">
+<label>Votre nom<input name="nom" autocomplete="name" required minlength="2" maxlength="100"></label>
+<label>Votre adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+<label>Votre message<textarea name="message" rows="6" required minlength="10" maxlength="3000"></textarea></label>
+<label class="piege" aria-hidden="true">Laissez ce champ vide<input name="pn_verif" tabindex="-1" autocomplete="off"></label>
+<button class="btn y" type="submit">Envoyer</button>
+<p class="acces-msg" role="status" aria-live="polite"></p>
+<p class="note">Votre nom, votre adresse et votre message me sont envoyés par e-mail : ils ne sont pas gardés sur le site. <a href="mentions-legales.html">Mentions légales</a></p>
+<p class="sans-js">Ce formulaire a besoin de JavaScript. Écrivez-moi à <a href="mailto:contact@profenatalia.fr">contact@profenatalia.fr</a>.</p>
+</form>
 </div>
 </section>
 
@@ -84,6 +85,23 @@
 <div class="eyebrow">Preguntas</div>
 <h2>Vos questions</h2>
 <details><summary>Les cours se font comment ?</summary><p>Au choix : en visio, depuis chez vous sur ordinateur ou tablette, ou en présentiel autour de Lyon.</p></details><details><summary>Quel espagnol vais-je apprendre ?</summary><p>Un espagnol compris partout. Je suis colombienne : je vous ferai découvrir l'accent et les expressions de mon pays, sans oublier les mots propres à l'Espagne et au reste de l'Amérique latine.</p></details><details><summary>À partir de quel âge ?</summary><p>Dès 3 ans, et sans limite d'âge : des tout-petits aux ados, jusqu'aux adultes. Pas besoin de savoir lire pour commencer. <a href="cours.html#enfants">Les cours pour enfants</a></p></details><details><summary>Les parents peuvent-ils assister au cours ?</summary><p>Oui, au premier cours, si vous le souhaitez. Pour un enfant mineur, c'est un parent qui réserve et qui reste mon contact. En présentiel, un adulte reste présent ou joignable pendant le cours.</p></details>
+</div>
+</section>
+
+<section class="res" id="reserver">
+<div class="wrap">
+<div class="res-txt">
+<div class="big" aria-hidden="true">¡Vamos!</div>
+<h2>Comment réserver ?</h2>
+<p>Écrivez-moi ou appelez-moi pour réserver : le premier cours de 45 min, en visio, est offert.</p>
+<p><a class="lien-suite" href="mes-cours.html">Déjà élève ? Demandez votre prochain cours dans votre&nbsp;espace&nbsp;→</a></p>
+</div>
+<div class="plats">
+<a class="btn wa direct" href="https://wa.me/33743527847?text=Bonjour%20Natalia%2C%20je%20voudrais%20r%C3%A9server%20un%20cours%20d%27espagnol." data-umami-event="whatsapp">Écrivez-moi sur WhatsApp</a>
+<a class="btn y direct formulaire" href="#message">Laissez-moi un message sur le site</a>
+<a class="btn y direct courriel" href="mailto:contact@profenatalia.fr?subject=R%C3%A9server%20un%20cours">Écrivez-moi à contact@profenatalia.fr</a>
+<a class="btn y tel direct" href="tel:+33743527847" data-umami-event="telephone">Appelez-moi au 07 43 52 78 47</a>
+</div>
 </div>
 </section>
 
@@ -97,5 +115,6 @@
 </div>
 </footer>
 <script src="nav.js?v=f1e03d7e"></script>
+<script src="contact.js?v=71d6f8f4"></script>
 </body>
 </html>
