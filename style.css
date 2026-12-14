@@ -171,6 +171,9 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .phead p{margin-top:12px;font-size:19px;color:#E4E8EF;max-width:36em}
 .teaser{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:28px}
 .teaser .card{display:flex;flex-direction:column;gap:10px}
+/* Quatre cartes (accueil) : 4 de front en grand écran, 2 + 2 en moyen, 1 par ligne sur téléphone, jamais 3 + 1 */
+@media(min-width:600px){.teaser.quatre{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1140px){.teaser.quatre{grid-template-columns:repeat(4,1fr)}}
 .about{display:flex;flex-wrap:wrap;gap:32px 56px;align-items:flex-start}
 .about-txt{flex:1 1 440px;display:flex;flex-direction:column;gap:16px}
 .about-txt h2{margin-top:12px}
@@ -495,6 +498,11 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
 .teaser .card{gap:12px}
 .teaser .row-card{flex-direction:row;align-items:center;gap:16px}
 .row-card .ill{width:56px;height:56px}
+/* Cartes de l'accueil : titre à droite du dessin, texte dessous sur toute la largeur */
+.teaser.quatre .card{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:start;gap:12px 14px}
+.teaser.quatre .ill{width:52px;height:52px}
+.teaser.quatre .card p{grid-column:1/-1}
+@media(min-width:1140px){.teaser.quatre .card{padding:22px 20px;column-gap:12px}.teaser.quatre .ill{width:44px;height:44px}}
 .row-card b{color:var(--navy)}
 
 /* Touche manuscrite près de la photo de l'accueil */
