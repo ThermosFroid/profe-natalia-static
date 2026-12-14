@@ -22,7 +22,9 @@
     const choix = n => (form.elements[n].value || '').trim();
     const lignes = [];
     if(choix('pour') === 'moi') lignes.push('Cours pour : la personne qui écrit');
-    if(choix('pour') === 'enfant') lignes.push('Cours pour : son enfant' + (choix('age') ? ' (âge : ' + choix('age') + ')' : ' (âge non précisé)'));
+    // L'âge est un nombre entier de 1 à 30 (vérifié par le navigateur : min, max et step du champ)
+    const age = choix('age');
+    if(choix('pour') === 'enfant') lignes.push('Cours pour : son enfant' + (age ? ' de ' + age + (age === '1' ? ' an' : ' ans') : ' (âge non précisé)'));
     const FORMAT = {visio: 'en visio', presentiel: 'en présentiel', indecis: 'pas encore choisi'};
     if(FORMAT[choix('format')]) lignes.push('Format : ' + FORMAT[choix('format')]);
     const NIVEAU = {zero: 'aucune base', a1a2: 'quelques bases (A1–A2)', b1: 'intermédiaire (B1)', b2: 'bon niveau (B2)', c1c2: 'très bon niveau (C1–C2)'};

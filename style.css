@@ -170,8 +170,11 @@ html:not(.js) .lv .voir{display:none}
   .form-contact .onglets{display:flex}
   .form-contact .onglet{flex:1 1 auto;padding:0 8px;font-size:15px}
 }
-/* L'âge n'est demandé que pour un enfant */
-.form-contact .age-enfant{display:none;max-width:200px}
+/* L'âge n'est demandé que pour un enfant : à côté de l'interrupteur s'il y a la place, sinon juste dessous */
+.pour-qui{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.form-contact .age-enfant{display:none;flex-direction:row;align-items:center;gap:8px}
+.form-contact .age-enfant input{width:80px;text-align:center}
+.form-contact .age-enfant span{font-weight:400;color:var(--ink)}
 .form-contact:has(input[name=pour][value=enfant]:checked) .age-enfant{display:flex}
 .form-contact label small{font-weight:400;font-size:14px;color:var(--grey)}
 .form-contact textarea::placeholder{color:var(--grey)}
