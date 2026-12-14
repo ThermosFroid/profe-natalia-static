@@ -227,10 +227,11 @@ function majSommaire(){
       const k = PAGE + ':' + a.getAttribute('href').slice(1);
       const ferme = etats[k] && etats[k] !== 'ouvert';
       a.classList.toggle('ferme', !!ferme);
-      if(ferme){ a.insertAdjacentHTML('beforeend', CADENAS + `<span class="sr-only">${T('pas encore ouvert', 'todavía no abierto')}</span>`); return; }
+      // Score et cadenas au début de la pastille : ils prennent la place de la flèche dans le rond (style.css)
+      if(ferme){ a.insertAdjacentHTML('afterbegin', CADENAS + `<span class="sr-only">${T('pas encore ouvert', 'todavía no abierto')}</span>`); return; }
       o++;
       const r = meilleurs[cle(a)];
-      if(r){ f++; a.insertAdjacentHTML('beforeend', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total));
+      if(r){ f++; a.insertAdjacentHTML('afterbegin', `<span class="sr-only">${T('meilleur score', 'mejor puntaje')}</span>` + pastille(r.score, r.total));
         a.classList.add(a.querySelector('.note-score').classList[1]); }  // toute la pastille à la couleur du score
       else if(nouveau(k)) a.insertAdjacentHTML('beforeend', `<span class="pill">${T('Nouveau', 'Nuevo')}</span>`);
     });
@@ -244,7 +245,7 @@ function majSommaire(){
   // Légende : « Pas encore ouvert », s'il y a un exercice fermé
   const leg = nav.querySelector('.legende-som');
   if(leg && !leg.querySelector('i.ferme') && nav.querySelector('a.puce-exo.ferme'))
-    leg.insertAdjacentHTML('beforeend', `<span><i class="ferme"></i>${T('Pas encore ouvert', 'Todavía no abierto')}</span>`);
+    leg.insertAdjacentHTML('beforeend', `<span><i class="ferme">${CADENAS}</i>${T('Pas encore ouvert', 'Todavía no abierto')}</span>`);
   const p = nav.querySelector('.som-progres');
   p.querySelector('.som-progres-txt').textContent = T(
     `${faits} ${faits > 1 ? 'exercices faits' : 'exercice fait'} sur ${total}`,

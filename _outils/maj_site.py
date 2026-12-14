@@ -381,7 +381,7 @@ def exercices_page(chemin):
     def puces(zone):
         ps = []
         for a in re.finditer(r'<a class="puce-exo[^"]*" href="#([^"]+)">(.*?)</a>', zone, re.S):
-            nom, _, sous = re.sub(r'<span class="puce-num"[^>]*>.*?</span>', '', a[2]).partition('<small')
+            nom, _, sous = a[2].partition('<small')
             ps.append((a[1], texte_seul(nom), texte_seul('<small' + sous) if sous else ''))
         return ps
     etapes = []

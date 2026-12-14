@@ -207,17 +207,21 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .etape > p{margin:2px 0 12px}
 .etape .exemple{font-weight:700;color:var(--blue);white-space:nowrap}
 .puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce-exo{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-radius:12px;border:2px solid var(--sky);background:var(--surface);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
+.puce-exo{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:4px 22px 4px 4px;border-radius:999px;border:2px solid var(--sky);background:var(--surface);color:var(--navy);font-weight:700;line-height:1.2;text-decoration:none}
 .puce-exo small{display:block;font-weight:400;font-size:13px;color:var(--grey)}
 .puce-exo:hover{border-color:var(--blue);background:#fff}
-/* Situations : une rangée de pastilles numérotées, sans étapes (les quatre exercices de la scène, dans l'ordre) */
+/* Pastille d'exercice : une pilule qui commence par un rond d'état. Flèche vers l'exercice (plus bas dans la page) tant qu'il
+   n'est pas fait ; une fois fait, le meilleur score ; cadenas s'il est fermé. Score et cadenas sont posés au début par espace.js. */
+.puce-exo::before,.puce-exo > .note-score,.puce-exo > .ico{display:grid;place-items:center;flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:50%;background:#fff}
+.puce-exo::before{content:"↓";content:"↓" / "";border:2px solid var(--sky);color:var(--blue);font:800 17px/1 var(--sans);-webkit-text-stroke:.6px currentColor}  /* trait épaissi : la flèche des polices est fine */
+.puce-exo:hover::before{background:var(--blue);border-color:var(--blue);color:#fff}
+.puce-exo:has(> .note-score,> .ico)::before{content:none}
+.puce-exo > .note-score{padding:0;font-size:12px;letter-spacing:-.02em}
+.puce-exo > .ico{padding:10px;border:2px solid var(--sand);color:var(--grey)}
+/* Situations : une rangée de pastilles, sans étapes (les quatre exercices de la scène, dans l'ordre) */
 .puces-scene{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:20px}
-.puces-scene .puce-exo{justify-content:flex-start}
-.puces-scene .puce-num + span{flex:1}
-.puce-num{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font:700 14px/1 var(--serif)}
 /* Exercice qui regroupe les verbes essentiels réguliers à ce temps : bord en tirets */
 .puce-exo.regulier-ici,.legende-som i.regulier-ici{border-style:dashed;border-color:var(--grey)}
-.puce-exo .note-score,.legende-som .note-score{font-size:12px;padding:1px 8px}
 /* Exercice déjà fait : toute la pastille prend la couleur du meilleur score (sans faute, à revoir, à refaire) */
 .puce-exo.oui{background:var(--vert-pale);border-color:color-mix(in srgb,var(--ok) 45%,#fff)}
 .puce-exo.moyen{background:var(--jaune-pale);border-color:color-mix(in srgb,var(--jaune-texte) 35%,#fff)}
@@ -226,7 +230,12 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
 .puce-exo:is(.oui,.moyen,.non):hover{border-color:var(--blue)}
 .legende-som{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--sand);font-size:14px;color:var(--grey)}
 .legende-som span{display:inline-flex;align-items:center;gap:6px}
-.legende-som i{display:inline-block;width:22px;height:16px;border-radius:5px;border:2px solid var(--sky);background:var(--surface)}
+/* Légende : petits ronds comme ceux des pastilles (flèche, score, cadenas) ; bord en tirets : petite pilule */
+.legende-som i,.legende-som .note-score{display:inline-grid;place-items:center;box-sizing:border-box;width:28px;height:28px;padding:0;border-radius:50%;font-size:10px;letter-spacing:-.02em}
+.legende-som i{border:2px solid var(--sky);background:#fff;color:var(--blue);font:800 13px/1 var(--sans)}
+.legende-som i:not(.ferme,.regulier-ici)::before{content:"↓";content:"↓" / ""}
+.legende-som i.regulier-ici{width:32px;height:20px;border-radius:999px;background:var(--surface)}
+.legende-som i .ico{width:13px;height:13px}
 .sommaire-conj + .exlist{margin-top:48px}
 /* Page de conjugaison, un exercice en grille : le titre (.ex-tete) en haut à gauche ; dessous, la consigne et l'aide-mémoire (.ex-side)
    à gauche et la carte de l'exercice à droite, qui garde sa hauteur quand on ouvre l'aide-mémoire ;
@@ -270,7 +279,7 @@ nav a[aria-current]{opacity:1;color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
   .etape{grid-template-columns:1fr}
   .etape-num{grid-row:auto;width:32px;height:32px;font-size:16px}
   .puce-exo{flex:1 1 calc(50% - 4px)}
-  .puces.titres-longs .puce-exo{flex-basis:100%;justify-content:space-between}  /* une pastille par ligne quand les titres sont longs */
+  .puces.titres-longs .puce-exo{flex-basis:100%}  /* une pastille par ligne quand les titres sont longs */
 }
 
 /* Sous-menu */
@@ -1068,7 +1077,7 @@ html.admin .lib-prof{display:inline}
 .bloc-compte .mini-barre{width:110px;margin:0}
 .bloc-corps{padding:4px 22px 20px;border-top:1px solid var(--sky)}
 .bloc-corps.seules{border-top:0;padding-top:16px}
-.etape-ouv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--sky)}
+.etape-ouv{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:8px 20px;padding:16px 0;border-bottom:1px solid var(--sky)}  /* align-items : les pastilles gardent leur hauteur quand le nom de l'étape est plus haut */
 .etape-ouv:last-child{border-bottom:0;padding-bottom:4px}
 .etape-ouv.seule{grid-template-columns:minmax(0,1fr)}
 .etape-nom{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -1078,17 +1087,17 @@ html.admin .lib-prof{display:inline}
 /* Pastille d'un exercice : un clic l'ouvre ou le ferme. Ouvert : bleu plein, texte blanc ; fermé : blanc, bord gris en
    tirets, cadenas (choisi parmi trois styles, voir DECISIONS.md) */
 .puces-ouv{display:flex;flex-wrap:wrap;gap:8px}
-.puce-ouv{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 14px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--grey) 35%,#fff);background:#fff;color:var(--grey);font:700 15px/1.2 var(--sans);text-align:left;cursor:pointer}
+.puce-ouv{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 20px;border-radius:999px;border:2px dashed color-mix(in srgb,var(--grey) 35%,#fff);background:#fff;color:var(--grey);font:700 15px/1.2 var(--sans);text-align:left;cursor:pointer}
 .puce-ouv small{display:block;font-weight:400;font-size:12px;color:var(--grey)}
 .puce-ouv:not(.ouvert):hover{background:var(--surface);border-color:var(--grey)}
 .puce-ouv.ouvert{background:var(--blue);border:2px solid var(--blue);color:#fff}
 .puce-ouv.ouvert small{color:#fff}
 .puce-ouv.ouvert:hover{background:var(--navy);border-color:var(--navy)}
 /* Changement pas encore enregistré : un point jaune */
-.puce-ouv.change::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid #fff}
+.puce-ouv.change::after{content:"";position:absolute;top:-5px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--yel);border:2px solid #fff}
 .legende-puces{display:flex;flex-wrap:wrap;gap:8px 22px;margin:4px 0 14px;font-size:14px;color:var(--grey)}
 .legende-puces > span{display:inline-flex;align-items:center;gap:8px}
-.legende-puces .puce-ouv{min-height:30px;padding:2px 10px;font-size:13px;cursor:default;pointer-events:none}
+.legende-puces .puce-ouv{min-height:30px;padding:2px 12px;font-size:13px;cursor:default;pointer-events:none}
 .vide-filtre{padding:24px;text-align:center;color:var(--grey);background:#fff;border-radius:14px}
 /* Barre d'enregistrement, collée en bas dès qu'il y a un changement (fond marine : focus jaune, voir --focus) */
 .barre-enreg{position:sticky;bottom:12px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:24px;padding:14px 20px;border-radius:14px;background:var(--navy);color:#fff;box-shadow:var(--ombre-haute)}
@@ -1124,8 +1133,8 @@ html.admin .lib-prof{display:inline}
 /* Sommaire des pages de conjugaison : exercice pas encore ouvert, exercice nouveau */
 .puce-exo.ferme{background:#fff;border-color:var(--sand);color:var(--grey)}
 .puce-exo.ferme:hover{border-color:var(--grey)}
-.puce-exo .pill{padding:2px 8px;font-size:12px}
-.legende-som i.ferme{background:#fff;border-color:var(--sand)}
+.puce-exo .pill{margin-left:auto;padding:2px 8px;font-size:12px}
+.legende-som i.ferme{border-color:var(--sand);color:var(--grey)}
 
 @media (max-width:900px){
   .gestion-exos{grid-template-columns:minmax(0,1fr)}
