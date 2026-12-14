@@ -17,6 +17,13 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const champ = n => form.elements[n].value;
+    // Le champ Message contient une trame à compléter (écrite dans la page) : on ne l'envoie pas telle quelle
+    const zone = form.elements.message;
+    if(zone.value.trim() === zone.defaultValue.trim()){
+      dire(T('Complétez le message avant de l\'envoyer : remplacez les « … » par vos réponses.', 'Completa el mensaje antes de enviarlo: cambia los «…» por tus respuestas.'), false);
+      zone.focus();
+      return;
+    }
     bouton.disabled = true;
     dire(T('Envoi en cours…', 'Enviando…'), true);
     let etat = '';
