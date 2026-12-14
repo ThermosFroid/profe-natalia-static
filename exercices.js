@@ -91,6 +91,8 @@ function mount(box, Q0){
     fb.textContent = msg;
     if(window.voz) fb.append(voz.btn(spoken(Q[i]), T('Écouter la phrase', 'Escuchar la frase')));
     answered = true;
+    // Le compteur de points suit la réponse tout de suite, sans attendre la question suivante.
+    box.querySelector('.ex-head span:last-child').textContent = `${score} pt`;
     const n = box.querySelector('.next');
     n.style.display = 'inline-flex';
     if(i === Q.length - 1) n.textContent = T('Voir mon résultat', 'Ver mi resultado');
