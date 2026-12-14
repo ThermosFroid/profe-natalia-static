@@ -132,6 +132,10 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .lv .voir{margin-top:auto;padding-top:8px;font-weight:700;font-size:14px;color:var(--blue)}
 html:not(.js) .lv button.card{cursor:default}
 html:not(.js) .lv .voir{display:none}
+/* Six niveaux de Cours : 2 ou 3 par ligne, ou tous sur une ligne sur grand écran (jamais 4 + 2 ou 5 + 1) */
+.lv.six-niveaux{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:640px){.lv.six-niveaux{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.lv.six-niveaux{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.lv.six-niveaux .card{padding-inline:16px}}
 .niveau .fen-tete h2{font-size:32px}
 .niveau h3{font-size:18px;margin-bottom:10px}
 .niv-pour{font-size:18px}
