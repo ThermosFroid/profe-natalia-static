@@ -7,7 +7,7 @@
 // de catalogue-exercices.js (généré par maj_site.py). Rien n'est enregistré avant « Enregistrer ».
 import { quandPret } from './espace.js?v=26dd8e6c';
 import { db, T, esc, erreur, doc, getDoc, updateDoc, Timestamp } from './firebase.js?v=bc7ad3d2';
-import { CATALOGUE } from './catalogue-exercices.js?v=a42fe1bd';
+import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 
 const sec = document.getElementById('gestion');
 const L = T(0, 1);  // indice de la langue dans le catalogue : [français, espagnol]

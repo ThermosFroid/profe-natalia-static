@@ -16,7 +16,7 @@ import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant
 } from './firebase.js?v=bc7ad3d2';
-import { CATALOGUE } from './catalogue-exercices.js?v=a42fe1bd';
+import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');

@@ -114,6 +114,12 @@ HORS_SITEMAP = {'404.html'}
 NON_INDEXEES = {'admin.html', 'gestion-exercices.html', 'bibliotheque.html', 'mes-cours.html'}
 NOINDEX = '<meta name="robots" content="noindex">'
 
+# Aide-mémoire (« Revoir la conjugaison », « Revoir la règle » : details.aide-conj) : chaque bloc d'exercice
+# (.exblock avec data-exo) en a un, sauf le vocabulaire et les situations (data-set, pages ci-dessous),
+# la démo (extrait du présent) et les blocs de révision des pages de conjugaison (tous les verbes mélangés).
+SANS_AIDE_MEMOIRE = {'expresiones.html', 'familia.html', 'demo.html'}
+BLOCS_SANS_AIDE = {'revision'}
+
 # Contenu des exercices, réservé aux élèves : il n'est pas dans le dépôt public (voir .gitignore),
 # mais envoyé vers Firebase par _outils/publier-exercices.html. Sert ici à vérifier les pages.
 CONTENU = '_prive/contenu'
@@ -539,6 +545,15 @@ def coherence(pages, signale, surveille):
     for page in pages:
         if langue(page) == 'fr':
             typographie(page, lus[page], signale)
+
+    # Aide-mémoire sous chaque exercice (voir SANS_AIDE_MEMOIRE).
+    for page in pages:
+        if os.path.basename(page) in SANS_AIDE_MEMOIRE:
+            continue
+        for bloc in re.split(r'(?=<div class="exblock")', lus[page])[1:]:
+            ancre = re.search(r'\bid="([^"]+)"', bloc)[1]
+            if 'data-exo=' in bloc and 'class="aide-conj"' not in bloc and ancre not in BLOCS_SANS_AIDE:
+                signale(page, f'exercice #{ancre} sans aide-mémoire (details.aide-conj sous la consigne)')
 
     # Titres et descriptions : présents, et uniques dans chaque langue.
     for l in LANGUES:

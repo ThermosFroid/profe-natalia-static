@@ -30,7 +30,7 @@
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3a65151e-e16f-4216-9893-0920f0434be8" data-domains="profenatalia.fr" data-exclude-search="true" data-exclude-hash="true"></script>
 <!-- /partage -->
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=c84f1419">
+<link rel="stylesheet" href="style.css?v=a2c09e7c">
 </head>
 <body>
 
@@ -86,8 +86,62 @@
 <div class="eyebrow">Niveles</div>
 <h2>Du tout premier mot à la maîtrise</h2>
 <div class="lv">
-<div class="card"><small>Débutant</small><strong>A1</strong><span>Se présenter, commander un café.</span></div><div class="card"><small>Débutant</small><strong>A2</strong><span>Raconter son week-end.</span></div><div class="card"><small>Intermédiaire</small><strong>B1</strong><span>Voyager en autonomie, donner son avis.</span></div><div class="card"><small>Intermédiaire</small><strong>B2</strong><span>Débattre, suivre un film.</span></div><div class="card"><small>Avancé</small><strong>C1</strong><span>Travailler en espagnol.</span></div><div class="card"><small>Avancé</small><strong>C2</strong><span>Jouer avec les nuances.</span></div>
+<button type="button" class="card" data-fenetre="niveau-a1" aria-haspopup="dialog"><small>Débutant</small><strong>A1</strong><span>Se présenter, commander un café.</span><span class="voir">Voir le détail</span></button><button type="button" class="card" data-fenetre="niveau-a2" aria-haspopup="dialog"><small>Débutant</small><strong>A2</strong><span>Raconter son week-end.</span><span class="voir">Voir le détail</span></button><button type="button" class="card" data-fenetre="niveau-b1" aria-haspopup="dialog"><small>Intermédiaire</small><strong>B1</strong><span>Voyager en autonomie, donner son avis.</span><span class="voir">Voir le détail</span></button><button type="button" class="card" data-fenetre="niveau-b2" aria-haspopup="dialog"><small>Intermédiaire</small><strong>B2</strong><span>Débattre, suivre un film.</span><span class="voir">Voir le détail</span></button><button type="button" class="card" data-fenetre="niveau-c1" aria-haspopup="dialog"><small>Avancé</small><strong>C1</strong><span>Travailler en espagnol.</span><span class="voir">Voir le détail</span></button><button type="button" class="card" data-fenetre="niveau-c2" aria-haspopup="dialog"><small>Avancé</small><strong>C2</strong><span>Jouer avec les nuances.</span><span class="voir">Voir le détail</span></button>
 </div>
+<dialog class="fenetre fen-info niveau" id="niveau-a1" aria-labelledby="niveau-a1-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Débutant</div><h2 id="niveau-a1-titre">A1</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous partez de zéro, ou il ne vous reste que quelques souvenirs du collège.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Vous présenter et poser des questions simples : prénom, ville, métier, famille.</li><li>Commander au restaurant, faire vos courses, demander votre chemin.</li><li>Comprendre des phrases courtes, dites lentement, sur des sujets du quotidien.</li><li>Remplir une fiche, écrire un petit message.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>La prononciation, l'alphabet, les nombres et l'heure.</li><li>Le présent des verbes courants : <span lang="es">ser, estar, tener, ir</span>…</li><li>Les articles, le masculin et le féminin, le pluriel.</li><li>Dire ce qu'on aime avec <span lang="es">me gusta</span>.</li><li>Le vocabulaire de tous les jours : famille, repas, logement, couleurs.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">Me llamo Camille, vivo en Lyon y trabajo en un banco.</q><br><span class="muted">Je m'appelle Camille, j'habite à Lyon et je travaille dans une banque.</span></p>
+</div>
+</dialog>
+<dialog class="fenetre fen-info niveau" id="niveau-a2" aria-labelledby="niveau-a2-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Débutant</div><h2 id="niveau-a2-titre">A2</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous vous débrouillez avec des phrases simples, et vous voulez parler du passé et de vos projets.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Raconter votre week-end, vos vacances, un souvenir.</li><li>Parler de vos projets : ce que vous allez faire demain, cet été.</li><li>Vous débrouiller au quotidien : prendre un rendez-vous, réserver une chambre, aller chez le médecin.</li><li>Comprendre l'essentiel d'une annonce ou d'un message court.</li><li>Écrire un message personnel simple.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>Les temps du passé : raconter ce qui s'est passé et décrire comment c'était.</li><li>Le futur proche : <span lang="es">voy a viajar</span>.</li><li>Les verbes pronominaux (<span lang="es">levantarse</span>) et les comparaisons.</li><li>Les pronoms <span lang="es">lo, la, le</span> dans les phrases simples.</li><li>Le vocabulaire des achats, de la santé, des transports et du travail.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">El sábado fuimos al mercado y después almorzamos con mis papás.</q><br><span class="muted">Samedi, nous sommes allés au marché, puis nous avons déjeuné avec mes parents.</span></p>
+</div>
+</dialog>
+<dialog class="fenetre fen-info niveau" id="niveau-b1" aria-labelledby="niveau-b1-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Intermédiaire</div><h2 id="niveau-b1-titre">B1</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous vous faites comprendre, mais vous cherchez vos mots dès que la conversation sort du quotidien.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Voyager en autonomie et faire face aux imprévus : un retard, une réclamation, un changement de programme.</li><li>Donner votre avis et le justifier, exprimer un souhait ou un doute.</li><li>Raconter une histoire, résumer un film ou un livre.</li><li>Suivre une conversation courante quand on parle clairement.</li><li>Écrire un e-mail ou un court texte sur un sujet que vous connaissez.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>Choisir entre les temps du passé (<span lang="es">indefinido</span> ou <span lang="es">imperfecto</span>).</li><li>Le futur et le conditionnel.</li><li>Les premiers emplois du subjonctif : <span lang="es">quiero que, ojalá, es importante que</span>.</li><li>Les choix difficiles : <span lang="es">ser</span> ou <span lang="es">estar</span>, <span lang="es">por</span> ou <span lang="es">para</span>, <span lang="es">se lo</span>.</li><li>Les mots pour relier ses idées : <span lang="es">porque, aunque, sin embargo</span>.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">Me encantó la película, aunque el final me pareció un poco triste.</q><br><span class="muted">J'ai adoré le film, même si j'ai trouvé la fin un peu triste.</span></p>
+</div>
+</dialog>
+<dialog class="fenetre fen-info niveau" id="niveau-b2" aria-labelledby="niveau-b2-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Intermédiaire</div><h2 id="niveau-b2-titre">B2</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous parlez avec aisance au quotidien, et vous voulez des échanges plus riches et plus naturels.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Débattre : défendre une opinion, nuancer, répondre à un argument.</li><li>Suivre un film, une série, un podcast ou les informations, sans tout comprendre mot à mot.</li><li>Lire un article de presse ou un roman d'aujourd'hui.</li><li>Parler spontanément avec des hispanophones, sans effort de part et d'autre.</li><li>Écrire un texte clair et détaillé : lettre de motivation, avis argumenté.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>Le subjonctif, au présent et à l'imparfait.</li><li>Les hypothèses : <span lang="es">si tuviera…, habría…</span></li><li>Le discours rapporté et les temps composés.</li><li>Les mots pour argumenter, et passer du tutoiement au vouvoiement (<span lang="es">tú, usted</span>).</li><li>Les expressions courantes, et ce qui change d'un pays à l'autre.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">Si tuviera más tiempo, me iría un año a vivir a Bogotá.</q><br><span class="muted">Si j'avais plus de temps, je partirais vivre un an à Bogotá.</span></p>
+</div>
+</dialog>
+<dialog class="fenetre fen-info niveau" id="niveau-c1" aria-labelledby="niveau-c1-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Avancé</div><h2 id="niveau-c1-titre">C1</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous voulez utiliser l'espagnol dans votre travail ou vos études, ou vivre dans un pays hispanophone.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Vous exprimer couramment et spontanément, sans trop chercher vos mots.</li><li>Mener une réunion, présenter un projet, négocier, passer un entretien d'embauche.</li><li>Comprendre des textes longs et exigeants, et ce qui est dit à demi-mot.</li><li>Écrire un rapport, une synthèse, un e-mail professionnel bien construit.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>Les nuances du subjonctif.</li><li>Construire son discours : organiser, relier, mettre en valeur.</li><li>Le vocabulaire de votre métier.</li><li>Les registres, du plus soutenu au plus familier.</li><li>L'aisance à l'oral, sur des sujets complexes.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">Le propongo que revisemos el presupuesto antes de tomar una decisión.</q><br><span class="muted">Je vous propose de revoir le budget avant de prendre une décision.</span></p>
+</div>
+</dialog>
+<dialog class="fenetre fen-info niveau" id="niveau-c2" aria-labelledby="niveau-c2-titre">
+<div class="fen-corps">
+<div class="fen-tete"><div><div class="eyebrow">Avancé</div><h2 id="niveau-c2-titre">C2</h2></div><button class="fermer" type="button" data-fermer aria-label="Fermer">×</button></div>
+<p class="niv-pour">Vous parlez déjà très bien, et vous cherchez une finesse proche de celle d'une personne hispanophone.</p>
+<div><h3>Ce que vous saurez faire</h3><ul class="acces-liste bleue"><li>Comprendre sans effort ce que vous lisez ou entendez, accents et argot compris.</li><li>Exprimer des nuances fines, manier l'humour, l'ironie et les sous-entendus.</li><li>Résumer et argumenter à partir de sources variées, avec vos propres mots.</li><li>Adapter votre façon de parler à chaque situation et à chaque pays.</li></ul></div>
+<div><h3>Ce qu'on travaille en cours</h3><ul class="acces-liste bleue"><li>La littérature, la presse et le cinéma.</li><li>Les expressions et les parlers régionaux : Colombie, Mexique, Espagne, Argentine…</li><li>Le style et la précision de l'écrit.</li><li>La préparation d'un examen ou d'un projet exigeant.</li></ul></div>
+<p class="niv-exemple"><span class="muted">Par exemple :</span> <q lang="es">Me dejó con los crespos hechos: lo esperé dos horas.</q><br><span class="muted">Il m'a posé un lapin après tous mes préparatifs : je l'ai attendu deux heures.</span></p>
+</div>
+</dialog>
 </div>
 </section>
 
@@ -140,6 +194,6 @@
 <span>Aucun cookie de suivi.</span>
 </div>
 </footer>
-<script src="nav.js?v=0730af47"></script>
+<script src="nav.js?v=f1e03d7e"></script>
 </body>
 </html>

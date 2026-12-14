@@ -32,6 +32,22 @@ document.querySelectorAll('.has-sub').forEach(li => {
 });
 }
 
+// Fenêtres d'information (niveaux de Cours) : un bouton data-fenetre="id" ouvre la fenêtre <dialog class="fen-info" id="id">.
+// Les éléments data-fermer et un clic à côté la referment ; le focus revient alors sur le bouton.
+document.querySelectorAll('[data-fenetre]').forEach(b => {
+  const f = document.getElementById(b.dataset.fenetre);
+  if(!f || !f.showModal) return;
+  b.addEventListener('click', () => f.showModal());
+  // Un clic à côté : le clic commence et finit sur le fond (pas en sélectionnant du texte dans la fenêtre).
+  let surFond = false;
+  f.addEventListener('pointerdown', e => { surFond = e.target === f; });
+  f.addEventListener('click', e => {
+    const fermer = e.target.closest('[data-fermer]');
+    if((e.target === f && surFond) || (fermer && f.contains(fermer))) f.close();
+  });
+  f.addEventListener('close', () => b.focus());
+});
+
 // Message de correction des exercices, construit sans HTML injecté.
 // parts : [[classe, texte], …] avec les classes lead (exclamation), es (mot espagnol), fr (traduction française), sep (flèche).
 window.feedback = (el, kind, parts) => {
