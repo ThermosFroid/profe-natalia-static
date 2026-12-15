@@ -10,12 +10,12 @@
 // gestion-exercices.html (l'élève passe par le stockage de session, jamais dans l'adresse).
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
-import { quandPret } from './espace.js?v=26dd8e6c';
+import { quandPret } from './espace.js?v=5c7fef33';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
-  TARIF, montant
-} from './firebase.js?v=bc7ad3d2';
+  TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE
+} from './firebase.js?v=23aeef65';
 import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 
 const sec = document.getElementById('admin');
@@ -28,6 +28,17 @@ try { choisie = sessionStorage.getItem('pn-resultats-eleve') || ''; sessionStora
 // Toutes les clés d'exercice du site (catalogue-exercices.js) : pour compter ceux qui sont ouverts à chaque élève
 const CLES = new Set(CATALOGUE.flatMap(g => g.cartes.flatMap(c => c.etapes.flatMap(e => e.ex.map(x => x.cle)))));
 const nbOuverts = e => Object.keys(e.ouverts || {}).filter(k => CLES.has(k)).length;
+// Tableau des élèves : colonnes triables (voir trier() dans firebase.js), par nom au départ.
+// Tarif : prix d'une heure en visio (tarif personnel en cours, sinon normal) ; un tarif personnel n'est jamais plus cher.
+const COL_ELEVES = {
+  nom: {nom: T('Élève', 'Alumno'), val: e => e.nom, ordre: ORDRE.texte},
+  ajoute: {nom: T('Ajouté le', 'Agregado el'), val: e => e.ajoute && e.ajoute.toDate ? e.ajoute.toDate() : null, ordre: ORDRE.date},
+  tarif: {nom: T('Tarif', 'Tarifa'), val: e => tarifEnCours(e.tarif) ? e.tarif[60] : TARIF[60],
+    ordre: [T('le moins cher d\'abord', 'la más barata primero'), T('le plus cher d\'abord', 'la más cara primero')]},
+  exos: {nom: T('Exercices', 'Ejercicios'), val: nbOuverts,
+    ordre: [T('le moins d\'exercices ouverts d\'abord', 'menos ejercicios abiertos primero'), T('le plus d\'exercices ouverts d\'abord', 'más ejercicios abiertos primero')]}
+};
+const triEleves = nouveauTri('nom');
 
 const SITE = 'https://profenatalia.fr/';
 const lienEspace = langue => SITE + (langue === 'es' ? 'es/' : '') + 'espace.html';
@@ -75,6 +86,7 @@ function monter(){
     </div>
     <div class="resultats"></div>`;
   sec.querySelector('.ajout').addEventListener('submit', ajouter);
+  ecouterTri(sec.querySelector('.liste-eleves'), triEleves, afficherEleves);
   monterTarif();
   secR.querySelector('.filtre select').addEventListener('change', e => { choisie = e.target.value; resultats(); });
 }
@@ -103,9 +115,10 @@ function afficherEleves(){
   if(!eleves.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne dans la liste pour l\'instant : ajoutez vos élèves ci-dessus.', 'Todavía no hay nadie en la lista: agrega a tus estudiantes arriba.')}</p></div>`; return; }
   // Cinq colonnes, sans défilement sur un écran d'ordinateur : l'accès et la date d'ajout sont sous le nom,
   // la gestion du compte (rarement utile) dans un petit menu « Compte ▾ »
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-eleves"><thead><tr>
-      <th>${T('Élève', 'Alumno')}</th><th>${T('Tarif', 'Tarifa')}</th><th>${T('Exercices', 'Ejercicios')}</th><th>${T('Suivi', 'Seguimiento')}</th><th>${T('Compte', 'Cuenta')}</th>
-    </tr></thead><tbody>${eleves.map((e, i) => `<tr data-email="${esc(e.email)}"${e.actif ? '' : ' class="suspendu"'}>
+  const t = triEleves, c = COL_ELEVES;
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-eleves"><thead><tr>
+      ${enTete(t, c, ['nom', 'ajoute'])}${enTete(t, c, 'tarif')}${enTete(t, c, 'exos')}<th>${T('Suivi', 'Seguimiento')}</th><th>${T('Compte', 'Cuenta')}</th>
+    </tr></thead><tbody>${trier(eleves, t, c).map((e, i) => `<tr data-email="${esc(e.email)}"${e.actif ? '' : ' class="suspendu"'}>
       <td class="td-eleve"><span class="nom-ligne"><b class="nom">${esc(e.nom)}</b>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</span>
         <span class="page">${esc(e.email)}</span>${e.ajoute ? `<span class="ajoute">${T('Ajouté le', 'Agregado el')} ${jour(e.ajoute)}</span>` : ''}</td>
       <td class="tarif-cell">${celluleTarif(e)}<button class="lien" data-a="tarif">${T('Changer', 'Cambiar')}</button></td>

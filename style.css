@@ -636,6 +636,21 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab{width:100%;border-collapse:collapse;font-size:16px}
 .tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--surface);vertical-align:middle}
 .tab th{padding-block:14px;font:700 15px/1.3 var(--sans);color:#fff;background:var(--navy);border-bottom:0}
+/* Tri des tableaux (firebase.js) : un bouton dans l'en-tête, flèche jaune sur la colonne triée (fond marine : focus jaune) ;
+   sur téléphone, où les en-têtes sont cachés, un menu « Trier par » au-dessus du tableau */
+.tab thead{--focus:var(--yel)}
+.tab th:has(.tri){padding-block:4px}
+.tri{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.tri:hover{text-decoration:underline}
+.tri .fleche{font-size:12px;color:var(--sky)}
+.tri.actif .fleche{color:var(--yel)}
+.tri.second{margin-left:14px;font-weight:400}
+.tri-mobile{display:none}
+@media(max-width:600px){
+  .tri-mobile{display:flex;margin-top:20px;white-space:nowrap}
+  .filtre.tri-mobile select{flex:1;min-width:0}
+  .tri-mobile + .tab-wrap{margin-top:12px!important}
+}
 .tab tbody tr:hover{background:#FDFBF7}
 .tab tr:last-child td{border-bottom:0}
 .tab td.date{white-space:nowrap;color:var(--grey);font-size:15px}

@@ -46,6 +46,66 @@ export const NOTIFICATION = 'https://script.google.com/macros/s/AKfycby34gB_AnoQ
 // Petit utilitaire : texte échappé pour l'insérer dans du HTML.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
+// --- Tri des tableaux (Bibliothèque, Administration) ---
+// Un tableau triable décrit ses colonnes : {cle: {nom: 'Livre', val: ligne => valeur, ordre: [libellé croissant, libellé décroissant]}}.
+// La valeur est un texte, un nombre, une date, ou une liste de ces valeurs (comparée dans l'ordre) ; vide, elle va toujours en dernier.
+// Sur ordinateur : un bouton dans l'en-tête de chaque colonne triable (aria-sort sur la colonne triée ; un 2e clic inverse l'ordre).
+// Sur téléphone, où les en-têtes sont cachés : un menu « Trier par » au-dessus du tableau (menuTri).
+// État d'un tableau : {cle, sens, puis} (sens 1 croissant, -1 décroissant ; puis : colonne qui départage les égalités).
+export const nouveauTri = (cle, puis = cle) => ({cle, sens: 1, puis});
+const COLLATION = new Intl.Collator(ES ? 'es' : 'fr', {numeric: true, sensitivity: 'base'});
+const vide = v => v === null || v === undefined || v === '' || (typeof v === 'number' && isNaN(v));
+function comparer(a, b, sens = 1){
+  if(vide(a) || vide(b)) return vide(a) === vide(b) ? 0 : vide(a) ? 1 : -1;
+  if(Array.isArray(a)){ for(let i = 0; i < a.length; i++){ const c = comparer(a[i], b[i], sens); if(c) return c; } return 0; }
+  return sens * (typeof a === 'string' ? COLLATION.compare(a, b) : +a - +b);
+}
+export function trier(liste, tri, colonnes){
+  const v = colonnes[tri.cle].val, w = colonnes[tri.puis] && colonnes[tri.puis].val;
+  return [...liste].sort((x, y) => comparer(v(x), v(y), tri.sens) || (w ? comparer(w(x), w(y)) : 0));
+}
+// En-tête d'une colonne triable. cles : une colonne, ou plusieurs quand une cellule en montre plusieurs
+// (Élève : le nom, et la date d'ajout écrite dessous) : un bouton par tri, le premier donne son nom à la colonne.
+export function enTete(tri, colonnes, cles, classe = ''){
+  cles = [].concat(cles);
+  const actif = cles.includes(tri.cle);
+  return `<th${classe ? ` class="${classe}"` : ''}${actif ? ` aria-sort="${tri.sens > 0 ? 'ascending' : 'descending'}"` : ''}>`
+    + cles.map((cle, i) => { const oui = tri.cle === cle;
+      return `<button class="tri${i ? ' second' : ''}${oui ? ' actif' : ''}" type="button" data-tri="${cle}">${colonnes[cle].nom}`
+        + `<span class="fleche" aria-hidden="true">${oui ? (tri.sens > 0 ? '▲' : '▼') : '↕'}</span></button>`; }).join('') + '</th>';
+}
+// Menu « Trier par » (téléphone) : chaque colonne dans les deux sens, « Livre (A → Z) »
+export function menuTri(tri, colonnes){
+  const choix = Object.entries(colonnes).flatMap(([cle, c]) => [1, -1].map(s =>
+    `<option value="${cle}:${s}"${tri.cle === cle && tri.sens === s ? ' selected' : ''}>${c.nom} (${c.ordre[s > 0 ? 0 : 1]})</option>`));
+  return `<label class="filtre tri-mobile">${T('Trier par', 'Ordenar por')}<select data-tri-menu>${choix.join('')}</select></label>`;
+}
+// Écoute les en-têtes et le menu d'une zone redessinée à chaque tri (dessiner) ; le focus revient sur la commande utilisée
+export function ecouterTri(zone, tri, dessiner){
+  zone.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tri]');
+    if(!b) return;
+    const cle = b.dataset.tri;
+    tri.sens = tri.cle === cle ? -tri.sens : 1; tri.cle = cle;
+    dessiner();
+    const n = zone.querySelector(`button[data-tri="${cle}"]`); if(n) n.focus();
+  });
+  zone.addEventListener('change', e => {
+    if(!e.target.matches('[data-tri-menu]')) return;
+    const [cle, s] = e.target.value.split(':');
+    tri.cle = cle; tri.sens = +s;
+    dessiner();
+    const n = zone.querySelector('[data-tri-menu]'); if(n) n.focus();
+  });
+}
+// Libellés des deux sens, pour les colonnes ordinaires
+export const ORDRE = {
+  texte: ['A → Z', 'Z → A'],
+  date: [T('plus ancien d\'abord', 'más antiguo primero'), T('plus récent d\'abord', 'más reciente primero')],
+  echeance: [T('le plus proche d\'abord', 'más cercana primero'), T('le plus lointain d\'abord', 'más lejana primero')],
+  niveau: ['A1 → C2', 'C2 → A1']
+};
+
 // Date lisible, dans la langue de la page.
 export const date = ts => ts && ts.toDate ? ts.toDate().toLocaleString(ES ? 'es-CO' : 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
 

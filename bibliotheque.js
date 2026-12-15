@@ -23,11 +23,11 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=26dd8e6c';
+import { quandPret } from './espace.js?v=5c7fef33';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
-  query, where, NOTIFICATION
-} from './firebase.js?v=bc7ad3d2';
+  query, where, NOTIFICATION, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE
+} from './firebase.js?v=23aeef65';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -70,6 +70,44 @@ const prenom = p => (p.nom || p.eleve).split(' ')[0];
 const nomEleve = email => (eleves.find(x => x.email === email) || {}).nom || email;
 const COULEURS = ['c0', 'c1', 'c2', 'c3'];  // classes de couleur des couvertures sans photo
 const couleur = id => COULEURS[[...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 4];
+// --- Tri des tableaux (trier(), enTete() et menuTri() dans firebase.js) : colonnes triables de chaque tableau ---
+const titreDe = p => (livres.find(x => x.id === p.livre) || p).titre;  // prêt ou demande : titre actuel du livre, ou celui gardé
+const COL_LIVRES = {
+  titre: {nom: T('Livre', 'Libro'), val: l => l.titre, ordre: ORDRE.texte},
+  niveau: {nom: T('Niveau', 'Nivel'), val: l => l.niveau, ordre: ORDRE.niveau},
+  pays: {nom: T('Pays', 'País'), val: l => l.pays, ordre: ORDRE.texte},
+  // Vue de la prof : disponibles, puis tous prêtés, puis en retard (un exemplaire en retard suffit)
+  statut: {nom: T('Statut', 'Estado'), val: l => enCoursDe(l).some(enRetard) ? 2 : dispo(l) > 0 ? 0 : 1,
+    ordre: [T('disponibles d\'abord', 'disponibles primero'), T('en retard d\'abord', 'vencidos primero')]}
+};
+// Vue de l'élève : disponibles, puis chez lui, puis indisponibles
+const COL_LIVRES_ELEVE = {...COL_LIVRES,
+  statut: {nom: T('Statut', 'Estado'), val: l => monPret(l) ? 1 : l.disponibles === undefined || l.disponibles > 0 ? 0 : 2,
+    ordre: [T('disponibles d\'abord', 'disponibles primero'), T('indisponibles d\'abord', 'no disponibles primero')]}};
+// Statut d'un prêt : en cours d'abord (les plus en retard en tête), puis les prêts rendus, du plus récent au plus ancien
+const STATUT_PRET = {nom: T('Statut', 'Estado'), val: p => p.rendu ? [1, -p.rendu] : [0, p.retour],
+  ordre: [T('en cours d\'abord', 'en curso primero'), T('rendus d\'abord', 'devueltos primero')]};
+const COL_PRETS = {
+  titre: {nom: T('Livre', 'Libro'), val: titreDe, ordre: ORDRE.texte},
+  eleve: {nom: T('Élève', 'Estudiante'), val: p => p.nom || p.eleve, ordre: ORDRE.texte},
+  debut: {nom: T('Prêté le', 'Prestado el'), val: p => p.debut, ordre: ORDRE.date},
+  retour: {nom: T('Retour prévu', 'Devolución prevista'), val: p => p.retour, ordre: ORDRE.echeance},
+  statut: STATUT_PRET
+};
+const COL_DEMANDES = {
+  titre: {nom: T('Livre', 'Libro'), val: titreDe, ordre: ORDRE.texte},
+  eleve: {nom: T('Élève', 'Estudiante'), val: d => d.nom || nomEleve(d.eleve), ordre: ORDRE.texte},
+  date: {nom: T('Demandé le', 'Solicitado el'), val: d => d.date, ordre: ORDRE.date}
+};
+const COL_MES_PRETS = {
+  titre: {nom: T('Livre', 'Libro'), val: titreDe, ordre: ORDRE.texte},
+  debut: {nom: T('Emprunté le', 'Prestado el'), val: p => p.debut, ordre: ORDRE.date},
+  retour: {nom: T('À rendre le', 'Para devolver el'), val: p => p.retour, ordre: ORDRE.echeance},
+  statut: STATUT_PRET
+};
+// Ordre de départ : les livres par titre, les prêts par statut, les demandes de la plus ancienne à la plus récente
+const tris = {livres: nouveauTri('titre'), prets: nouveauTri('statut', 'titre'), demandes: nouveauTri('date', 'titre'), mesPrets: nouveauTri('statut', 'titre')};
+
 // (pas de double point après un mois abrégé : « jusqu'au 25 déc. »)
 function dire(el, t, ok){ el.textContent = t.replace(/\.\.$/, '.'); el.className = 'acces-msg ' + (ok ? 'ok' : 'non'); }
 
@@ -138,6 +176,9 @@ function monter(){
   ['#cherche', '#f-niveau', '#f-type', '#f-statut', '#f-bilingue'].forEach(s => $(s).addEventListener('input', afficherLivres));
   ['#f-prets', '#f-eleve'].forEach(s => $(s).addEventListener('change', () => { nbPrets = PAR_PAGE; afficherPrets(); }));
   $('#voir-plus button').addEventListener('click', () => { nbPrets += PAR_PAGE; afficherPrets(); });
+  ecouterTri($('#liste-livres'), tris.livres, afficherLivres);
+  ecouterTri($('#liste-prets'), tris.prets, afficherPrets);
+  ecouterTri($('#liste-demandes'), tris.demandes, afficherDemandes);
   // Un clic sur la ligne d'un livre (hors boutons) ouvre sa fiche
   $('#liste-livres').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-id]');
@@ -262,14 +303,15 @@ function afficherLivres(){
     if(st === 'prete' && !cours.length) return false;
     if(st === 'retard' && !cours.some(enRetard)) return false;
     return true;
-  }).sort((a, b) => a.titre.localeCompare(b.titre));
+  });
   const zone = $('#liste-livres');
   if(!livres.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucun livre pour l\'instant : ajoutez le premier avec « + Ajouter un livre ».', 'Todavía no hay libros: agrega el primero con «+ Agregar un libro».')}</p></div>`; return; }
   if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucun livre ne correspond.', 'Ningún libro coincide.')}</p></div>`; return; }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
-    <th aria-label="${T('Couverture', 'Portada')}"></th><th>${T('Livre', 'Libro')}</th><th>${T('Niveau', 'Nivel')}</th><th>${T('Pays', 'País')}</th>
-    <th>${T('Statut', 'Estado')}</th><th>${T('Prêt', 'Préstamo')}</th><th class="gestion">${T('Fiche du livre', 'Ficha del libro')}</th></tr></thead><tbody>
-    ${liste.map(l => { const e = etat(l); return `<tr data-id="${l.id}">
+  const t = tris.livres, c = COL_LIVRES;
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
+    <th aria-label="${T('Couverture', 'Portada')}"></th>${enTete(t, c, 'titre')}${enTete(t, c, 'niveau')}${enTete(t, c, 'pays')}
+    ${enTete(t, c, 'statut')}<th>${T('Prêt', 'Préstamo')}</th><th class="gestion">${T('Fiche du livre', 'Ficha del libro')}</th></tr></thead><tbody>
+    ${trier(liste, t, c).map(l => { const e = etat(l); return `<tr data-id="${l.id}">
       <td class="td-couv">${couv1(l, 'mini')}</td>
       <td class="td-livre"><button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
       <td class="td-niveau">${l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : ''}</td>
@@ -291,9 +333,9 @@ function afficherPrets(){
     const siens = prets.filter(p => p.eleve === el), nom = nomEleve(el);
     bilan.innerHTML = `<b>${esc(nom)}</b>${T(' : ', ': ')}${pl(siens.filter(p => !p.rendu).length, 'livre', 'libro')} ${T('en ce moment', 'en este momento')}, ${pl(siens.length, 'emprunt', 'préstamo')} ${T('en tout', 'en total')}.`;
   }
-  // En cours d'abord (les plus en retard en tête), puis les prêts rendus, du plus récent au plus ancien
-  const liste = prets.filter(p => (tous || !p.rendu) && (!el || p.eleve === el))
-    .sort((a, b) => (!!a.rendu - !!b.rendu) || (a.rendu ? b.rendu - a.rendu : a.retour - b.retour));
+  // Ordre choisi dans l'en-tête (au départ : en cours d'abord, les plus en retard en tête, puis les rendus, du plus récent au plus ancien)
+  const t = tris.prets, c = COL_PRETS;
+  const liste = trier(prets.filter(p => (tous || !p.rendu) && (!el || p.eleve === el)), t, c);
   const reste = liste.length - nbPrets, plus = $('#voir-plus');
   plus.hidden = reste <= 0;
   plus.firstElementChild.textContent = reste <= PAR_PAGE ? T(`Voir les ${reste} derniers`, `Ver los ${reste} últimos`)
@@ -303,8 +345,8 @@ function afficherPrets(){
     zone.innerHTML = `<div class="card vide"><p>${el ? T(`Aucun prêt${tous ? '' : ' en cours'} pour ${esc(nomEleve(el))}.`, `Ningún préstamo${tous ? '' : ' en curso'} para ${esc(nomEleve(el))}.`) : T('Aucun livre prêté en ce moment.', 'Ningún libro prestado en este momento.')}</p></div>`;
     return;
   }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
-    <th>${T('Livre', 'Libro')}</th><th>${T('Élève', 'Estudiante')}</th><th class="date">${T('Prêté le', 'Prestado el')}</th><th class="date">${T('Retour prévu', 'Devolución prevista')}</th><th>${T('Statut', 'Estado')}</th><th>${T('Retour du livre', 'Devolución del libro')}</th><th class="gestion">${T('Gestion du prêt', 'Gestión del préstamo')}</th></tr></thead><tbody>
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
+    ${enTete(t, c, 'titre')}${enTete(t, c, 'eleve')}${enTete(t, c, 'debut', 'date')}${enTete(t, c, 'retour', 'date')}${enTete(t, c, 'statut')}<th>${T('Retour du livre', 'Devolución del libro')}</th><th class="gestion">${T('Gestion du prêt', 'Gestión del préstamo')}</th></tr></thead><tbody>
     ${liste.slice(0, nbPrets).map(p => { const l = livres.find(x => x.id === p.livre); return `<tr class="${p.rendu ? 'rendu' : ''}"${l ? ` data-id="${l.id}"` : ''}>
       <td class="livre-cell">${l ? `<button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>` : `<b class="titre">${esc(p.titre)}</b>`}${p.note ? `<span class="page">${esc(p.note)}</span>` : ''}</td>
       <td><button class="lien-eleve" type="button" data-eleve="${esc(p.eleve)}" title="${T('Voir tous ses prêts', 'Ver todos sus préstamos')}">${esc(p.nom || p.eleve)}</button></td>
@@ -319,13 +361,14 @@ function afficherPrets(){
     </tr>`; }).join('')}</tbody></table></div>`;
 }
 
-// --- Onglet Demandes : les demandes de prêt faites par les élèves, de la plus ancienne à la plus récente ---
+// --- Onglet Demandes : les demandes de prêt faites par les élèves (au départ, de la plus ancienne à la plus récente) ---
 function afficherDemandes(){
   const zone = $('#liste-demandes');
   if(!demandes.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucune demande en attente.', 'No hay solicitudes pendientes.')}</p></div>`; return; }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
-    <th>${T('Livre', 'Libro')}</th><th>${T('Élève', 'Estudiante')}</th><th class="date">${T('Demandé le', 'Solicitado el')}</th><th>${T('Statut du livre', 'Estado del libro')}</th><th>${T('Réponse', 'Respuesta')}</th></tr></thead><tbody>
-    ${demandes.map(d => { const l = livres.find(x => x.id === d.livre), libre = l && dispo(l) > 0;
+  const t = tris.demandes, c = COL_DEMANDES;
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-prets"><thead><tr>
+    ${enTete(t, c, 'titre')}${enTete(t, c, 'eleve')}${enTete(t, c, 'date', 'date')}<th>${T('Statut du livre', 'Estado del libro')}</th><th>${T('Réponse', 'Respuesta')}</th></tr></thead><tbody>
+    ${trier(demandes, t, c).map(d => { const l = livres.find(x => x.id === d.livre), libre = l && dispo(l) > 0;
       const deja = l && enCoursDe(l).some(p => p.eleve === d.eleve);
       return `<tr${l ? ` data-id="${l.id}"` : ''}>
       <td class="livre-cell">${l ? `<button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>` : `<b class="titre">${esc(d.titre)}</b>`}</td>
@@ -703,6 +746,8 @@ async function monterEleve(s){
     ongletE(ongletEleve === 'livres' ? 'prets' : 'livres'); $('#onglet-' + ongletEleve).focus();
   });
   ['#cherche', '#f-niveau', '#f-type', '#f-dispo', '#f-bilingue'].forEach(s => $(s).addEventListener('input', livresEleve));
+  ecouterTri($('#liste-livres'), tris.livres, livresEleve);
+  ecouterTri($('#liste-prets'), tris.mesPrets, pretsEleve);
   // Boutons « Demander » / « Annuler la demande » (tableau et fiche) ; sinon, un clic sur une ligne ou une carte ouvre la fiche
   document.addEventListener('click', e => {
     const b = e.target.closest('button[data-demande]');
@@ -771,14 +816,14 @@ function livresEleve(){
   const q = $('#cherche').value.trim().toLowerCase(), niv = $('#f-niveau').value, typ = $('#f-type').value,
     d = $('#f-dispo').checked, bil = $('#f-bilingue').checked;
   const liste = livres.filter(l => (!q || [l.titre, l.auteur, l.pays, nomType(l.type), l.age].join(' ').toLowerCase().includes(q))
-    && (!niv || l.niveau === niv) && (!typ || l.type === typ) && (!d || (!monPret(l) && l.disponibles !== 0)) && (!bil || l.bilingue))
-    .sort((a, b) => a.titre.localeCompare(b.titre));
+    && (!niv || l.niveau === niv) && (!typ || l.type === typ) && (!d || (!monPret(l) && l.disponibles !== 0)) && (!bil || l.bilingue));
   const zone = $('#liste-livres');
   if(!livres.length){ zone.innerHTML = `<div class="card vide"><p>${T('La bibliothèque est encore vide : les premiers livres arrivent bientôt.', 'La biblioteca todavía está vacía: pronto llegan los primeros libros.')}</p></div>`; return; }
   if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Aucun livre ne correspond.', 'Ningún libro coincide.')}</p></div>`; return; }
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
-    <th aria-label="${T('Couverture', 'Portada')}"></th><th>${T('Livre', 'Libro')}</th><th>${T('Niveau', 'Nivel')}</th><th>${T('Pays', 'País')}</th><th>${T('Statut', 'Estado')}</th><th>${T('Demande', 'Solicitud')}</th></tr></thead><tbody>
-    ${liste.map(l => `<tr data-id="${l.id}">
+  const t = tris.livres, c = COL_LIVRES_ELEVE;
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
+    <th aria-label="${T('Couverture', 'Portada')}"></th>${enTete(t, c, 'titre')}${enTete(t, c, 'niveau')}${enTete(t, c, 'pays')}${enTete(t, c, 'statut')}<th>${T('Demande', 'Solicitud')}</th></tr></thead><tbody>
+    ${trier(liste, t, c).map(l => `<tr data-id="${l.id}">
       <td class="td-couv">${couv1(l, 'mini')}</td>
       <td class="td-livre"><button class="lien-livre" type="button">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
       <td class="td-niveau">${l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : ''}</td>
@@ -830,17 +875,17 @@ async function notifier(id){
   } catch(err){ console.warn(err); }
 }
 
-// Historique de ses emprunts : en cours d'abord (le plus proche du retour en tête), puis les rendus, du plus récent au plus ancien
+// Historique de ses emprunts, dans l'ordre choisi (au départ : en cours d'abord, le plus proche du retour en tête, puis les rendus, du plus récent au plus ancien)
 function pretsEleve(){
   const cours = mesPrets.filter(p => !p.rendu).length;
   $('#bilan-eleve').textContent = T(`${cours} livre${cours > 1 ? 's' : ''} chez vous en ce moment, ${mesPrets.length} emprunt${mesPrets.length > 1 ? 's' : ''} en tout.`,
     `${cours} libro${cours === 1 ? '' : 's'} contigo en este momento, ${mesPrets.length} préstamo${mesPrets.length === 1 ? '' : 's'} en total.`);
-  const liste = [...mesPrets].sort((a, b) => (!!a.rendu - !!b.rendu) || (a.rendu ? b.rendu - a.rendu : a.retour - b.retour));
+  const t = tris.mesPrets, c = COL_MES_PRETS, liste = trier(mesPrets, t, c);
   const zone = $('#liste-prets');
   if(!liste.length){ zone.innerHTML = `<div class="card vide"><p>${T('Vous n\'avez encore emprunté aucun livre.', 'Todavía no has pedido prestado ningún libro.')}</p></div>`; return; }
   const avant = t => `<span class="sur-mobile">${t} </span>`;
-  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-livres tab-mes-prets"><thead><tr>
-    <th aria-label="${T('Couverture', 'Portada')}"></th><th>${T('Livre', 'Libro')}</th><th class="date">${T('Emprunté le', 'Prestado el')}</th><th class="date">${T('À rendre le', 'Para devolver el')}</th><th>${T('Statut', 'Estado')}</th></tr></thead><tbody>
+  zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-livres tab-mes-prets"><thead><tr>
+    <th aria-label="${T('Couverture', 'Portada')}"></th>${enTete(t, c, 'titre')}${enTete(t, c, 'debut', 'date')}${enTete(t, c, 'retour', 'date')}${enTete(t, c, 'statut')}</tr></thead><tbody>
     ${liste.map(p => { const l = livreDe(p); return `<tr class="${p.rendu ? 'rendu' : ''}"${l ? ` data-id="${l.id}"` : ''}>
       <td class="td-couv">${couv1(l || {id: '', titre: p.titre}, 'mini')}</td>
       <td class="td-livre">${l ? `<button class="lien-livre" type="button">${esc(l.titre)}</button>${l.auteur ? `<span class="page">${esc(l.auteur)}</span>` : ''}` : `<b class="titre">${esc(p.titre)}</b>`}</td>
