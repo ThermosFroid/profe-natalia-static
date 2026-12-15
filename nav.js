@@ -19,10 +19,13 @@ if(btn && menu){
 }
 }
 
-// Sous-menu de l'espace élève : ouvert au survol sur ordinateur, au bouton sur mobile et au clavier.
+// Sous-menu de l'espace élève : une fois connecté, le bouton « Espace élève ▾ » l'ouvre et le referme
+// (au clic, au doigt, au clavier) ; sur ordinateur, il s'ouvre aussi au survol (style.css).
+// Non connecté, ce bouton est caché : le lien .esp-lien mène à la page de connexion.
 {
 document.querySelectorAll('.has-sub').forEach(li => {
-  const btn = li.querySelector('.sub-btn');
+  const btn = li.querySelector('.esp-btn');
+  if(!btn) return;
   btn.addEventListener('click', () => {
     const open = li.classList.toggle('open');
     btn.setAttribute('aria-expanded', open);

@@ -75,7 +75,7 @@ MENU = {
 # Les petits textes de l'en-tête, du pied de page et de l'aperçu de partage.
 TEXTES = {
     'fr': dict(skip='Aller au contenu', nav='Navigation principale', menu='Ouvrir le menu',
-               sous='Ouvrir le menu de votre espace', langues='Langue du site',
+               langues='Langue du site',
                sortir='Se déconnecter',
                # Sous-menu de l'espace : libellé pour l'administratrice, puis (libellé, description) de chaque ligne.
                prof='Espace prof',
@@ -90,7 +90,7 @@ TEXTES = {
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
                pied=('Mentions légales', 'Aucun cookie de suivi.')),
     'es': dict(skip='Ir al contenido', nav='Navegación principal', menu='Abrir el menú',
-               sous='Abrir el menú de tu espacio', langues='Idioma del sitio',
+               langues='Idioma del sitio',
                sortir='Cerrar sesión',
                prof='Espacio profe',
                espace_admin=('Administración', 'Alumnos y resultados'),
@@ -212,12 +212,13 @@ def entete(chemin):
     for href, label in MENU[lang]:
         if href == 'espace.html':
             # Libellé « Espace élève », ou « Espace prof » pour une administratrice (classe admin, voir plus bas).
-            # Non connectée : un simple lien vers la page de connexion, sans flèche ni sous-menu (style.css).
+            # Non connecté (et sans JavaScript) : le lien .esp-lien vers la page de connexion, sans flèche ni sous-menu.
+            # Connecté : le bouton .esp-btn à sa place, qui ouvre le sous-menu (style.css, nav.js).
+            noms = f'<span class="lib-eleve">{label}</span><span class="lib-prof">{t["prof"]}</span>'
             liens.append(
-                f'<div class="has-sub"><a href="{href}"{cur(href)}><span class="lib-eleve">{label}</span>'
-                f'<span class="lib-prof">{t["prof"]}</span></a>'
-                '<button class="sub-btn" type="button" aria-expanded="false" aria-controls="sub-espace" '
-                f'aria-label="{t["sous"]}">▾</button>'
+                f'<div class="has-sub"><a class="esp-lien" href="{href}"{cur(href)}>{noms}</a>'
+                f'<button class="esp-btn" type="button" aria-expanded="false" aria-controls="sub-espace"{cur(href)}>'
+                f'{noms}<span class="fleche" aria-hidden="true">▾</span></button>'
                 f'<div class="submenu" id="sub-espace">{sous}</div></div>')
         else:
             liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
