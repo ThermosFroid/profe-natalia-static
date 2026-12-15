@@ -164,23 +164,29 @@ service cloud.firestore {
       return d.quand is timestamp && (d.quand == debut - duration.value(2, 'h') || d.quand == debut - duration.value(1, 'h'));
     }
     function coursValide(d) {
-      return d.keys().hasOnly(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'statut', 'mot', 'prix', 'quand', 'cree', 'modifie', 'par', 'annulePar'])
+      return d.keys().hasOnly(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'trajetAvant', 'trajetApres', 'statut', 'mot', 'prix', 'quand', 'cree', 'modifie', 'par', 'annulePar'])
         && d.keys().hasAll(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'statut', 'prix', 'quand', 'par'])
         && d.eleve is string && d.eleve.size() <= 200 && d.nom is string && d.nom.size() <= 100
         && jourValide(d.date) && heureValide(d.h) && d.d in [30, 45, 60] && d.f in ['visio', 'pres']
         && d.trajet is bool && (d.f == 'pres' || d.trajet == false)
+        && minutesTrajet(d, 'trajetAvant') && minutesTrajet(d, 'trajetApres')
         && d.statut in ['demande', 'confirme', 'refuse', 'annule'] && d.par in ['eleve', 'admin']
         && (!('annulePar' in d) || d.annulePar in ['eleve', 'admin'])
         && d.prix is number && d.prix >= 0 && d.prix <= 100
         && texte(d, 'mot', 300) && quandValide(d) && dateOuVide(d, 'cree') && dateOuVide(d, 'modifie');
     }
-    // Temps pris par un cours : trajet compris (30 min avant et après)
+    // Trajet avant ou après un cours (facultatif) : de 0 à 120 minutes
+    function minutesTrajet(d, champ) {
+      return !(champ in d) || (d[champ] is int && d[champ] >= 0 && d[champ] <= 120);
+    }
+    // Temps pris par un cours : trajet compris, avant et après (trajetAvant, trajetApres : choisis par la prof ; 30 sinon)
+    function trajetDe(c, champ) { return c.trajet ? c.get(champ, 30) : 0; }
     function creneauDe(c) {
-      return {'date': c.date, 'debut': minutes(c.h) - (c.trajet ? 30 : 0), 'fin': minutes(c.h) + c.d + (c.trajet ? 30 : 0)};
+      return {'date': c.date, 'debut': minutes(c.h) - trajetDe(c, 'trajetAvant'), 'fin': minutes(c.h) + c.d + trajetDe(c, 'trajetApres')};
     }
     function creneauValide(d) {
       return d.keys().hasOnly(['date', 'debut', 'fin']) && jourValide(d.date)
-        && d.debut is int && d.fin is int && d.debut >= -30 && d.debut < d.fin && d.fin <= 1470;
+        && d.debut is int && d.fin is int && d.debut >= -120 && d.debut < d.fin && d.fin <= 1560;
     }
     function reglages() { return get(/databases/$(database)/documents/agenda/reglages).data; }
     function coursApres(id) { return getAfter(/databases/$(database)/documents/cours/$(id)).data; }
@@ -222,6 +228,7 @@ service cloud.firestore {
         && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
         && request.resource.data.statut == 'demande' && request.resource.data.par == 'eleve'
         && request.resource.data.trajet == (request.resource.data.f == 'pres')
+        && !('trajetAvant' in request.resource.data) && !('trajetApres' in request.resource.data)
         && request.resource.data.cree == request.time && !('modifie' in request.resource.data)
         && !('annulePar' in request.resource.data)
         && request.resource.data.quand > request.time + duration.value(reglages().delai, 'h')

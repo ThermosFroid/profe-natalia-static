@@ -10,7 +10,8 @@
 //                     fermes ([{du, au}] : jours fermés), delai (heures minimales avant un cours), semaines (calendrier)
 //   agenda/notes      fermes : {« du_au » : pourquoi} (raisons des jours fermés, lues par la prof seulement)
 //   cours/{id}        eleve (e-mail), nom, date (« AAAA-MM-JJ », heure de Paris), h (« HH:MM »), d (30, 45 ou 60 min),
-//                     f ('visio' ou 'pres'), trajet (30 min bloquées avant et après, en présentiel), statut ('demande',
+//                     f ('visio' ou 'pres'), trajet (temps bloqué avant et après, en présentiel), trajetAvant et trajetApres
+//                     (minutes, choisies par la prof ; 30 sans ces champs, et toujours pour une demande d'élève), statut ('demande',
 //                     'confirme', 'refuse', 'annule'), mot (facultatif), prix (au jour de la demande), quand (début, instant),
 //                     cree, modifie, par ('eleve' ou 'admin'), annulePar ('eleve' ou 'admin', pour un cours annulé)
 //                     Prix : tarif en vigueur (TARIF), ou tarif personnel de l'élève (fiche eleves, champ tarif, voir admin.js),
@@ -29,7 +30,8 @@ import {
 } from './firebase.js?v=23aeef65';
 
 const sec = document.getElementById('mes-cours');
-const TRAJET = 30, PAS = 15;
+const TRAJET = 30, PAS = 15;   // trajet par défaut (avant et après un cours en présentiel), pas des heures
+const TRAJET_MAX = 120;
 const DUREES = [30, 45, 60];
 const H0 = 7 * 60, H1 = 22 * 60;     // grille de l'agenda : de 7 h à 22 h, 1 px par minute
 const REGLAGES = {plages: {}, fermes: [], delai: 12, semaines: 8};
@@ -84,8 +86,9 @@ const duree = d => d === 60 ? '1 h' : d + ' min';
 const format = f => f === 'pres' ? T('en présentiel', 'en persona') : T('en visio', 'en línea');
 const quoi = c => `${duree(c.d)} ${format(c.f)} · ${euros(c.prix ?? prixDe(c))}`;
 const occupe = c => c.statut === 'confirme' || c.statut === 'demande';
-// Temps pris par un cours, trajet compris
-const bornes = c => [min(c.h) - (c.trajet ? TRAJET : 0), min(c.h) + c.d + (c.trajet ? TRAJET : 0)];
+// Trajet d'un cours en minutes, avant et après (0 sans trajet) ; temps pris par un cours, trajet compris
+const trajetDe = c => c.trajet ? [c.trajetAvant ?? TRAJET, c.trajetApres ?? TRAJET] : [0, 0];
+const bornes = c => { const [av, ap] = trajetDe(c); return [min(c.h) - av, min(c.h) + c.d + ap]; };
 const ferme = s => (reglages.fermes || []).find(f => s >= f.du && s <= f.au);
 const plagesDu = s => (reglages.plages || {})[jds(s)] || [];
 const $ = s => document.querySelector(s);
@@ -98,9 +101,11 @@ const pastille = s => `<span class="note-score ${STATUTS[s][1]}">${STATUTS[s][0]
 const fermer = `<button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button>`;
 
 // Document d'un cours, prêt à enregistrer (les règles vérifient chaque champ)
-function docCours({eleve, nom, date, h, d, f, trajet, statut, mot, par}){
-  return {eleve, nom, date, h, d, f, trajet: f === 'pres' && !!trajet, statut, mot: mot || '', prix: prix(d, f, tarifDe(eleve), date),
-    quand: Timestamp.fromMillis(instant(date, min(h))), par};
+// (trajetAvant, trajetApres : seulement pour un cours de la prof ; une demande d'élève bloque toujours TRAJET minutes)
+function docCours({eleve, nom, date, h, d, f, trajet, trajetAvant, trajetApres, statut, mot, par}){
+  return {eleve, nom, date, h, d, f, trajet: f === 'pres' && !!trajet,
+    ...(trajetAvant !== undefined ? {trajetAvant, trajetApres} : {}), statut, mot: mot || '',
+    prix: prix(d, f, tarifDe(eleve), date), quand: Timestamp.fromMillis(instant(date, min(h))), par};
 }
 const docCreneau = c => { const [debut, fin] = bornes(c); return {date: c.date, debut, fin}; };
 
@@ -519,7 +524,8 @@ function afficherAgenda(){
     if(s === n.date && n.min > H0 && n.min < H1) c += `<div class="g-maintenant" style="top:${n.min - H0}px"></div>`;
     cours.filter(x => x.date === s && occupe(x)).forEach(x => {
       const a = min(x.h), b = a + x.d, fait = x.quand.toMillis() < n.ms;
-      if(x.trajet) [[a - TRAJET, a], [b, b + TRAJET]].forEach(([u, v]) => { c += `<div class="evt trajet" style="${placer(u, v)}">${T('Trajet', 'Trayecto')}</div>`; });
+      const [av, ap] = trajetDe(x);
+      [[a - av, a], [b, b + ap]].filter(([u, v]) => v > u).forEach(([u, v]) => { c += `<div class="evt trajet" style="${placer(u, v)}">${T('Trajet', 'Trayecto')}</div>`; });
       const dem = x.statut === 'demande';
       c += `<button type="button" class="evt ${dem ? 'dem' : 'cours'}${fait ? ' fait' : ''}${taille(x.d)}" style="${placer(a, b)}" data-cours="${esc(x.id)}"><b>${horaire(x)}</b><span>${esc(x.nom || x.eleve)}</span><span>${dem ? T('Demande · ', 'Solicitud · ') : ''}${duree(x.d)} ${format(x.f)}</span></button>`;
     });
@@ -557,7 +563,7 @@ function ficheCours(c){
   const boutons = dem ? [[T('Accepter', 'Aceptar'), 'btn y', () => repondre(c, 'confirme')], [T('Refuser', 'Rechazar'), 'lien', () => repondre(c, 'refuse')]]
     : fait ? [] : [[T('Modifier', 'Modificar'), 'btn b petit', () => ouvrirAjout({cours: c})], [T('Annuler le cours', 'Cancelar la clase'), 'lien rouge', () => confirmerAnnulation(c)]];
   fiche(dem ? T('Demande', 'Solicitud') : fait ? T('Cours fait', 'Clase dictada') : T('Cours confirmé', 'Clase confirmada'), c.nom || c.eleve, c.date, horaire(c),
-    quoi(c) + (c.trajet ? T(' · 30 min de trajet bloquées avant et après', ' · 30 min de trayecto bloqueadas antes y después') : ''), c.mot ? `« ${c.mot} »` : '', boutons);
+    quoi(c) + texteTrajet(c), c.mot ? `« ${c.mot} »` : '', boutons);
 }
 function ficheIndispo(x){
   if(!x) return;
@@ -722,6 +728,15 @@ function typeAjout(t){
     : T('Pour un cours réservé par WhatsApp, par téléphone ou par e-mail : le créneau devient indisponible pour les autres élèves, et l\'élève le voit dans ses cours.', 'Para una clase reservada por WhatsApp, por teléfono o por correo: el horario deja de estar disponible para los demás estudiantes, y el estudiante la ve en sus clases.');
 }
 const formatAjout = () => $('#f-cours').classList.toggle('pres', $('#a-format').value === 'pres');
+// Les durées du trajet ne comptent que si la case est cochée
+const trajetAjout = () => { ['#a-avant', '#a-apres'].forEach(id => { $(id).disabled = !$('#a-trajet').checked; }); };
+// Fiche d'un cours : « 30 min de trajet bloquées avant et après », ou « Trajet bloqué : 45 min avant, 15 min après »
+function texteTrajet(c){
+  const [av, ap] = trajetDe(c);
+  if(!av && !ap) return '';
+  if(av === ap) return T(` · ${av} min de trajet bloquées avant et après`, ` · ${av} min de trayecto bloqueadas antes y después`);
+  return T(` · Trajet bloqué : ${av} min avant, ${ap} min après`, ` · Trayecto bloqueado: ${av} min antes, ${ap} min después`);
+}
 function ouvrirAjout({date, de, a, cours: c} = {}){
   modifie = c || null;
   const n = maintenant();
@@ -733,6 +748,8 @@ function ouvrirAjout({date, de, a, cours: c} = {}){
     $('#a-eleve').value = c.eleve; $('#a-duree').value = String(c.d); $('#a-format').value = c.f;
   }
   $('#a-trajet').checked = c ? c.f !== 'pres' || !!c.trajet : true;
+  $('#a-avant').value = c ? c.trajetAvant ?? TRAJET : TRAJET;
+  $('#a-apres').value = c ? c.trajetApres ?? TRAJET : TRAJET;
   $('#a-offert').checked = !!c && c.prix === 0;
   // Un cours modifié garde son élève (son message et son prix lui appartiennent) : pour un autre élève, ajouter un cours
   $('#a-eleve').disabled = !!c;
@@ -740,7 +757,7 @@ function ouvrirAjout({date, de, a, cours: c} = {}){
   $('#f-cours-titre').textContent = c ? T('Modifier le cours', 'Modificar la clase') : T('Ajouter un cours ou une indisponibilité', 'Agregar una clase o un bloqueo');
   $('#a-type').hidden = !!c;
   $('#a-msg').textContent = ''; $('#a-msg').className = 'acces-msg';
-  typeAjout('cours'); formatAjout();
+  typeAjout('cours'); formatAjout(); trajetAjout();
   $('#f-cours').showModal();
 }
 async function sauverAjout(){
@@ -762,7 +779,12 @@ async function sauverAjout(){
     } else {
       const email = v('#a-eleve'), el = eleves.find(x => x.email === email) || {nom: modifie ? modifie.nom : ''};
       if(!email){ dire(msg, T('Choisissez un élève.', 'Elige un estudiante.')); return; }
-      const data = docCours({eleve: email, nom: el.nom, date, h: de, d: +v('#a-duree'), f: v('#a-format'), trajet: $('#a-trajet').checked,
+      const trajet = v('#a-format') === 'pres' && $('#a-trajet').checked;
+      const minutesOk = x => v(x) !== '' && Number.isInteger(+v(x)) && +v(x) >= 0 && +v(x) <= TRAJET_MAX;
+      if(trajet && !(minutesOk('#a-avant') && minutesOk('#a-apres'))){ dire(msg, T(`Le trajet dure de 0 à ${TRAJET_MAX} minutes, avant comme après.`, `El trayecto dura de 0 a ${TRAJET_MAX} minutos, antes y después.`)); return; }
+      // Les durées sont gardées même sans trajet (elles reviennent si on recoche la case en modifiant le cours)
+      const data = docCours({eleve: email, nom: el.nom, date, h: de, d: +v('#a-duree'), f: v('#a-format'), trajet,
+        trajetAvant: minutesOk('#a-avant') ? +v('#a-avant') : TRAJET, trajetApres: minutesOk('#a-apres') ? +v('#a-apres') : TRAJET,
         statut: modifie ? (modifie.statut === 'demande' ? 'demande' : 'confirme') : 'confirme', mot: modifie ? modifie.mot : '', par: modifie ? modifie.par : 'admin'});
       // Cours offert : 0 €. Sinon, un cours déplacé garde son prix convenu (CGV, article 5) ; une autre durée ou un autre
       // format prend le tarif de l'élève (personnel ou en vigueur)
@@ -800,7 +822,7 @@ function fenetresAdmin(){
     <label class="si-cours">${T('Durée', 'Duración')}<select id="a-duree">${DUREES.map(d => `<option value="${d}">${duree(d)}</option>`).join('')}</select></label>
     <label class="si-indispo">${T('À', 'Hasta')}<input type="time" id="a-a" step="900"></label>
     <label class="large si-cours">${T('Format', 'Modalidad')}<select id="a-format"><option value="visio">${T('En visio', 'En línea')}</option><option value="pres">${T('En présentiel', 'En persona')}</option></select></label>
-    <label class="large case si-trajet"><input type="checkbox" id="a-trajet" checked> ${T('Bloquer 30 min de trajet avant et après le cours', 'Bloquear 30 min de trayecto antes y después de la clase')}</label>
+    <div class="large si-trajet trajet-duree"><label class="case"><input type="checkbox" id="a-trajet" checked> ${T('Bloquer du temps de trajet', 'Bloquear tiempo de trayecto')}</label>${[['avant', T('Avant', 'Antes'), T('Minutes de trajet avant le cours', 'Minutos de trayecto antes de la clase')], ['apres', T('Après', 'Después'), T('Minutes de trajet après le cours', 'Minutos de trayecto después de la clase')]].map(([id, lib, aide]) => `<label class="trajet-min">${lib}<input type="number" id="a-${id}" min="0" max="${TRAJET_MAX}" step="5" value="${TRAJET}" inputmode="numeric" aria-label="${aide}"><span>min</span></label>`).join('')}</div>
     <label class="large case si-cours"><input type="checkbox" id="a-offert"> <span>${T('Cours offert', 'Clase gratis')} <small>${T('(le premier cours, par exemple, si l\'espace de l\'élève existe déjà)', '(la primera clase, por ejemplo, si el espacio del estudiante ya existe)')}</small></span></label>
     <label class="large si-indispo">${T('Pour vous rappeler pourquoi', 'Para recordar el motivo')} <small>${T('(facultatif, les élèves ne le voient pas)', '(opcional, los estudiantes no lo ven)')}</small><input type="text" id="a-pourquoi" maxlength="80"></label>
   </div>
@@ -854,6 +876,7 @@ function fenetresAdmin(){
 function brancherFenetres(){
   $('#a-type').addEventListener('click', e => { const b = e.target.closest('.onglet'); if(b) typeAjout(b.dataset.v); });
   $('#a-format').addEventListener('change', formatAjout);
+  $('#a-trajet').addEventListener('change', trajetAjout);
   $('#a-ok').addEventListener('click', sauverAjout);
   $('#aa-ok').addEventListener('click', annulerAdmin);
   $('#pl-ok').addEventListener('click', () => sauverPlage(false));
