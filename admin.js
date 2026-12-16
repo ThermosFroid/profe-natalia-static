@@ -10,12 +10,12 @@
 // gestion-exercices.html (l'élève passe par le stockage de session, jamais dans l'adresse).
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
-import { quandPret } from './espace.js?v=5c7fef33';
+import { quandPret } from './espace.js?v=bd192773';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
-  TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE
-} from './firebase.js?v=23aeef65';
+  TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
+} from './firebase.js?v=5eca396f';
 import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 
 const sec = document.getElementById('admin');
@@ -55,8 +55,6 @@ quandPret(s => {
   chargerEleves().then(resultats).then(() => { if(choisie) secR.scrollIntoView(); });
 });
 
-// Le menu « Compte ▾ » d'un élève est posé sous son bouton : on le referme dès que la page ou le tableau défile
-document.addEventListener('scroll', () => document.querySelectorAll('.menu-compte:popover-open').forEach(m => m.hidePopover()), {capture: true, passive: true});
 
 // Construit les deux sections de la page (la liste se remplit ensuite).
 function monter(){
@@ -133,14 +131,7 @@ function afficherEleves(){
           <button type="button" class="rouge" data-a="suppr">${T('Supprimer de la liste', 'Eliminar de la lista')}</button>
         </div></td></tr>`).join('')}</tbody></table></div>
     <p class="acces-msg" aria-live="polite"></p>`;
-  // Menu « Compte ▾ » : posé sous son bouton à l'ouverture (il s'affiche au-dessus de la page), refermé au défilement
-  zone.querySelectorAll('.menu-compte').forEach(m => m.addEventListener('toggle', ev => {
-    if(ev.newState !== 'open') return;
-    const r = zone.querySelector(`[popovertarget="${m.id}"]`).getBoundingClientRect();
-    const bas = r.bottom + 6 + m.offsetHeight > innerHeight;
-    m.style.top = (bas ? Math.max(8, r.top - 6 - m.offsetHeight) : r.bottom + 6) + 'px';
-    m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
-  }));
+  menusSousBouton(zone);  // menu « Compte ▾ » posé sous son bouton, refermé au défilement
   zone.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => {
     b.closest('[popover]')?.hidePopover();
     action(b.dataset.a, b.closest('tr').dataset.email);

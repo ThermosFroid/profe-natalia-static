@@ -10,7 +10,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=23aeef65';
+} from './firebase.js?v=5eca396f';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');

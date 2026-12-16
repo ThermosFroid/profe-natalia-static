@@ -23,11 +23,11 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=5c7fef33';
+import { quandPret } from './espace.js?v=bd192773';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
-  query, where, NOTIFICATION, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE
-} from './firebase.js?v=23aeef65';
+  query, where, NOTIFICATION, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
+} from './firebase.js?v=5eca396f';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -37,14 +37,18 @@ const TYPES = [
   ['facile', 'Lecture facile', 'Lectura graduada'], ['bd', 'Bande dessinée', 'Cómic'],
   ['enfants', 'Livre pour enfants', 'Libro infantil'], ['album', 'Album illustré', 'Libro álbum'],
   ['poesie', 'Poésie', 'Poesía'], ['theatre', 'Théâtre', 'Teatro'],
-  ['documentaire', 'Documentaire', 'Libro informativo'], ['autre', 'Autre', 'Otro']
+  ['documentaire', 'Documentaire', 'Libro informativo'], ['magazine', 'Magazine', 'Revista'],
+  ['autre', 'Autre', 'Otro']
 ];
 const PAYS = ES
   ? ['Colombia', 'México', 'España', 'Argentina', 'Chile', 'Perú', 'Cuba', 'Uruguay', 'Venezuela', 'Ecuador']
   : ['Colombie', 'Mexique', 'Espagne', 'Argentine', 'Chili', 'Pérou', 'Cuba', 'Uruguay', 'Venezuela', 'Équateur'];
 const CHAMPS = ['titre', 'auteur', 'isbn', 'type', 'age', 'niveau', 'pays', 'resume'];
+// Règle de prêt des magazines, rappelée aux élèves au-dessus du tableau des livres et sur la fiche d'un magazine
+const MAGAZINES = T('Je prête les magazines de moins de trois mois pour deux semaines seulement. Ainsi, tout le monde peut profiter d\'articles récents et d\'actualité.',
+  'Presto las revistas de menos de tres meses solo por dos semanas. Así, todo el mundo puede disfrutar de artículos recientes y de actualidad.');
 const PAR_PAGE = 20;           // historique des prêts : 20 lignes, puis « Voir les 20 suivants »
-const MINI = [88, 132, 20000];  // miniature : largeur, hauteur, poids maximal (caractères)
+const MINI = [112, 168, 20000]; // miniature : largeur, hauteur (le double des 56 px affichés), poids maximal (caractères)
 const GRANDE = [360, 540, 700000];
 
 let livres = [], prets = [], eleves = [], demandes = [];
@@ -56,6 +60,10 @@ let couv = {etat: 'garder'};   // couverture du formulaire : garder, nouvelle ({
 const $ = s => sec.querySelector(s) || document.querySelector(s);
 const nomType = c => { const t = TYPES.find(x => x[0] === c); return t ? (ES ? t[2] : t[1]) : ''; };
 const enDate = v => v && v.toDate ? v.toDate() : v instanceof Date ? v : null;
+// Étiquette « Nouveauté » au-dessus du titre : livre ou magazine ajouté depuis moins de deux semaines
+const NOUVEAUTE = 14 * 864e5;
+const badgeNouveau = l => { const d = enDate(l.ajoute);
+  return d && Date.now() - d < NOUVEAUTE ? `<span class="pill nouveaute">${T('Nouveauté', 'Novedad')}</span>` : ''; };
 const aujourdhui = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const dans = n => { const d = aujourdhui(); d.setDate(d.getDate() + n); return d; };
 const jour = d => d ? d.toLocaleDateString(ES ? 'es-CO' : 'fr-FR',
@@ -182,7 +190,7 @@ function monter(){
   // Un clic sur la ligne d'un livre (hors boutons) ouvre sa fiche
   $('#liste-livres').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-id]');
-    if(tr && !e.target.closest('button')) ouvrirFiche(livres.find(x => x.id === tr.dataset.id));
+    if(tr && !e.target.closest('button, [popover]')) ouvrirFiche(livres.find(x => x.id === tr.dataset.id));
   });
   document.addEventListener('click', actions);
   document.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
@@ -310,18 +318,21 @@ function afficherLivres(){
   const t = tris.livres, c = COL_LIVRES;
   zone.innerHTML = `${menuTri(t, c)}<div class="tab-wrap"><table class="tab tab-livres"><thead><tr>
     <th aria-label="${T('Couverture', 'Portada')}"></th>${enTete(t, c, 'titre')}${enTete(t, c, 'niveau')}${enTete(t, c, 'pays')}
-    ${enTete(t, c, 'statut')}<th>${T('Prêt', 'Préstamo')}</th><th class="gestion">${T('Fiche du livre', 'Ficha del libro')}</th></tr></thead><tbody>
+    ${enTete(t, c, 'statut')}<th>${T('Prêt', 'Préstamo')}</th><th class="gestion">${T('Gestion', 'Gestión')}</th></tr></thead><tbody>
     ${trier(liste, t, c).map(l => { const e = etat(l); return `<tr data-id="${l.id}">
       <td class="td-couv">${couv1(l, 'mini')}</td>
-      <td class="td-livre"><button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
+      <td class="td-livre">${badgeNouveau(l)}<button class="lien-livre" type="button" data-a="fiche">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
       <td class="td-niveau">${l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : ''}</td>
       <td class="td-pays">${l.pays ? `<span class="etiq">${esc(l.pays)}</span>` : ''}</td>
       <td class="statut">${e.statut}</td>
       <td class="td-pret">${e.boutons}</td>
-      <td class="gestion td-actions"><div class="actions">
-        <button class="lien" type="button" data-a="modifier">${T('Modifier', 'Editar')}</button>
-        <button class="lien rouge" type="button" data-a="suppr">${T('Supprimer', 'Eliminar')}</button>
-      </div></td></tr>`; }).join('')}</tbody></table></div>`;
+      <td class="gestion td-actions"><button class="btn o clair petit" type="button" popovertarget="fiche-${l.id}"
+          aria-label="${T(`Gérer « ${esc(l.titre)} »`, `Gestionar «${esc(l.titre)}»`)}">${T('Gérer', 'Gestionar')} <span aria-hidden="true">▾</span></button>
+        <div class="menu-compte" id="fiche-${l.id}" popover>
+          <button type="button" data-a="modifier">${T('Modifier la fiche', 'Editar la ficha')}</button>
+          <button type="button" class="rouge" data-a="suppr">${T('Supprimer le livre', 'Eliminar el libro')}</button>
+        </div></td></tr>`; }).join('')}</tbody></table></div>`;
+  menusSousBouton(zone);  // menu « Gérer ▾ » posé sous son bouton, refermé au défilement
 }
 
 // --- Onglet Prêts ---
@@ -457,7 +468,7 @@ async function ouvrirFiche(l){
   document.getElementById('fiche-contenu').innerHTML = `<div class="fiche" data-id="${l.id}">
     ${couv1(l)}
     <div class="fiche-info">
-      <h2 id="fiche-titre">${esc(l.titre)}</h2>
+      ${badgeNouveau(l)}<h2 id="fiche-titre">${esc(l.titre)}</h2>
       ${l.auteur ? `<span class="auteur">${esc(l.auteur)}</span>` : ''}
       <dl>${ligne(T('Type', 'Tipo'), esc(nomType(l.type)))}${ligne(T('Pages', 'Páginas'), l.pages ? esc(l.pages) : '')}${ligne(T('Âge conseillé', 'Edad recomendada'), esc(l.age))}
         ${ligne(T('Édition', 'Edición'), l.bilingue ? T('bilingue français / espagnol', 'bilingüe francés / español') : '')}
@@ -655,6 +666,7 @@ async function actions(e){
     return;
   }
   const b = e.target.closest('button[data-a]'); if(!b) return;
+  b.closest('[popover]')?.hidePopover();
   const l = livres.find(x => x.id === b.closest('[data-id]')?.dataset.id);
   const p = prets.find(x => x.id === b.dataset.p), dem = demandes.find(x => x.id === b.dataset.d);
   const msg = b.closest('#prets') ? $('#msg-prets') : b.closest('#demandes') ? $('#msg-demandes') : $('#msg-livres');
@@ -725,6 +737,7 @@ async function monterEleve(s){
         <label class="case"><input type="checkbox" id="f-dispo"> ${T('Disponibles seulement', 'Solo disponibles')}</label>
         <label class="case"><input type="checkbox" id="f-bilingue"> ${T('Éditions bilingues', 'Ediciones bilingües')}</label>
       </div>
+      <p class="note regle-pret" id="regle-magazines" hidden>${MAGAZINES}</p>
       <p class="acces-msg" id="msg-livres" aria-live="polite"></p>
       <div id="liste-livres"><p class="muted">${T('Chargement…', 'Cargando…')}</p></div>
     </div>
@@ -764,6 +777,8 @@ async function monterEleve(s){
     livres = l.docs.map(d => ({id: d.id, ...d.data()})).map(x => ({...x, exemplaires: x.exemplaires || 1, prochainRetour: enDate(x.prochainRetour)}));
     mesPrets = p.docs.map(d => ({id: d.id, ...d.data()})).map(x => ({...x, debut: enDate(x.debut) || new Date(), retour: enDate(x.retour), rendu: enDate(x.rendu)}));
   } catch(err){ $('#liste-livres').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
+  // Règle des magazines au-dessus du tableau, seulement si la bibliothèque en a
+  $('#regle-magazines').hidden = !livres.some(l => l.type === 'magazine');
   chezMoi();
   ongletE(location.hash === '#prets' ? 'prets' : 'livres');
   livresEleve();
@@ -825,7 +840,7 @@ function livresEleve(){
     <th aria-label="${T('Couverture', 'Portada')}"></th>${enTete(t, c, 'titre')}${enTete(t, c, 'niveau')}${enTete(t, c, 'pays')}${enTete(t, c, 'statut')}<th>${T('Demande', 'Solicitud')}</th></tr></thead><tbody>
     ${trier(liste, t, c).map(l => `<tr data-id="${l.id}">
       <td class="td-couv">${couv1(l, 'mini')}</td>
-      <td class="td-livre"><button class="lien-livre" type="button">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
+      <td class="td-livre">${badgeNouveau(l)}<button class="lien-livre" type="button">${esc(l.titre)}</button>${details(l) ? `<span class="page">${details(l)}</span>` : ''}</td>
       <td class="td-niveau">${l.niveau ? `<span class="pill b">${esc(l.niveau)}</span>` : ''}</td>
       <td class="td-pays">${l.pays ? `<span class="etiq">${esc(l.pays)}</span>` : ''}</td>
       <td class="statut">${statutEleve(l)}</td>
@@ -904,7 +919,7 @@ async function ficheEleve(l, garder = null){
   document.getElementById('fiche-contenu').innerHTML = `<div class="fiche" data-fiche="${l.id}">
     ${couv1(l)}
     <div class="fiche-info">
-      <h2 id="fiche-titre">${esc(l.titre)}</h2>
+      ${badgeNouveau(l)}<h2 id="fiche-titre">${esc(l.titre)}</h2>
       ${l.auteur ? `<span class="auteur">${esc(l.auteur)}</span>` : ''}
       <dl>${ligne(T('Type', 'Tipo'), esc(nomType(l.type)))}${ligne(T('Pages', 'Páginas'), l.pages ? esc(l.pages) : '')}${ligne(T('Âge conseillé', 'Edad recomendada'), esc(l.age))}
         ${ligne(T('Édition', 'Edición'), l.bilingue ? T('bilingue français / espagnol', 'bilingüe francés / español') : '')}
@@ -915,6 +930,7 @@ async function ficheEleve(l, garder = null){
     </div>
   </div>
   <div class="fiche-bloc"><h3>${T('Résumé', 'Resumen')}</h3>${l.resume ? `<p class="resume">${esc(l.resume)}</p>` : `<p class="muted">${T('Pas de résumé.', 'Sin resumen.')}</p>`}</div>
+  ${l.type === 'magazine' ? `<p class="note">${MAGAZINES}</p>` : ''}
   ${miens.length ? `<div class="fiche-bloc"><h3>${T('Vous l\'avez déjà emprunté', 'Ya lo pediste prestado')}</h3><ul class="historique">${miens.map(p =>
     `<li><span class="muted">${T('du', 'del')} ${jour(p.debut)} ${T('au', 'al')} ${jour(p.rendu)}</span></li>`).join('')}</ul></div>` : ''}
   ${monPret(l) || maDemande(l) ? '' : `<p class="note">${T('Ce livre vous tente ? Demandez-le : je vous l\'apporte au prochain cours en présentiel.', '¿Te provoca este libro? Pídelo y te lo llevo a la próxima clase presencial.')}</p>`}`;

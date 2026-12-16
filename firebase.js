@@ -99,6 +99,20 @@ export function ecouterTri(zone, tri, dessiner){
   });
 }
 // Libellés des deux sens, pour les colonnes ordinaires
+// Petit menu d'actions qui s'ouvre sous son bouton (« Compte ▾ » de l'Administration, « Gérer ▾ » de la Bibliothèque) :
+// un élément .menu-compte avec l'attribut popover, ouvert par un bouton popovertarget. Il s'affiche au-dessus de la page :
+// on le pose sous son bouton (ou au-dessus, s'il n'y a pas la place) et on le referme dès que la page ou le tableau défile.
+export function menusSousBouton(zone){
+  zone.querySelectorAll('.menu-compte').forEach(m => m.addEventListener('toggle', ev => {
+    if(ev.newState !== 'open') return;
+    const r = zone.querySelector(`[popovertarget="${m.id}"]`).getBoundingClientRect();
+    const bas = r.bottom + 6 + m.offsetHeight > innerHeight;
+    m.style.top = (bas ? Math.max(8, r.top - 6 - m.offsetHeight) : r.bottom + 6) + 'px';
+    m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
+  }));
+}
+document.addEventListener('scroll', () => document.querySelectorAll('.menu-compte:popover-open').forEach(m => m.hidePopover()), {capture: true, passive: true});
+
 export const ORDRE = {
   texte: ['A → Z', 'Z → A'],
   date: [T('plus ancien d\'abord', 'más antiguo primero'), T('plus récent d\'abord', 'más reciente primero')],
