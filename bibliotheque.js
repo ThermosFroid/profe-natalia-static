@@ -909,6 +909,17 @@ function pretsEleve(){
       <td>${statutMonPret(p)}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
+// Notes sur l'emprunt, sous un trait, à part du résumé : règle des magazines récents, puis invitation à demander le livre
+// (sauf s'il est déjà chez l'élève ou demandé)
+function blocEmprunt(l){
+  const mag = l.type === 'magazine', notes = [];
+  if(mag) notes.push(MAGAZINES);
+  if(!monPret(l) && !maDemande(l)) notes.push(mag
+    ? T('Ce magazine vous tente ? Demandez-le : je vous l\'apporte au prochain cours en présentiel.', '¿Te provoca esta revista? Pídela y te la llevo a la próxima clase presencial.')
+    : T('Ce livre vous tente ? Demandez-le : je vous l\'apporte au prochain cours en présentiel.', '¿Te provoca este libro? Pídelo y te lo llevo a la próxima clase presencial.'));
+  return notes.length ? `<div class="fiche-bloc emprunt">${notes.map(n => `<p class="note">${n}</p>`).join('')}</div>` : '';
+}
+
 // Fiche du livre en lecture seule, sans l'historique des prêts : seulement ses propres emprunts passés.
 // garder : message affiché après une demande, gardé quand la fiche est redessinée
 async function ficheEleve(l, garder = null){
@@ -930,10 +941,9 @@ async function ficheEleve(l, garder = null){
     </div>
   </div>
   <div class="fiche-bloc"><h3>${T('Résumé', 'Resumen')}</h3>${l.resume ? `<p class="resume">${esc(l.resume)}</p>` : `<p class="muted">${T('Pas de résumé.', 'Sin resumen.')}</p>`}</div>
-  ${l.type === 'magazine' ? `<p class="note">${MAGAZINES}</p>` : ''}
   ${miens.length ? `<div class="fiche-bloc"><h3>${T('Vous l\'avez déjà emprunté', 'Ya lo pediste prestado')}</h3><ul class="historique">${miens.map(p =>
     `<li><span class="muted">${T('du', 'del')} ${jour(p.debut)} ${T('au', 'al')} ${jour(p.rendu)}</span></li>`).join('')}</ul></div>` : ''}
-  ${monPret(l) || maDemande(l) ? '' : `<p class="note">${T('Ce livre vous tente ? Demandez-le : je vous l\'apporte au prochain cours en présentiel.', '¿Te provoca este libro? Pídelo y te lo llevo a la próxima clase presencial.')}</p>`}`;
+  ${blocEmprunt(l)}`;
   if(garder){ const m = document.getElementById('msg-fiche'); m.textContent = garder.textContent; m.className = garder.className; }
   if(!fen.open) fen.showModal();
   if(l.couverture){
