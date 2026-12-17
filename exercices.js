@@ -50,7 +50,8 @@ function mount(box, Q0){
       body = '<div class="opts">' + ordre(q.o).map(o => `<button class="opt" lang="${q.ol || 'es'}" data-v="${attr(o)}">${o}</button>`).join('') + '</div>';
     } else {
       body = `<form class="fill"><input lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${T('Votre réponse', 'Tu respuesta')}" placeholder="${T('Votre réponse', 'Tu respuesta')}"><button class="btn b" type="submit">${T('Valider', 'Comprobar')}</button></form>
-      <div class="acc" aria-label="${T('Accents', 'Tildes')}">${ACC.map(c => `<button type="button" data-c="${c}" aria-label="${T('Insérer', 'Insertar')} ${c}">${c}</button>`).join('')}</div>`;
+      <div class="acc" aria-label="${T('Accents', 'Tildes')}">${ACC.map(c => `<button type="button" data-c="${c}" aria-label="${T('Insérer', 'Insertar')} ${c}">${c}</button>`).join('')}</div>
+      <p class="acc-note">${T('Un accent oublié est signalé, mais pas compté faux.', 'Una tilde olvidada se señala, pero no cuenta como error.')}</p>`;
     }
     // Une traduction (pas de es.fr) est masquée : la pastille « FR » l'affiche pour cette question seulement.
     // Un texte de es.fr (une consigne en espagnol) reste visible, comme la traduction quand elle sert à trouver

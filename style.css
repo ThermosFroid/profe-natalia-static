@@ -113,6 +113,8 @@ header nav a:hover{opacity:1;color:var(--yel)}
 .fill input{flex:1 1 200px;min-height:52px;padding:0 14px;font:18px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .acc{display:flex;flex-wrap:wrap;gap:6px}
 .acc button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--navy);color:#fff;font:700 18px var(--sans);cursor:pointer}
+/* Petite note sous les boutons d'accents, aux questions à champ seulement */
+.acc-note{margin-top:-6px;font-size:14px;color:var(--grey)}
 .fb{display:none;padding:14px 16px;border-radius:10px}
 .fb.show{display:block}
 .fb.good{background:var(--vert-pale)}
