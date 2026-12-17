@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba los ejercicios – Profe Natalia</title>
-<meta name="description" content="Prueba gratis dos ejercicios de español de Profe Natalia: la conjugación en presente y un diálogo en el restaurante, corregidos al instante.">
+<meta name="description" content="Prueba gratis tres ejercicios de español de Profe Natalia: la conjugación en presente, un diálogo en el restaurante y los números del 0 al 20, corregidos al instante.">
 <!-- partage -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://profenatalia.fr/es/demo.html">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="es_CO">
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="Prueba los ejercicios – Profe Natalia">
-<meta property="og:description" content="Prueba gratis dos ejercicios de español de Profe Natalia: la conjugación en presente y un diálogo en el restaurante, corregidos al instante.">
+<meta property="og:description" content="Prueba gratis tres ejercicios de español de Profe Natalia: la conjugación en presente, un diálogo en el restaurante y los números del 0 al 20, corregidos al instante.">
 <meta property="og:url" content="https://profenatalia.fr/es/demo.html">
 <meta property="og:image" content="https://profenatalia.fr/assets/apercu.jpg?v=6deb47d4">
 <meta property="og:image:width" content="1200">
@@ -57,12 +57,12 @@
 <div class="wrap">
 <div class="eyebrow">¡Pruébalo!</div>
 <h1>Prueba los ejercicios</h1>
-<p>Dos ejercicios abiertos a todos, sin registrarte: un poco de conjugación y luego una conversación en el restaurante. Mis estudiantes tienen más de 200, del nivel A1 al C1.</p>
+<p>Tres ejercicios abiertos a todos, sin registrarte: un poco de conjugación, una conversación en el restaurante y luego los números del 0 al 20. Mis estudiantes tienen más de 200, del nivel A1 al C1.</p>
 </div>
 </section>
 <section class="ex-band">
 <div class="wrap">
-<nav class="tabs" aria-label="Ejercicios de la página"><a href="#conjugaison">Conjugación</a><a href="#dialogo-b">El diálogo</a></nav>
+<nav class="tabs" aria-label="Ejercicios de la página"><a href="#conjugaison">Conjugación</a><a href="#dialogo-b">El diálogo</a><a href="#numeros">Los números</a></nav>
 <div class="exlist">
 <div class="exblock" id="conjugaison">
 <div class="ex-side">
@@ -82,6 +82,30 @@
 </div>
 <div class="card ex serre">
 <div class="chat" id="chat" aria-live="polite"></div><div id="dialogo-opts"></div><button class="btn b" id="dialogo-again" type="button" hidden style="align-self:flex-start">Volver a empezar el diálogo</button><p id="dialogo-msg" aria-live="polite"></p>
+</div>
+</div>
+<div class="exblock" id="numeros">
+<div class="ex-side">
+<div class="eyebrow">Ejercicio 3</div>
+<h2>Los números</h2>
+<p>Aparece un número del 0 al 20 escrito en letras: tócalo en la cuadrícula. ¡Cuidado con las trampas como cinco y quince!</p>
+<span class="pill b">Nivel A1</span>
+</div>
+<div class="card ex">
+<div class="loto">
+<div class="call" aria-live="polite">
+<div class="eyebrow">Lotería</div>
+<p id="prompt" lang="es"></p>
+<button class="btn y say" id="say" type="button" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Escuchar</button>
+<span id="nscore"></span>
+</div>
+<div class="grid" id="grid" data-max="20" aria-label="Cuadrícula de números"></div>
+</div>
+<p id="nstatus" aria-live="polite"></p>
+<div class="donebox" id="ndone" hidden>
+<span style="display:flex;flex-direction:column;gap:4px"><span class="pill" style="background:var(--ok);color:#fff;align-self:flex-start">Terminado</span><b style="font:700 22px var(--serif);color:var(--navy)">¡Bingo!</b><span>Encontraste los diez números.</span></span>
+<button class="btn b" id="nagain" type="button">Nueva cuadrícula</button>
+</div>
 </div>
 </div>
 </div>
@@ -116,6 +140,7 @@
 </footer>
 <script src="../nav.js?v=f77c5baa"></script>
 <script src="../exercices.js?v=0e143455"></script>
+<script src="../numeros.js?v=e1062da5"></script>
 <script src="../situacion.js?v=72ee6fe9"></script>
 <script src="../demo.js?v=4d0e666b"></script>
 </body>
