@@ -1270,7 +1270,7 @@ header.esp .menu-site{align-items:center;gap:10px;font-weight:400}
 .puce-exo.ferme{background:#fff;border-color:var(--sand);color:var(--grey)}
 .puce-exo.ferme:hover{border-color:var(--grey)}
 .puce-exo{position:relative}
-.puce-exo .pill{position:absolute;top:-12px;right:14px;padding:1px 8px;box-shadow:0 0 0 2px #fff}  /* « Nouveau » à cheval sur le bord, comme sur les cartes : il ne prend pas la place du titre */
+.puce-exo .pill{position:absolute;top:-12px;right:14px;padding:1px 8px}  /* « Nouveau » à cheval sur le bord, comme sur les cartes : il ne prend pas la place du titre */
 .puces:has(.pill){row-gap:16px}  /* place pour l'étiquette au-dessus d'une pastille de la 2e ligne */
 .legende-som i.ferme{border-color:var(--sand);color:var(--grey)}
 
