@@ -84,8 +84,9 @@ function formulaire(){
     e.preventDefault();
     const btn = form.querySelector('[type=submit]');
     btn.disabled = true; dire(T('Connexion…', 'Entrando…'), true);
+    vientDeSeConnecter = true;
     try { await signInWithEmailAndPassword(auth, form.email.value.trim(), form.mdp.value); }
-    catch(err){ dire(erreur(err)); btn.disabled = false; }
+    catch(err){ vientDeSeConnecter = false; dire(erreur(err)); btn.disabled = false; }
   });
   box.querySelector('[data-oubli]').addEventListener('click', async () => {
     const email = form.email.value.trim();
@@ -314,13 +315,17 @@ async function mesResultats(){
 
 // Le sous-menu de l'espace élève n'est affiché qu'aux comptes d'élèves connectés : on le note dans le navigateur pour que
 // toutes les pages (même sans ce script) le sachent dès leur affichage (voir l'en-tête, dans maj_site.py).
-function noter(oui, admin = false){
+// Le prénom (premier mot du nom) s'affiche sur le bouton « Mon compte » de l'en-tête des pages de l'espace.
+function noter(oui, admin = false, nom = ''){
+  const prenom = oui ? String(nom || '').trim().split(/\s+/)[0] : '';
   try {
     oui ? localStorage.setItem('pn-connecte', '1') : localStorage.removeItem('pn-connecte');
     admin ? localStorage.setItem('pn-admin', '1') : localStorage.removeItem('pn-admin');
+    prenom ? localStorage.setItem('pn-prenom', prenom) : localStorage.removeItem('pn-prenom');
   } catch(e){}
   document.documentElement.classList.toggle('connecte', oui);
   document.documentElement.classList.toggle('admin', admin);
+  document.querySelectorAll('header .compte .prenom').forEach(s => { s.textContent = prenom || T('Mon compte', 'Mi cuenta'); });
 }
 
 // « Se déconnecter » dans le menu du haut : un lien vers espace.html?sortir (il marche depuis toutes les pages).
@@ -330,6 +335,11 @@ if(sortie){
   noter(false);
   signOut(auth).finally(() => { sortie = false; });
 }
+
+// Connexion par le formulaire de espace.html (page où mène « Espace élève » sans connexion) : la prof arrive
+// ensuite sur la page Élèves (admin.html) plutôt que sur « Mes résultats ». Ailleurs (page d'exercices, Agenda…),
+// ou en revenant sur espace.html déjà connectée (lien « Résultats »), elle reste sur la page.
+let vientDeSeConnecter = false;
 
 onAuthStateChanged(auth, async user => {
   if(sortie && user) return;  // déconnexion en cours : on attend l'appel suivant, sans élève
@@ -341,7 +351,8 @@ onAuthStateChanged(auth, async user => {
   session = {user, email, nom: el ? el.nom : '', actif: !!(el && el.actif), admin: !!ad,
     ouverts: Object.assign(Object.create(null), el && el.ouverts)};
   if(!session.actif && !session.admin){ noter(false); refus(); pret(null); return; }
-  noter(true, session.admin);
+  noter(true, session.admin, session.nom || (ad && ad.nom));
+  if(session.admin && vientDeSeConnecter && PAGE === 'espace'){ location.replace('admin.html'); return; }
   barre();
   if(EXOS) await ouvrir();
   if(PAGE === 'espace') mesResultats();

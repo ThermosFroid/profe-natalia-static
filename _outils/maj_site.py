@@ -86,6 +86,16 @@ TEXTES = {
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
                espace_cours=('Mes cours et agenda', 'Demander un cours et vos cours à venir'),
                espace_livres=('Bibliothèque', 'Livres à emprunter et vos emprunts'),
+               # En-tête des pages de l'espace, une fois connecté : (page, libellé court de la barre, libellé du menu
+               # sur téléphone, classe). Classes si-admin / si-eleve comme dans le sous-menu. Voir entete().
+               barre=[('admin.html', 'Élèves', 'Administration', 'si-admin'),
+                      ('mes-cours.html', 'Agenda', 'Agenda', 'si-admin'),
+                      ('bibliotheque.html', 'Bibliothèque', 'Bibliothèque', 'si-admin'),
+                      ('exercices.html', 'Exercices', 'Mes exercices', ''),
+                      ('espace.html#mes-resultats', 'Résultats', 'Mes résultats', ''),
+                      ('mes-cours.html', 'Agenda', 'Mon agenda', 'si-eleve'),
+                      ('bibliotheque.html', 'Bibliothèque', 'Bibliothèque', 'si-eleve')],
+               compte='Mon compte', accueil=('Accueil du site', 'Cours, tarifs, contact…'),
                nom='Français', locale='fr_FR',
                image="Profe Natalia, cours d'espagnol avec une prof colombienne",
                pied=('Mentions légales', 'Aucun cookie de suivi.')),
@@ -100,6 +110,14 @@ TEXTES = {
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
                espace_cours=('Mis clases y agenda', 'Pide una clase y mira tus próximas clases'),
                espace_livres=('Biblioteca', 'Libros para pedir prestados y tus préstamos'),
+               barre=[('admin.html', 'Alumnos', 'Administración', 'si-admin'),
+                      ('mes-cours.html', 'Agenda', 'Agenda', 'si-admin'),
+                      ('bibliotheque.html', 'Biblioteca', 'Biblioteca', 'si-admin'),
+                      ('exercices.html', 'Ejercicios', 'Mis ejercicios', ''),
+                      ('espace.html#mes-resultats', 'Resultados', 'Mis resultados', ''),
+                      ('mes-cours.html', 'Agenda', 'Mi agenda', 'si-eleve'),
+                      ('bibliotheque.html', 'Biblioteca', 'Biblioteca', 'si-eleve')],
+               compte='Mi cuenta', accueil=('Inicio del sitio', 'Clases, tarifas, contacto…'),
                nom='Español', locale='es_CO',
                image='Profe Natalia, clases de español con una profe colombiana',
                pied=('Aviso legal', 'Sin cookies de seguimiento.')),
@@ -182,7 +200,8 @@ def ligne_espace(page):
     return 'exercices.html'  # exercices.html et toutes les pages d'exercices
 
 
-def entete(chemin):
+def entete(chemin, espace=False):
+    """L'en-tête de la page. espace : page de l'espace élève (voir page_espace), qui a en plus l'en-tête de l'espace."""
     lang, page = langue(chemin), os.path.basename(chemin)
     t = TEXTES[lang]
     pre = relatif(chemin, '.') + '/' if '/' in chemin else ''  # « ../ » pour les pages de es/
@@ -216,12 +235,12 @@ def entete(chemin):
             # Connecté : le bouton .esp-btn à sa place, qui ouvre le sous-menu (style.css, nav.js).
             noms = f'<span class="lib-eleve">{label}</span><span class="lib-prof">{t["prof"]}</span>'
             liens.append(
-                f'<div class="has-sub"><a class="esp-lien" href="{href}"{cur(href)}>{noms}</a>'
+                f'<div class="has-sub vitrine"><a class="esp-lien" href="{href}"{cur(href)}>{noms}</a>'
                 f'<button class="esp-btn" type="button" aria-expanded="false" aria-controls="sub-espace"{cur(href)}>'
                 f'{noms}<span class="fleche" aria-hidden="true">▾</span></button>'
                 f'<div class="submenu" id="sub-espace">{sous}</div></div>')
         else:
-            liens.append(f'<a href="{href}"{cur(href)}>{label}</a>')
+            liens.append(f'<a class="vitrine" href="{href}"{cur(href)}>{label}</a>' if espace else f'<a href="{href}"{cur(href)}>{label}</a>')
     # Bouton de langue, en haut à droite : la langue en cours, et un lien vers la même page dans l'autre langue.
     choix = []
     for l in LANGUES:
@@ -237,19 +256,53 @@ def entete(chemin):
     # La classe connecte (même script) affiche le sous-menu de l'espace élève : espace.js note dans le
     # navigateur (localStorage « pn-connecte ») qu'une élève est connectée, et l'efface à la déconnexion.
     # De même, « pn-admin » (classe admin) affiche « Espace prof » et la ligne Administration.
+    logo = f'<a class="logo{" vitrine" if espace else ""}" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
+    outils, classe = '', ''
+    if espace:
+        # En-tête de l'espace (choix du 2026-12-18, maquette _prive/maquettes/en-tete-espace.html) : une fois connecté
+        # (classe connecte), les rubriques de la vitrine (classe vitrine) laissent la place aux pages de l'espace (classe
+        # esp-seul), à plat ; à droite, le bouton au prénom (« Mon compte » si on ne le connaît pas) ouvre « Accueil du site »
+        # et « Se déconnecter ». Sur téléphone, ces deux liens sont en bas du menu (menu-site). Non connecté (ou sans
+        # JavaScript) : l'en-tête habituel. Le prénom vient du navigateur (localStorage « pn-prenom », noté par espace.js).
+        classe = ' class="esp"'
+        icone = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+        maison = icone('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>')
+        porte = icone('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>')
+        for c, href, lib in (('si-eleve', 'exercices.html', MENU[lang][-1][1]), ('si-admin', 'admin.html', t['prof'])):
+            logo += (f'<a class="logo esp-seul {c}" href="{href}"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">'
+                     f'<span class="nom">Profe Natalia<span class="etiq-espace">{lib}</span></span></a>\n')
+        ici = 'espace.html#mes-resultats' if page == 'espace.html' else ligne_espace(page)
+        for href, court, long, c in t['barre']:
+            ac = ' aria-current="page"' if href == ici else ''
+            classes = ' '.join(filter(None, ('esp-seul lien-esp', c)))
+            liens.append(f'<a class="{classes}" href="{href}"{ac}><span class="court">{court}</span>'
+                         f'<span class="long">{long}</span></a>')
+        accueil, detail = t['accueil']
+        liens.append(f'<a class="esp-seul menu-site" href="index.html">{maison}{accueil}</a>')
+        liens.append(f'<a class="esp-seul menu-site" href="espace.html?sortir">{porte}{t["sortir"]}</a>')
+        outils = (f'<div class="has-sub compte esp-seul"><button class="esp-btn" type="button" aria-expanded="false" aria-controls="sub-compte">'
+                  f'<span class="prenom">{t["compte"]}</span><span class="fleche" aria-hidden="true">▾</span></button>'
+                  '<script>try{(function(b,p){if(p)b.firstChild.textContent=p})(document.currentScript.previousElementSibling,localStorage.getItem(\'pn-prenom\'))}catch(e){}</script>'
+                  f'<div class="submenu" id="sub-compte"><a class="site" href="index.html">{maison}<span>{accueil}<small>{detail}</small></span></a>'
+                  f'<a class="sortir" href="espace.html?sortir">{porte}{t["sortir"]}</a></div></div>')
     bouton = (f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="{t["menu"]}">'
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>')
-    return ('<header>\n<script>document.documentElement.classList.add(\'js\');'
+    return (f'<header{classe}>\n<script>document.documentElement.classList.add(\'js\');'
             'try{if(localStorage.getItem(\'pn-connecte\'))document.documentElement.classList.add(\'connecte\');'
             'if(localStorage.getItem(\'pn-admin\'))document.documentElement.classList.add(\'admin\')}catch(e){}</script>\n'
             f'<a class="skip" href="#contenu">{t["skip"]}</a>\n<div class="top">\n'
-            f'<a class="logo" href="index.html"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">Profe Natalia</a>\n'
-            + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
-            + '<div class="outils">' + langues + '</div>\n</div>\n</header>')
+            + logo + bouton + f'\n<nav id="menu-principal" aria-label="{t["nav"]}">\n' + '\n'.join(liens) + '\n</nav>\n'
+            + '<div class="outils">' + outils + langues + '</div>\n</div>\n</header>')
 
 
 def adresse(chemin):
     return BASE + (chemin[:-len('index.html')] if chemin.endswith('index.html') else chemin)
+
+
+def page_espace(chemin, h):
+    """Page de l'espace élève, qui prend l'en-tête de l'espace une fois connecté : les pages réservées (non_indexee)
+    et exercices.html."""
+    return non_indexee(chemin, h) or os.path.basename(chemin) == 'exercices.html'
 
 
 def non_indexee(chemin, h):
@@ -607,7 +660,7 @@ def main():
         attendu = langue(page)
         if not re.search(rf'<html lang="{attendu}">', avant):
             signale(page, f'la balise <html> doit porter lang="{attendu}"')
-        h = remplace_un(r'<header>.*?</header>', entete(page), avant, page, 'en-tête')
+        h = remplace_un(r'<header(?: class="esp")?>.*?</header>', entete(page, page_espace(page, avant)), avant, page, 'en-tête')
         h = remplace_un(r'<footer>.*?</footer>', pied(attendu), h, page, 'pied de page')
         h = remplace_un(r'<main(?: id="contenu")?>', '<main id="contenu">', h, page, 'balise <main>')
         if nom not in HORS_SITEMAP:

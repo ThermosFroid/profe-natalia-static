@@ -1104,6 +1104,32 @@ html:not(.connecte) header .has-sub .esp-btn,html:not(.connecte) header .has-sub
 .lib-prof,html.admin .lib-eleve,html:not(.admin) .si-admin,html.admin .si-eleve{display:none}
 html.admin .lib-prof{display:inline}
 
+/* En-tête des pages de l'espace (header.esp, écrit par maj_site.py) : une fois connecté, les rubriques de la vitrine
+   (.vitrine) laissent la place aux pages de l'espace (.esp-seul), à plat ; le logo dit « Espace élève » ou « Espace prof ».
+   À droite, le bouton au prénom (.compte) ouvre « Accueil du site » et « Se déconnecter », puis le bouton FR / ES,
+   tous deux de 40 px de haut. Sur téléphone, ces deux liens passent en bas du menu (.menu-site) et les libellés
+   sont plus longs (.long : « Mes exercices » au lieu de « Exercices »). Non connecté : l'en-tête habituel. */
+header.esp .esp-seul,html.connecte header.esp .vitrine,header .lien-esp .long{display:none}
+html.connecte header.esp .esp-seul{display:flex}
+html.connecte:not(.admin) header.esp .si-admin,html.connecte.admin header.esp .si-eleve{display:none}
+.logo .nom{display:flex;flex-direction:column;line-height:1.05}
+.etiq-espace{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--yel);margin-top:5px}
+.compte{position:relative}
+header .compte .esp-btn{opacity:1;height:40px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);font-size:15px;white-space:nowrap}
+header .compte .esp-btn:hover,header .compte.open .esp-btn{background:rgba(255,255,255,.2)}
+.compte .submenu{left:auto;right:0;transform:none;min-width:250px}
+.compte .submenu a{display:flex;align-items:center;gap:10px;text-decoration:none}
+.compte .submenu svg,header.esp .menu-site svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.connecte header.esp .outils{gap:10px}
+html.connecte header.esp .langs>*{min-height:34px}
+header.esp .menu-site{align-items:center;gap:10px;font-weight:400}
+@media(min-width:721px){html.connecte header.esp .menu-site{display:none}}
+@media(max-width:720px){
+  html.connecte header.esp .compte{display:none}
+  header .lien-esp .court{display:none}
+  header .lien-esp .long{display:inline}
+}
+
 /* ===== Ouverture des exercices : la prof ouvre les exercices à chaque élève (gestion-exercices.html) ===== */
 /* Petites icônes de trait (cadenas, coche, flèche, loupe) */
 .ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
