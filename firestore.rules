@@ -3,7 +3,8 @@
 //
 //   admins/{uid}        les comptes qui ont accès à la page Administration (créés à la main dans la console)
 //   eleves/{email}      la liste des élèves : nom, actif (true / false), langue, date d'ajout, le tarif personnel
-//                       convenu avec l'élève, s'il y en a un, et les exercices que la prof lui a ouverts (ouverts :
+//                       convenu avec l'élève, s'il y en a un, son format habituel (visio, présentiel ou les deux :
+//                       il préchoisit le format des formulaires), et les exercices que la prof lui a ouverts (ouverts :
 //                       clé de l'exercice → date d'ouverture) ; lu seulement par l'élève lui-même et les administratrices
 //   exercices/{cle}     le contenu d'un exercice (clé du catalogue : presente:tener, numeros…), envoyé par
 //                       _outils/publier-exercices.html ; un élève ne lit que ceux qui sont ouverts dans sa fiche
@@ -15,7 +16,10 @@
 //   demandes/{livre_email}  une demande de prêt faite par un élève depuis la page Bibliothèque (une par livre et par élève)
 //   agenda/reglages     calendrier des cours (page Mes cours et agenda) : plages proposées, jours fermés, délai, semaines
 //   agenda/notes        raisons des jours fermés (administratrices seulement)
-//   cours/{id}          un cours demandé par un élève ou ajouté par une administratrice : élève, date, heure, durée, format, statut
+//   cours/{id}          un cours demandé par un élève ou ajouté par une administratrice : élève, date, heure, durée, format, statut ;
+//                       pour une personne sans compte, élève vide et contact (sa fiche) ; serie : cours répétés ensemble
+//   contacts/{id}       une personne sans compte (cours réservés hors du site) : prénom, format habituel, tarif
+//                       (administratrices seulement)
 //   creneaux/{id}       le temps pris par un cours ou une indisponibilité (date, minutes de début et de fin), sans nom :
 //                       lu par les élèves pour griser les créneaux pris. Même identifiant que le cours ou l'indisponibilité.
 //   indispos/{id}       indisponibilités ponctuelles de la prof (administratrices seulement)
@@ -45,10 +49,11 @@ service cloud.firestore {
       allow get: if admin() || (connecte() && email() == mail);
       allow list, delete: if admin();
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute', 'tarif', 'ouverts'])
+        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute', 'tarif', 'format', 'ouverts'])
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
         && request.resource.data.actif is bool
         && (!('tarif' in request.resource.data) || tarifValide(request.resource.data.tarif))
+        && formatValide(request.resource.data)
         && (!('ouverts' in request.resource.data)
             || (request.resource.data.ouverts is map && request.resource.data.ouverts.size() <= 500))
         && mail == mail.lower();
@@ -140,21 +145,35 @@ service cloud.firestore {
       return (d.f == 'visio' && ((d.d == 30 && d.prix == 9) || (d.d == 45 && d.prix == 12) || (d.d == 60 && d.prix == 15)))
         || (d.f == 'pres' && ((d.d == 30 && d.prix == 14) || (d.d == 45 && d.prix == 17) || (d.d == 60 && d.prix == 20)));
     }
-    // Tarif personnel convenu avec un élève (fiche eleves, écrite par les administratrices) : un prix par durée en visio,
-    // le déplacement en présentiel, la date de fin (« AAAA-MM-JJ », ou '' : sans fin) et la date où il a été fixé.
-    // Jamais plus cher que le tarif en vigueur (CGV, article 5 : tarifs préférentiels inférieurs) : un élève qui demande
-    // au tarif en vigueur ne paie donc jamais moins que ce qui a été convenu.
+    // Tarif personnel convenu avec un élève ou une personne sans compte (fiche eleves ou contacts, écrite par les
+    // administratrices) : un prix par durée en visio, le déplacement en présentiel, la date de fin (« AAAA-MM-JJ », ou '' :
+    // sans fin) et la date où il a été fixé. Plus cher ou moins cher que le tarif en vigueur (CGV, article 5 : tarif
+    // particulier convenu avec l'élève, par exemple celui d'une plateforme), de 0 à 100 € chacun.
     function montant(v, max) { return v is number && v >= 0 && v <= max; }
     function tarifValide(t) {
       return t is map && t.keys().hasOnly(['30', '45', '60', 'dep', 'fin', 'depuis']) && t.keys().hasAll(['30', '45', '60', 'dep', 'fin'])
-        && montant(t['30'], 9) && montant(t['45'], 12) && montant(t['60'], 15) && montant(t.dep, 5)
+        && montant(t['30'], 100) && montant(t['45'], 100) && montant(t['60'], 100) && montant(t.dep, 100)
         && (t.fin == '' || jourValide(t.fin)) && (!('depuis' in t) || t.depuis is timestamp);
     }
-    // Prix d'un cours au tarif personnel de son élève, si l'élève en a un et qu'il court encore à la date du cours
-    function prixPersonnel(d) {
+    // Format habituel des cours (facultatif ; sans lui : les deux) : il préchoisit seulement le format des formulaires
+    function formatValide(d) { return !('format' in d) || d.format in ['visio', 'pres', 'tous']; }
+    // Tarif personnel de l'élève d'un cours, s'il en a un et qu'il court encore à la date du cours (null sinon)
+    function tarifDuCours(d) {
       let fiche = /databases/$(database)/documents/eleves/$(d.eleve);
       let t = exists(fiche) ? get(fiche).data.get('tarif', null) : null;
-      return t != null && (t.fin == '' || d.date <= t.fin) && d.prix == t[string(d.d)] + (d.f == 'pres' ? t.dep : 0);
+      return t != null && (t.fin == '' || d.date <= t.fin) ? t : null;
+    }
+    function prixDuTarif(d, t) { return d.prix == t[string(d.d)] + (d.f == 'pres' ? t.dep : 0); }
+    // Prix d'un cours au tarif personnel de son élève (jamais pour un cours sans compte, dont l'élève est vide)
+    function prixPersonnel(d) {
+      let t = d.eleve != '' ? tarifDuCours(d) : null;
+      return t != null && prixDuTarif(d, t);
+    }
+    // Demande d'un élève : à son tarif personnel tant qu'il court, sinon au tarif en vigueur (un tarif personnel plus
+    // cher que le tarif en vigueur ne se contourne donc pas en demandant au tarif en vigueur)
+    function prixDemande(d) {
+      let t = tarifDuCours(d);
+      return t != null ? prixDuTarif(d, t) : prixValide(d);
     }
     // quand (instant du début) correspond à la date et à l'heure de Paris : une heure (hiver) ou deux heures (été)
     // de décalage avec le temps universel, rien entre les deux
@@ -164,9 +183,13 @@ service cloud.firestore {
       return d.quand is timestamp && (d.quand == debut - duration.value(2, 'h') || d.quand == debut - duration.value(1, 'h'));
     }
     function coursValide(d) {
-      return d.keys().hasOnly(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'trajetAvant', 'trajetApres', 'statut', 'mot', 'prix', 'quand', 'cree', 'modifie', 'par', 'annulePar'])
+      return d.keys().hasOnly(['eleve', 'contact', 'serie', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'trajetAvant', 'trajetApres', 'statut', 'mot', 'prix', 'quand', 'cree', 'modifie', 'par', 'annulePar'])
         && d.keys().hasAll(['eleve', 'nom', 'date', 'h', 'd', 'f', 'trajet', 'statut', 'prix', 'quand', 'par'])
         && d.eleve is string && d.eleve.size() <= 200 && d.nom is string && d.nom.size() <= 100
+        // Sans compte : élève vide et contact (identifiant de la fiche contacts) ; jamais de contact avec un élève
+        && (d.eleve == '') == ('contact' in d)
+        && (!('contact' in d) || (d.contact is string && d.contact.size() > 0 && d.contact.size() <= 100))
+        && (!('serie' in d) || (d.serie is string && d.serie.size() > 0 && d.serie.size() <= 100))
         && jourValide(d.date) && heureValide(d.h) && d.d in [30, 45, 60] && d.f in ['visio', 'pres']
         && d.trajet is bool && (d.f == 'pres' || d.trajet == false)
         && minutesTrajet(d, 'trajetAvant') && minutesTrajet(d, 'trajetApres')
@@ -212,19 +235,27 @@ service cloud.firestore {
       allow read: if admin() || (eleve() && resource.data.eleve == email());
       allow delete: if admin();
       // Prix d'un cours ajouté par une administratrice : tarif en vigueur, tarif personnel de l'élève, ou offert (0 €,
-      // le premier cours par exemple : CGV, article 5)
+      // le premier cours par exemple : CGV, article 5). Cours d'une personne sans compte : le prix convenu avec elle
+      // (de 0 à 100 €, vérifié par coursValide).
       allow create: if admin() && coursValide(request.resource.data)
-        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data) || request.resource.data.prix == 0);
+        && (request.resource.data.eleve == '' || prixValide(request.resource.data) || prixPersonnel(request.resource.data)
+            || request.resource.data.prix == 0);
       // Un cours garde le prix convenu (CGV, article 5), même après un changement de tarif, tant que sa durée et son
       // format ni son élève ne changent pas ; sinon, c'est le tarif en vigueur, le tarif personnel de l'élève, ou offert.
+      // Un cours sans compte reste sans compte (prix libre), ou passe au compte d'un élève de la liste (création de son
+      // compte) en gardant son prix ; le cours d'un élève ne redevient jamais sans compte.
       allow update: if admin() && coursValide(request.resource.data)
-        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data) || request.resource.data.prix == 0
+        && (request.resource.data.eleve != '' || resource.data.eleve == '')
+        && ((request.resource.data.eleve == '') || prixValide(request.resource.data) || prixPersonnel(request.resource.data)
+            || request.resource.data.prix == 0
             || (request.resource.data.prix == resource.data.prix && request.resource.data.d == resource.data.d
-                && request.resource.data.f == resource.data.f && request.resource.data.eleve == resource.data.eleve));
-      // Demande d'un élève : au tarif en vigueur ou à son tarif personnel, jamais un autre prix (la confirmation vaut
-      // confirmation écrite, CGV article 4)
+                && request.resource.data.f == resource.data.f
+                && (request.resource.data.eleve == resource.data.eleve
+                    || (resource.data.eleve == '' && exists(/databases/$(database)/documents/eleves/$(request.resource.data.eleve))))));
+      // Demande d'un élève : à son tarif personnel tant qu'il court, sinon au tarif en vigueur, jamais un autre prix
+      // (la confirmation vaut confirmation écrite, CGV article 4) ; jamais une série de cours
       allow create: if eleve() && request.resource.data.eleve == email() && coursValide(request.resource.data)
-        && (prixValide(request.resource.data) || prixPersonnel(request.resource.data))
+        && prixDemande(request.resource.data) && !('serie' in request.resource.data)
         && request.resource.data.nom == get(/databases/$(database)/documents/eleves/$(email())).data.nom
         && request.resource.data.statut == 'demande' && request.resource.data.par == 'eleve'
         && request.resource.data.trajet == (request.resource.data.f == 'pres')
@@ -258,6 +289,18 @@ service cloud.firestore {
       allow delete: if eleve() && exists(/databases/$(database)/documents/cours/$(id))
         && get(/databases/$(database)/documents/cours/$(id)).data.eleve == email()
         && coursApres(id).statut == 'annule';
+    }
+
+    // Une personne sans compte (cours réservés hors du site, page Mes cours et agenda) : prénom, format habituel,
+    // tarif convenu (même forme que celui d'un élève, pour le garder quand on lui crée un compte). Administratrices seulement.
+    match /contacts/{id} {
+      allow read, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['nom', 'format', 'tarif', 'ajoute'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() > 0 && request.resource.data.nom.size() <= 100
+        && formatValide(request.resource.data)
+        && (!('tarif' in request.resource.data) || tarifValide(request.resource.data.tarif))
+        && dateOuVide(request.resource.data, 'ajoute');
     }
 
     match /indispos/{id} {

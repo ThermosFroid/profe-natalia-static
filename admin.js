@@ -9,7 +9,11 @@
 // Exercices : la colonne « Exercices » dit combien sont ouverts à l'élève ; le bouton « Gérer les exercices » mène à la page
 // gestion-exercices.html (l'élève passe par le stockage de session, jamais dans l'adresse).
 // Tarif personnel : un prix par durée convenu avec un élève (fiche eleves, champ tarif), appliqué à ses demandes de cours
-// et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix.
+// et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix. Il peut être plus cher
+// que le tarif normal (élève venu d'une plateforme) : un avertissement le signale, et l'élève ne demande alors qu'à ce prix.
+// Format habituel (champ format : 'visio', 'pres' ou 'tous', absent = 'tous') : il préchoisit le format des formulaires.
+// Personnes sans compte (collection contacts, cours réservés hors du site et ajoutés dans l'agenda) : leur format et leur
+// tarif se changent comme ceux d'un élève ; « Créer son compte » l'ajoute à la liste des élèves et lui passe ses cours.
 import { quandPret } from './espace.js?v=d7a862c8';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
@@ -21,7 +25,9 @@ import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
 const second = getAuth(initializeApp(config, 'creation'));
-let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif}]
+let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif, format}]
+let contacts = [];     // personnes sans compte : [{id, nom, format, tarif}]
+let coursSC = [];      // leurs cours (élève vide, contact : l'identifiant de la personne)
 let choisie = '';      // e-mail de l'élève dont on regarde les résultats ('' : tout le monde)
 // Venue de la page Gestion des exercices (« Voir les résultats de … ») : on ouvre les résultats de la fiche choisie
 try { choisie = sessionStorage.getItem('pn-resultats-eleve') || ''; sessionStorage.removeItem('pn-resultats-eleve'); } catch(err){}
@@ -29,16 +35,23 @@ try { choisie = sessionStorage.getItem('pn-resultats-eleve') || ''; sessionStora
 const CLES = new Set(CATALOGUE.flatMap(g => g.cartes.flatMap(c => c.etapes.flatMap(e => e.ex.map(x => x.cle)))));
 const nbOuverts = e => Object.keys(e.ouverts || {}).filter(k => CLES.has(k)).length;
 // Tableau des élèves : colonnes triables (voir trier() dans firebase.js), par nom au départ.
-// Tarif : prix d'une heure en visio (tarif personnel en cours, sinon normal) ; un tarif personnel n'est jamais plus cher.
+// Format et tarif : trié par le prix d'une heure en visio (tarif personnel en cours, sinon normal).
 const COL_ELEVES = {
   nom: {nom: T('Élève', 'Alumno'), val: e => e.nom, ordre: ORDRE.texte},
   ajoute: {nom: T('Ajouté le', 'Agregado el'), val: e => e.ajoute && e.ajoute.toDate ? e.ajoute.toDate() : null, ordre: ORDRE.date},
-  tarif: {nom: T('Tarif', 'Tarifa'), val: e => tarifEnCours(e.tarif) ? e.tarif[60] : TARIF[60],
+  tarif: {nom: T('Format et tarif', 'Modalidad y tarifa'), val: e => tarifEnCours(e.tarif) ? e.tarif[60] : TARIF[60],
     ordre: [T('le moins cher d\'abord', 'la más barata primero'), T('le plus cher d\'abord', 'la más cara primero')]},
   exos: {nom: T('Exercices', 'Ejercicios'), val: nbOuverts,
     ordre: [T('le moins d\'exercices ouverts d\'abord', 'menos ejercicios abiertos primero'), T('le plus d\'exercices ouverts d\'abord', 'más ejercicios abiertos primero')]}
 };
 const triEleves = nouveauTri('nom');
+
+// Format habituel des cours
+const FORMATS = {visio: T('En visio', 'En línea'), pres: T('En présentiel', 'En persona'), tous: T('En visio et présentiel', 'En línea y en persona')};
+const optionsFormat = choisi => ['visio', 'pres', 'tous'].map(f => `<option value="${f}"${f === choisi ? ' selected' : ''}>${FORMATS[f]}</option>`).join('');
+const LOC = ES ? 'es-CO' : 'fr-FR';
+// « mardi 12 janvier » (jour au format AAAA-MM-JJ)
+const jourLong = j => new Date(j + 'T12:00:00').toLocaleDateString(LOC, {weekday: 'long', day: 'numeric', month: 'long'});
 
 const SITE = 'https://profenatalia.fr/';
 const lienEspace = langue => SITE + (langue === 'es' ? 'es/' : '') + 'espace.html';
@@ -52,7 +65,7 @@ quandPret(s => {
     return;
   }
   monter();
-  chargerEleves().then(resultats).then(() => { if(choisie) secR.scrollIntoView(); });
+  chargerEleves().then(chargerSansCompte).then(resultats).then(() => { if(choisie) secR.scrollIntoView(); });
 });
 
 
@@ -64,18 +77,24 @@ function monter(){
     <h2>${T('Élèves', 'Alumnos')}</h2>
     <p class="muted compte" style="margin-top:8px"></p>
     <form class="card ajout">
-      <h3>${T('Ajouter à la liste', 'Agregar a la lista')}</h3>
+      <h3>${T('Ajouter un élève', 'Agregar un estudiante')}</h3>
       <p class="muted">${T('Un e-mail part tout de suite pour choisir le mot de passe.', 'Se envía enseguida un correo para elegir la contraseña.')}</p>
       <div class="champs">
         <label>${T('Nom', 'Nombre')}<input name="nom" required autocomplete="off"></label>
         <label>${T('Adresse e-mail', 'Correo electrónico')}<input name="email" type="email" required autocomplete="off"></label>
         <label>${T('Langue de l\'e-mail', 'Idioma del correo')}<select name="langue">
           <option value="fr"${ES ? '' : ' selected'}>Français</option><option value="es"${ES ? ' selected' : ''}>Español</option></select></label>
+        <label>${T('Format des cours', 'Modalidad de las clases')}<select name="format">${optionsFormat('tous')}</select></label>
         <button class="btn b" type="submit">${T('Ajouter', 'Agregar')}</button>
       </div>
       <p class="acces-msg" aria-live="polite"></p>
     </form>
-    <div class="liste-eleves"></div>`;
+    <div class="liste-eleves"></div>
+    <div class="partie-sans-compte">
+      <h2>${T('Personnes sans compte', 'Personas sin cuenta')}</h2>
+      <p>${T('Des personnes à qui vous donnez des cours en dehors du site. Leurs cours sont seulement dans votre agenda ; elles ne voient rien.', 'Personas a las que das clases fuera del sitio. Sus clases están solo en tu agenda; ellas no ven nada.')}</p>
+      <div class="liste-sans-compte"><p class="muted">${T('Chargement…', 'Cargando…')}</p></div>
+    </div>`;
   secR.querySelector('.wrap').innerHTML = `
     <div class="eyebrow">Resultados</div>
     <div class="res-tete">
@@ -86,6 +105,7 @@ function monter(){
   sec.querySelector('.ajout').addEventListener('submit', ajouter);
   ecouterTri(sec.querySelector('.liste-eleves'), triEleves, afficherEleves);
   monterTarif();
+  monterCompte();
   secR.querySelector('.filtre select').addEventListener('change', e => { choisie = e.target.value; resultats(); });
 }
 
@@ -198,18 +218,18 @@ async function inviter(email, langue){
 async function ajouter(e){
   e.preventDefault();
   const f = e.target, msg = f.querySelector('.acces-msg'), btn = f.querySelector('button');
-  const email = f.email.value.trim().toLowerCase(), nom = f.nom.value.trim(), langue = f.langue.value;
+  const email = f.email.value.trim().toLowerCase(), nom = f.nom.value.trim(), langue = f.langue.value, format = f.format.value;
   if(eleves.some(x => x.email === email)){ dire(msg, T('Cette adresse est déjà dans la liste.', 'Este correo ya está en la lista.')); return; }
   btn.disabled = true; dire(msg, T('Ajout en cours…', 'Agregando…'), true);
   try {
-    await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, ajoute: serverTimestamp()});
+    await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, format, ajoute: serverTimestamp()});
     const nouveau = await inviter(email, langue);
     if(nouveau) dire(msg, T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`), true);
     // Un compte de connexion existait déjà pour cette adresse : normal pour un ancien élève, suspect sinon
     // (n'importe qui peut créer un compte à l'avance avec l'adresse d'un futur élève, voir firestore.rules).
     else dire(msg, T(`${nom} est ajouté, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
       `${nom} fue agregado, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`));
-    f.reset(); f.langue.value = ES ? 'es' : 'fr';
+    f.reset(); f.langue.value = ES ? 'es' : 'fr'; f.format.value = 'tous';
   } catch(err){ dire(msg, erreur(err)); }
   btn.disabled = false;
   chargerEleves();
@@ -264,25 +284,30 @@ const jour = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString(ES ? 'es-CO'
 const finCourte = j => new Date(j + 'T12:00:00').toLocaleDateString(ES ? 'es-CO' : 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'});
 // Un tarif personnel court tant que sa date de fin (facultative) n'est pas passée
 const tarifEnCours = t => !!t && (!t.fin || t.fin >= aujourdhui());
-let tarifDe = null;   // l'élève dont la fenêtre du tarif est ouverte
+let tarifDe = null;   // l'élève ou la personne sans compte dont la fenêtre du tarif est ouverte : {type, id, nom, tarif, format}
 
+// Un prix du tarif personnel au-dessus du tarif normal
+const auDessus = t => [30, 45, 60, 'dep'].some(c => t[c] > TARIF[c]);
+// Format habituel, puis le tarif (« Normal » ou « Personnel » avec ses prix), pour un élève ou une personne sans compte
 function celluleTarif(e){
-  const t = e.tarif;
-  if(!tarifEnCours(t)) return `<span class="note-score gris">${T('Normal', 'Normal')}</span>`
+  const t = e.tarif, f = `<span class="format-l">${FORMATS[e.format] || FORMATS.tous}</span>`;
+  if(!tarifEnCours(t)) return f + `<span class="note-score gris">${T('Normal', 'Normal')}</span>`
     + (t ? `<span class="detail">${T('tarif personnel terminé le', 'tarifa personal terminada el')} ${finCourte(t.fin)}</span>` : '');
-  return `<span class="etiq">${T('Personnel', 'Personal')}</span><dl class="prix-perso"><dt>30 min</dt><dd>${montant(t[30])}</dd>`
+  return f + `<span class="etiq">${T('Personnel', 'Personal')}</span><dl class="prix-perso"><dt>30 min</dt><dd>${montant(t[30])}</dd>`
     + `<dt>45 min</dt><dd>${montant(t[45])}</dd><dt>1 h</dt><dd>${montant(t[60])}</dd></dl>`
+    + (auDessus(t) ? `<span class="detail au-dessus">${T('au-dessus du tarif normal', 'por encima de la tarifa normal')}</span>` : '')
     + `${t.fin ? `<span class="detail">${T('jusqu\'au', 'hasta el')} ${finCourte(t.fin)}</span>` : (t.depuis ? `<span class="detail">${T('depuis le', 'desde el')} ${jour(t.depuis)}</span>` : '')}`;
 }
 
 function monterTarif(){
-  const champ = (cle, lib, normal) => `<label>${lib}<span class="champ-euros"><input type="number" id="t-${cle}" min="0" max="${TARIF[cle]}" step="0.01" inputmode="decimal" required></span>
+  const champ = (cle, lib, normal) => `<label>${lib}<span class="champ-euros"><input type="number" id="t-${cle}" min="0" max="100" step="0.01" inputmode="decimal" required></span>
       <small class="tarif-normal">${normal}</small></label>`;
   document.body.insertAdjacentHTML('beforeend', `
 <dialog class="fenetre" id="f-tarif" aria-labelledby="t-titre">
 <form method="dialog" class="fen-corps">
-  <div class="fen-tete"><div><div class="eyebrow">Tarifa personal</div><h2 id="t-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
-  <p>${T('Prix convenus pour un cours en visio, au plus le tarif normal. Ils valent pour ses prochaines demandes et pour les cours que vous ajoutez à son nom ; les cours déjà prévus gardent leur prix.', 'Precios acordados para una clase en línea, como máximo la tarifa normal. Valen para sus próximas solicitudes y para las clases que agregues a su nombre; las clases ya previstas conservan su precio.')}</p>
+  <div class="fen-tete"><div><div class="eyebrow">Tarifa y modalidad</div><h2 id="t-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+  <label class="format-sel">${T('Format des cours', 'Modalidad de las clases')}<select id="t-format">${optionsFormat('tous')}</select><small id="t-format-aide"></small></label>
+  <p id="t-texte"></p>
   <div class="grille-tarif">
     ${champ(30, '30 min', T(`normal : ${montant(TARIF[30])}`, `normal: ${montant(TARIF[30])}`))}
     ${champ(45, '45 min', T(`normal : ${montant(TARIF[45])}`, `normal: ${montant(TARIF[45])}`))}
@@ -303,66 +328,317 @@ function monterTarif(){
   document.getElementById('t-normal').addEventListener('click', tarifNormal);
 }
 
-// Les quatre montants saisis (virgule acceptée), ou null si l'un n'est pas un montant
+// Les quatre montants saisis (virgule acceptée), de 0 à 100 €, ou null si l'un n'est pas un montant
 function lireTarif(){
   const t = {};
   for(const cle of [30, 45, 60, 'dep']){
     const v = Math.round(Number(String(document.getElementById('t-' + cle).value).replace(',', '.')) * 100) / 100;
-    if(document.getElementById('t-' + cle).value === '' || !Number.isFinite(v) || v < 0 || v > TARIF[cle]) return null;
+    if(document.getElementById('t-' + cle).value === '' || !Number.isFinite(v) || v < 0 || v > 100) return null;
     t[cle] = v;
   }
   return t;
 }
 
-// Avertit si une durée coûte plus cher qu'une durée plus longue, et montre les prix en présentiel
+// Avertit si une durée coûte plus cher qu'une durée plus longue, ou si un prix dépasse le tarif normal (accepté, mais à
+// vérifier), et montre les prix en présentiel
 function verifierTarif(){
   const t = lireTarif(), alerte = document.getElementById('t-alerte'), pres = document.getElementById('t-pres');
   if(!t){ alerte.textContent = ''; pres.textContent = ''; return; }
   const trop = [[30, 45], [45, 60], [30, 60]].find(([a, b]) => t[a] > t[b]);
-  alerte.textContent = !trop ? '' : T(`Le cours de ${trop[0]} min (${montant(t[trop[0]])}) coûte plus cher que le cours ${trop[1] === 60 ? 'd\'une heure' : `de ${trop[1]} min`} (${montant(t[trop[1]])}). Vérifiez avant d'enregistrer.`,
-    `La clase de ${trop[0]} min (${montant(t[trop[0]])}) cuesta más que la clase de ${trop[1] === 60 ? 'una hora' : `${trop[1]} min`} (${montant(t[trop[1]])}). Verifica antes de guardar.`);
+  const lib = {30: '30 min', 45: '45 min', 60: T('1 heure', '1 hora'), dep: T('Déplacement', 'Desplazamiento')};
+  const dessus = [30, 45, 60, 'dep'].filter(c => t[c] > TARIF[c]).map(c => T(`${lib[c]} à ${montant(t[c])} (normal : ${montant(TARIF[c])})`, `${lib[c]} a ${montant(t[c])} (normal: ${montant(TARIF[c])})`));
+  const nom = tarifDe ? tarifDe.nom : '';
+  alerte.textContent = [
+    trop ? T(`Le cours de ${trop[0]} min (${montant(t[trop[0]])}) coûte plus cher que le cours ${trop[1] === 60 ? 'd\'une heure' : `de ${trop[1]} min`} (${montant(t[trop[1]])}). Vérifiez avant d'enregistrer.`,
+      `La clase de ${trop[0]} min (${montant(t[trop[0]])}) cuesta más que la clase de ${trop[1] === 60 ? 'una hora' : `${trop[1]} min`} (${montant(t[trop[1]])}). Verifica antes de guardar.`) : '',
+    dessus.length ? T(`${dessus.join(', ')} : au-dessus du tarif normal, vérifiez que c'est convenu avec ${nom}.`, `${dessus.join(', ')}: por encima de la tarifa normal, verifica que lo acordaste con ${nom}.`)
+      + (tarifDe && tarifDe.type === 'eleve' ? T(` Tant que ce tarif court, ${nom} demandera ses cours à ce prix, pas au tarif normal.`, ` Mientras esta tarifa esté vigente, ${nom} pedirá sus clases a este precio, no a la tarifa normal.`) : '') : ''
+  ].filter(Boolean).join(' ');
   pres.innerHTML = T(`En présentiel : <b>${montant(t[30] + t.dep)}</b> les 30 min, <b>${montant(t[45] + t.dep)}</b> les 45 min, <b>${montant(t[60] + t.dep)}</b> l'heure.`,
     `En persona: <b>${montant(t[30] + t.dep)}</b> los 30 min, <b>${montant(t[45] + t.dep)}</b> los 45 min, <b>${montant(t[60] + t.dep)}</b> la hora.`);
 }
 
-function ouvrirTarif(e){
-  tarifDe = e;
-  const t = tarifEnCours(e.tarif) ? e.tarif : TARIF;
+// Fenêtre « Tarif et format » d'un élève (type 'eleve', id : son e-mail) ou d'une personne sans compte (type 'contact')
+function ouvrirTarif(e, type = 'eleve'){
+  tarifDe = {type, id: type === 'eleve' ? e.email : e.id, nom: e.nom, tarif: e.tarif || null, format: e.format || 'tous'};
+  const t = tarifEnCours(e.tarif) ? e.tarif : TARIF, eleve = type === 'eleve';
   for(const cle of [30, 45, 60, 'dep']) document.getElementById('t-' + cle).value = String(t[cle]);
+  document.getElementById('t-format').value = e.format || 'tous';
+  document.getElementById('t-format-aide').textContent = eleve
+    ? T(`Préchoisi quand ${e.nom} demande un cours et quand vous en ajoutez un ; on peut toujours choisir l'autre.`, `Preseleccionada cuando ${e.nom} pide una clase y cuando agregas una; siempre se puede elegir la otra.`)
+    : T(`Préchoisi quand vous ajoutez un cours pour ${e.nom} ; on peut toujours choisir l'autre.`, `Preseleccionada cuando agregas una clase para ${e.nom}; siempre se puede elegir la otra.`);
+  document.getElementById('t-texte').textContent = eleve
+    ? T('Prix convenus avec cet élève pour un cours en visio. Ils valent pour ses prochaines demandes et pour les cours que vous ajoutez à son nom ; les cours déjà prévus gardent leur prix.', 'Precios acordados con este estudiante para una clase en línea. Valen para sus próximas solicitudes y para las clases que agregues a su nombre; las clases ya previstas conservan su precio.')
+    : T('Prix convenus pour un cours en visio. Ils préremplissent le prix de ses prochains cours dans l\'agenda ; les cours déjà prévus gardent leur prix.', 'Precios acordados para una clase en línea. Se proponen como precio de sus próximas clases en la agenda; las clases ya previstas conservan su precio.');
   document.getElementById('t-fin').value = tarifEnCours(e.tarif) ? e.tarif.fin : '';
   document.getElementById('t-fin').min = aujourdhui();
-  document.getElementById('t-titre').textContent = T(`Tarif de ${e.nom}`, `Tarifa de ${e.nom}`);
-  document.getElementById('t-vu').textContent = T(`${e.nom} voit ce tarif dans « Mes cours et agenda ». Aucun autre élève ne le voit.`, `${e.nom} ve esta tarifa en «Mis clases y agenda». Ningún otro estudiante la ve.`);
+  document.getElementById('t-titre').textContent = T(`Tarif et format de ${e.nom}`, `Tarifa y modalidad de ${e.nom}`);
+  document.getElementById('t-vu').textContent = eleve
+    ? T(`${e.nom} voit ce tarif dans « Mes cours et agenda ». Aucun autre élève ne le voit.`, `${e.nom} ve esta tarifa en «Mis clases y agenda». Ningún otro estudiante la ve.`)
+    : T(`${e.nom} n'a pas de compte : personne d'autre que vous ne voit ce tarif.`, `${e.nom} no tiene cuenta: nadie más que tú ve esta tarifa.`);
   document.getElementById('t-normal').hidden = !e.tarif;
   const msg = document.getElementById('t-msg'); msg.textContent = ''; msg.className = 'acces-msg';
   verifierTarif();
   document.getElementById('f-tarif').showModal();
 }
 
+// La fiche (eleves ou contacts) et la zone de message de la fenêtre ouverte ; relecture de sa liste après enregistrement
+const ficheTarif = () => doc(db, tarifDe.type === 'eleve' ? 'eleves' : 'contacts', tarifDe.id);
+const msgListe = () => sec.querySelector(tarifDe.type === 'eleve' ? '.liste-eleves > .acces-msg' : '.liste-sans-compte > .acces-msg');
+const relire = () => tarifDe.type === 'eleve' ? chargerEleves() : chargerSansCompte();
+// Phrase sur le format habituel, s'il a changé dans la fenêtre (sinon vide)
+const formatDit = format => format === tarifDe.format ? ''
+  : T(`Format habituel de ${tarifDe.nom} : ${FORMATS[format].toLowerCase()}.`, `Modalidad habitual de ${tarifDe.nom}: ${FORMATS[format].toLowerCase()}.`);
+
 async function sauverTarif(){
-  const msg = document.getElementById('t-msg'), t = lireTarif(), fin = document.getElementById('t-fin').value;
-  if(!t){ dire(msg, T(`Chaque prix doit être compris entre 0 € et le tarif normal (${montant(TARIF[30])}, ${montant(TARIF[45])}, ${montant(TARIF[60])}, ${montant(TARIF.dep)} pour le déplacement).`,
-    `Cada precio debe estar entre 0 € y la tarifa normal (${montant(TARIF[30])}, ${montant(TARIF[45])}, ${montant(TARIF[60])}, ${montant(TARIF.dep)} para el desplazamiento).`)); return; }
+  const msg = document.getElementById('t-msg'), t = lireTarif(), fin = document.getElementById('t-fin').value, format = document.getElementById('t-format').value;
+  if(!t){ dire(msg, T('Chaque prix doit être un montant de 0 à 100 €.', 'Cada precio debe ser un monto de 0 a 100 €.')); return; }
   if(fin && fin < aujourdhui()){ dire(msg, T('La date de fin est déjà passée.', 'La fecha de fin ya pasó.')); return; }
   // Les mêmes prix que le tarif normal, sans date de fin : pas besoin de tarif personnel
   const commeNormal = [30, 45, 60, 'dep'].every(c => t[c] === TARIF[c]) && !fin;
+  // Le tarif a-t-il changé ? (sinon, on ne le réécrit pas : sa date « depuis » reste la même)
+  const avant = tarifEnCours(tarifDe.tarif) ? tarifDe.tarif : null;
+  const tarifChange = commeNormal ? !!avant : !(avant && [30, 45, 60, 'dep'].every(c => t[c] === avant[c]) && (avant.fin || '') === fin);
+  const maj = {format};
+  if(commeNormal) maj.tarif = deleteField();
+  else if(tarifChange) maj.tarif = {...t, fin, depuis: serverTimestamp()};
   try {
-    await updateDoc(doc(db, 'eleves', tarifDe.email), {tarif: commeNormal ? deleteField() : {...t, fin, depuis: serverTimestamp()}});
+    await updateDoc(ficheTarif(), maj);
     document.getElementById('f-tarif').close();
-    await chargerEleves();
-    dire(sec.querySelector('.liste-eleves > .acces-msg'), commeNormal ? T(`${tarifDe.nom} paie le tarif normal.`, `${tarifDe.nom} paga la tarifa normal.`)
-      : T(`Tarif de ${tarifDe.nom} enregistré : il vaut pour ses prochains cours.`, `Tarifa de ${tarifDe.nom} guardada: vale para sus próximas clases.`), true);
+    await relire();
+    const tarifDit = !tarifChange ? ''
+      : commeNormal ? T(`${tarifDe.nom} paie le tarif normal.`, `${tarifDe.nom} paga la tarifa normal.`)
+      : T(`Tarif de ${tarifDe.nom} enregistré : il vaut pour ses prochains cours.`, `Tarifa de ${tarifDe.nom} guardada: vale para sus próximas clases.`);
+    dire(msgListe(), [formatDit(format), tarifDit].filter(Boolean).join(' ')
+      || T(`Rien n'a changé pour ${tarifDe.nom}.`, `Nada cambió para ${tarifDe.nom}.`), true);
   } catch(err){ dire(msg, erreur(err)); }
 }
 
 async function tarifNormal(){
   const msg = document.getElementById('t-msg');
   try {
-    await updateDoc(doc(db, 'eleves', tarifDe.email), {tarif: deleteField()});
+    const format = document.getElementById('t-format').value;
+    await updateDoc(ficheTarif(), {format, tarif: deleteField()});
     document.getElementById('f-tarif').close();
-    await chargerEleves();
-    dire(sec.querySelector('.liste-eleves > .acces-msg'), T(`${tarifDe.nom} revient au tarif normal pour ses prochains cours.`, `${tarifDe.nom} vuelve a la tarifa normal para sus próximas clases.`), true);
+    await relire();
+    dire(msgListe(), [formatDit(format), T(`${tarifDe.nom} revient au tarif normal pour ses prochains cours.`, `${tarifDe.nom} vuelve a la tarifa normal para sus próximas clases.`)].filter(Boolean).join(' '), true);
   } catch(err){ dire(msg, erreur(err)); }
+}
+
+// --- Personnes sans compte (cours réservés hors du site, ajoutés dans l'agenda) ---
+const prevu = c => c.statut === 'confirme' || c.statut === 'demande';
+const sesCours = k => coursSC.filter(c => c.contact === k.id);
+const coursTxt = n => T(`${n} cours`, `${n} ${n === 1 ? 'clase' : 'clases'}`);
+
+async function chargerSansCompte(){
+  const zone = sec.querySelector('.liste-sans-compte');
+  try {
+    const [k, c] = await Promise.all([getDocs(collection(db, 'contacts')), getDocs(query(collection(db, 'cours'), where('eleve', '==', '')))]);
+    contacts = k.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => a.nom.localeCompare(b.nom));
+    coursSC = c.docs.map(d => ({id: d.id, ...d.data()}));
+  } catch(err){ zone.innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
+  afficherSansCompte();
+}
+
+function afficherSansCompte(){
+  const zone = sec.querySelector('.liste-sans-compte'), n = Date.now();
+  if(!contacts.length){ zone.innerHTML = `<div class="card vide"><p>${T('Personne pour l\'instant. Pour en ajouter une : dans l\'agenda, « + Ajouter un cours », puis « + Ajouter une personne sans compte » dans la liste des élèves.', 'Nadie por ahora. Para agregar a alguien: en la agenda, «+ Agregar una clase» y luego «+ Agregar una persona sin cuenta» en la lista de estudiantes.')}</p></div><p class="acces-msg" aria-live="polite"></p>`; return; }
+  zone.innerHTML = `<div class="tab-wrap"><table class="tab tab-eleves"><thead><tr><th>${T('Personne', 'Persona')}</th><th>${T('Format et tarif', 'Modalidad y tarifa')}</th><th>${T('Cours', 'Clases')}</th><th>${T('Compte', 'Cuenta')}</th></tr></thead><tbody>
+    ${contacts.map((k, i) => {
+      const tous = sesCours(k), l = tous.filter(prevu), suite = l.filter(c => c.quand.toMillis() > n).sort((a, b) => a.quand.toMillis() - b.quand.toMillis());
+      const suppr = tous.length ? T(`Supprimer, avec ${tous.length === 1 ? 'son cours' : `ses ${tous.length} cours`}`, `Eliminar, con ${tous.length === 1 ? 'su clase' : `sus ${tous.length} clases`}`) : T('Supprimer', 'Eliminar');
+      return `<tr data-id="${esc(k.id)}">
+      <td><b class="nom">${esc(k.nom)}</b></td>
+      <td class="tarif-cell">${celluleTarif(k)}<button class="lien" type="button" data-c="tarif">${T('Changer', 'Cambiar')}</button></td>
+      <td>${coursTxt(l.length)}${suite.length ? `<span class="prochain">${T('prochain :', 'próxima:')} ${esc(jourLong(suite[0].date))}</span>` : ''}</td>
+      <td><div class="actions"><button class="btn b petit" type="button" data-c="compte">${T('Créer son compte', 'Crear su cuenta')}</button>
+        <button class="btn o clair petit" type="button" popovertarget="sc-${i}" aria-label="${T(`Gérer la fiche de ${esc(k.nom)}`, `Gestionar la ficha de ${esc(k.nom)}`)}">${T('Gérer', 'Gestionar')} <span aria-hidden="true">▾</span></button></div>
+        <div class="menu-compte" id="sc-${i}" popover>
+          <button type="button" data-c="renommer">${T('Renommer', 'Cambiar nombre')}</button>
+          <button type="button" class="rouge" data-c="suppr">${suppr}</button>
+        </div></td></tr>`;
+    }).join('')}</tbody></table></div>
+    <p class="acces-msg" aria-live="polite"></p>`;
+  menusSousBouton(zone);
+  zone.querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => {
+    b.closest('[popover]')?.hidePopover();
+    const k = contacts.find(x => x.id === b.closest('tr').dataset.id), a = b.dataset.c;
+    if(a === 'tarif') ouvrirTarif(k, 'contact');
+    else if(a === 'compte') ouvrirCompte(k);
+    else if(a === 'renommer') renommerContact(k);
+    else if(a === 'suppr') supprimerContact(k);
+  }));
+}
+
+// Écrit des changements par lots (400 au plus par écriture)
+async function parLots(liste, appliquer){
+  for(let i = 0; i < liste.length; i += 400){
+    const b = writeBatch(db);
+    liste.slice(i, i + 400).forEach(x => appliquer(b, x));
+    await b.commit();
+  }
+}
+
+// Renommer : le nom devient un champ dans la ligne ; ses cours prennent le nouveau nom (il s'affiche dans l'agenda)
+function renommerContact(k){
+  const zone = sec.querySelector('.liste-sans-compte'), td = zone.querySelector(`tr[data-id="${CSS.escape(k.id)}"] td:first-child`);
+  td.innerHTML = `<form class="renommer">
+    <input name="nom" value="${esc(k.nom)}" maxlength="100" required aria-label="${T('Nouveau nom', 'Nuevo nombre')}">
+    <div class="actions"><button class="btn b petit" type="submit">${T('Enregistrer', 'Guardar')}</button>
+    <button class="lien" type="button" data-annuler>${T('Annuler', 'Cancelar')}</button></div>
+  </form>`;
+  const f = td.querySelector('form');
+  f.nom.focus(); f.nom.select();
+  f.querySelector('[data-annuler]').addEventListener('click', afficherSansCompte);
+  f.addEventListener('keydown', ev => { if(ev.key === 'Escape') afficherSansCompte(); });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const nom = f.nom.value.trim();
+    if(!nom || nom === k.nom){ afficherSansCompte(); return; }
+    f.querySelector('[type=submit]').disabled = true;
+    try {
+      await updateDoc(doc(db, 'contacts', k.id), {nom});
+      await parLots(sesCours(k), (b, c) => b.update(doc(db, 'cours', c.id), {nom, modifie: serverTimestamp()}));
+      await chargerSansCompte();
+      dire(zone.querySelector('.acces-msg'), T(`${k.nom} s'appelle maintenant ${nom}.`, `${k.nom} ahora se llama ${nom}.`), true);
+    } catch(err){ afficherSansCompte(); dire(zone.querySelector('.acces-msg'), erreur(err)); }
+  });
+}
+
+// Supprimer : la fiche, ses cours et les créneaux qu'ils occupaient (même identifiant)
+async function supprimerContact(k){
+  const l = sesCours(k), zone = sec.querySelector('.liste-sans-compte');
+  if(!confirm(l.length ? T(`Supprimer ${k.nom} et ${l.length === 1 ? 'son cours' : `ses ${l.length} cours`} de l'agenda ? C'est définitif.`, `¿Eliminar a ${k.nom} y ${l.length === 1 ? 'su clase' : `sus ${l.length} clases`} de la agenda? No se puede deshacer.`)
+    : T(`Supprimer ${k.nom} ? C'est définitif.`, `¿Eliminar a ${k.nom}? No se puede deshacer.`))) return;
+  try {
+    await parLots(l, (b, c) => { b.delete(doc(db, 'cours', c.id)); b.delete(doc(db, 'creneaux', c.id)); });
+    await deleteDoc(doc(db, 'contacts', k.id));
+    await chargerSansCompte();
+    dire(zone.querySelector('.acces-msg'), T(`${k.nom} et ses cours ont été supprimés.`, `${k.nom} y sus clases fueron eliminados.`), true);
+  } catch(err){ dire(zone.querySelector('.acces-msg'), erreur(err)); }
+}
+
+// --- Créer le compte d'une personne sans compte : elle rejoint la liste des élèves, ses cours passent sur son compte ---
+let compteDe = null;
+function monterCompte(){
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="fenetre" id="f-compte" aria-labelledby="k-titre">
+<form method="dialog" class="fen-corps">
+  <div class="fen-tete"><div><div class="eyebrow">Nueva cuenta</div><h2 id="k-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+  <div class="champs">
+    <label class="large">${T('Nom', 'Nombre')} <small>${T('(prénom et nom, comme pour tout élève)', '(nombre y apellido, como para todo estudiante)')}</small><input id="k-nom" maxlength="100" autocomplete="off" required></label>
+    <label>${T('Adresse e-mail', 'Correo electrónico')}<input type="email" id="k-email" autocomplete="off" required></label>
+    <label>${T('Langue de l\'e-mail', 'Idioma del correo')}<select id="k-langue"><option value="fr"${ES ? '' : ' selected'}>Français</option><option value="es"${ES ? ' selected' : ''}>Español</option></select></label>
+  </div>
+  <div class="resume-cours"><span class="quand" id="k-quand"></span><span id="k-detail"></span></div>
+  <label class="case" id="k-passes-lib"><input type="checkbox" id="k-passes" checked> <span id="k-passes-txt"></span></label>
+  <fieldset class="choix-radio" id="k-tarif"><legend>${T('Son tarif sur le site', 'Su tarifa en el sitio')}</legend>
+    <label><input type="radio" name="k-prix" id="k-garder" checked><span id="k-garder-txt"></span></label>
+    <label><input type="radio" name="k-prix" id="k-normal"><span id="k-normal-txt"></span></label>
+  </fieldset>
+  <p class="alerte-tarif" id="k-alerte" role="status"></p>
+  <p class="note" id="k-note"></p>
+  <p class="acces-msg" id="k-msg" aria-live="polite"></p>
+  <div class="boutons"><button class="btn y" type="button" id="k-ok">${T('Créer le compte', 'Crear la cuenta')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
+</form>
+</dialog>`);
+  document.querySelectorAll('#f-compte [data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  document.getElementById('k-tarif').addEventListener('change', alerteCompte);
+  document.getElementById('k-ok').addEventListener('click', creerCompte);
+}
+
+// Ses cours prévus, déjà faits ou à venir (les cours annulés ne passent pas sur son compte)
+function coursDe(k){
+  const n = Date.now(), l = sesCours(k).filter(prevu);
+  return {passes: l.filter(c => c.quand.toMillis() <= n), avenir: l.filter(c => c.quand.toMillis() > n)};
+}
+// Exemple de prix d'une heure, au format habituel de la personne : « 25 € l'heure en présentiel »
+const fHeure = k => k.format === 'pres' ? 'pres' : 'visio';
+const heurePerso = k => k.tarif[60] + (fHeure(k) === 'pres' ? k.tarif.dep : 0);
+const heureNormale = k => TARIF[60] + (fHeure(k) === 'pres' ? TARIF.dep : 0);
+const lHeure = (p, k) => T(`${montant(p)} l'heure ${fHeure(k) === 'pres' ? 'en présentiel' : 'en visio'}`, `${montant(p)} la hora ${fHeure(k) === 'pres' ? 'en persona' : 'en línea'}`);
+
+function ouvrirCompte(k){
+  compteDe = k;
+  const {passes, avenir} = coursDe(k), total = passes.length + avenir.length, perso = tarifEnCours(k.tarif);
+  document.getElementById('k-titre').textContent = T(`Créer le compte de ${k.nom}`, `Crear la cuenta de ${k.nom}`);
+  document.getElementById('k-nom').value = k.nom;
+  document.getElementById('k-email').value = '';
+  document.getElementById('k-quand').textContent = total ? T(`${total === 1 ? 'Le cours' : `Les ${total} cours`} de ${k.nom}`, `${total === 1 ? 'La clase' : `Las ${total} clases`} de ${k.nom}`) : T('Aucun cours prévu', 'Ninguna clase prevista');
+  const det = [passes.length ? T(`${passes.length} déjà ${passes.length === 1 ? 'fait' : 'faits'}`, `${passes.length} ya ${passes.length === 1 ? 'dictada' : 'dictadas'}`) : '',
+    avenir.length ? T(`${avenir.length} à venir`, `${avenir.length} por venir`) : ''].filter(Boolean).join(', ');
+  document.getElementById('k-detail').textContent = total ? (total === 1
+    ? T(`${det}. Il passera sur son compte : ${k.nom} le verra dans « Mes cours et agenda », avec son prix, et pourra annuler un cours à venir jusqu'à 24 h avant.`,
+      `${det}. Pasará a su cuenta: ${k.nom} la verá en «Mis clases y agenda», con su precio, y podrá cancelar una clase futura hasta 24 h antes.`)
+    : T(`${det}. Ils passeront sur son compte : ${k.nom} les verra dans « Mes cours et agenda », avec leur prix, et pourra annuler un cours à venir jusqu'à 24 h avant.`,
+      `${det}. Pasarán a su cuenta: ${k.nom} las verá en «Mis clases y agenda», con su precio, y podrá cancelar una clase futura hasta 24 h antes.`)) : '';
+  document.getElementById('k-passes-lib').hidden = !passes.length;
+  document.getElementById('k-passes').checked = true;
+  document.getElementById('k-passes-txt').innerHTML = T(`Y mettre aussi ${passes.length === 1 ? 'le cours déjà fait' : `les ${passes.length} cours déjà faits`} (son historique, à leur prix)<small>Sinon, ils restent dans votre agenda, sous « Personnes sans compte ».</small>`,
+    `Pasar también ${passes.length === 1 ? 'la clase ya dictada' : `las ${passes.length} clases ya dictadas`} (su historial, a su precio)<small>Si no, se quedan en tu agenda, en «Personas sin cuenta».</small>`);
+  // Son tarif sur le site : les deux choix, avec les vrais prix (seulement s'il a un tarif personnel)
+  document.getElementById('k-tarif').hidden = !perso;
+  document.getElementById('k-garder').checked = true;
+  if(perso){
+    const p = heurePerso(k), n = heureNormale(k), a = avenir.length;
+    // Tous ses cours à venir sont d'une heure, au format de l'exemple : on peut dire leur prix ; sinon, on dit ce qui change
+    const memes = a && avenir.every(c => c.d === 60 && c.f === fHeure(k));
+    const ses = T(`${a === 1 ? 'Son cours à venir' : `Ses ${a} cours à venir`}`, `${a === 1 ? 'Su clase futura' : `Sus ${a} clases futuras`}`);
+    document.getElementById('k-garder-txt').innerHTML = T(`Garder son tarif personnel : ${lHeure(p, k)}<small>${a ? `${ses} ${memes ? `${a === 1 ? 'reste' : 'restent'} à ${montant(p)}` : `${a === 1 ? 'garde son' : 'gardent leur'} prix`}, et ses` : 'Ses'} prochaines demandes sur le site seront aussi à ce prix.</small>`,
+      `Mantener su tarifa personal: ${lHeure(p, k)}<small>${a ? `${ses} ${memes ? `${a === 1 ? 'sigue' : 'siguen'} a ${montant(p)}` : `${a === 1 ? 'conserva su' : 'conservan su'} precio`}, y sus` : 'Sus'} próximas solicitudes en el sitio también serán a este precio.</small>`);
+    document.getElementById('k-normal-txt').innerHTML = T(`Passer au tarif normal : ${lHeure(n, k)}<small>${a ? `${ses} ${memes ? `${a === 1 ? 'passe' : 'passent'} à ${montant(n)}` : `${a === 1 ? 'passe' : 'passent'} au tarif normal`}, et ses` : 'Ses'} prochaines demandes seront au tarif normal.</small>`,
+      `Pasar a la tarifa normal: ${lHeure(n, k)}<small>${a ? `${ses} ${memes ? `${a === 1 ? 'pasa' : 'pasan'} a ${montant(n)}` : `${a === 1 ? 'pasa' : 'pasan'} a la tarifa normal`}, y sus` : 'Sus'} próximas solicitudes serán a la tarifa normal.</small>`);
+  }
+  const fmt = {visio: T('en visio', 'en línea'), pres: T('en présentiel', 'en persona'), tous: T('en visio et présentiel', 'en línea y en persona')}[k.format || 'tous'];
+  document.getElementById('k-note').textContent = T(`${k.nom} reçoit l'e-mail pour choisir son mot de passe, comme tout nouvel élève ; aucun exercice n'est ouvert. Son format habituel (${fmt}) passe aussi dans sa fiche. Format et tarif se changent ensuite dans la colonne « Format et tarif » des élèves.`,
+    `${k.nom} recibe el correo para elegir su contraseña, como todo nuevo estudiante; ningún ejercicio está abierto. Su modalidad habitual (${fmt}) pasa también a su ficha. Modalidad y tarifa se cambian luego en la columna «Modalidad y tarifa» de los estudiantes.`);
+  const msg = document.getElementById('k-msg'); msg.textContent = ''; msg.className = 'acces-msg';
+  alerteCompte();
+  document.getElementById('f-compte').showModal();
+}
+// Avertissement : le tarif gardé est au-dessus du tarif normal (accepté, mais à vérifier avec l'élève)
+function alerteCompte(){
+  const k = compteDe, a = document.getElementById('k-alerte');
+  const garde = tarifEnCours(k.tarif) && document.getElementById('k-garder').checked && auDessus(k.tarif);
+  a.textContent = !garde ? '' : heurePerso(k) > heureNormale(k)
+    ? T(`Son tarif (${lHeure(heurePerso(k), k)}) est au-dessus du tarif normal (${montant(heureNormale(k))}) : vérifiez que c'est convenu avec ${k.nom}.`, `Su tarifa (${lHeure(heurePerso(k), k)}) está por encima de la tarifa normal (${montant(heureNormale(k))}): verifica que lo acordaste con ${k.nom}.`)
+    : T(`Son tarif est au-dessus du tarif normal pour certains cours : vérifiez que c'est convenu avec ${k.nom}.`, `Su tarifa está por encima de la tarifa normal para algunas clases: verifica que lo acordaste con ${k.nom}.`);
+}
+
+async function creerCompte(){
+  const k = compteDe, msg = document.getElementById('k-msg'), b = document.getElementById('k-ok');
+  const nom = document.getElementById('k-nom').value.trim(), champ = document.getElementById('k-email');
+  const email = champ.value.trim().toLowerCase(), langue = document.getElementById('k-langue').value;
+  if(!nom || !email || !champ.checkValidity()){ dire(msg, T('Écrivez son nom et une adresse e-mail valide.', 'Escribe su nombre y un correo válido.')); return; }
+  if(eleves.some(x => x.email === email)){ dire(msg, T('Cette adresse est déjà dans la liste des élèves.', 'Este correo ya está en la lista de estudiantes.')); return; }
+  const perso = tarifEnCours(k.tarif), garder = perso && document.getElementById('k-garder').checked;
+  const {passes, avenir} = coursDe(k), avecPasses = document.getElementById('k-passes').checked;
+  b.disabled = true; dire(msg, T('Création en cours…', 'Creando…'), true);
+  try {
+    // 1. Sa fiche d'élève (d'abord : les règles vérifient qu'elle existe avant de lui passer les cours)
+    const {depuis, ...tarif} = k.tarif || {};
+    await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, format: k.format || 'tous', ajoute: serverTimestamp(),
+      ...(garder ? {tarif: {...tarif, depuis: depuis || serverTimestamp()}} : {})});
+    // 2. Ses cours passent sur son compte : les cours faits gardent leur prix ; à venir, le tarif normal s'il est choisi
+    const passer = [...(avecPasses ? passes : []), ...avenir];
+    const normal = c => c.quand.toMillis() > Date.now() && perso && !garder;
+    await parLots(passer, (lot, c) => lot.update(doc(db, 'cours', c.id), {eleve: email, nom, contact: deleteField(), modifie: serverTimestamp(),
+      ...(normal(c) ? {prix: TARIF[c.d] + (c.f === 'pres' ? TARIF.dep : 0)} : {})}));
+    // 3. Sa fiche sans compte disparaît, avec ses cours annulés, sauf s'il lui reste des cours faits (laissés de côté)
+    if(avecPasses || !passes.length){
+      await parLots(sesCours(k).filter(c => !prevu(c)), (lot, c) => lot.delete(doc(db, 'cours', c.id)));
+      await deleteDoc(doc(db, 'contacts', k.id));
+    }
+    // 4. L'e-mail pour choisir son mot de passe
+    const nouveau = await inviter(email, langue);
+    document.getElementById('f-compte').close();
+    await Promise.all([chargerEleves(), chargerSansCompte()]);
+    dire(sec.querySelector('.liste-eleves > .acces-msg'), nouveau
+      ? T(`Compte de ${nom} créé : un e-mail part à ${email} pour choisir le mot de passe, et ses cours sont sur son compte.`, `Cuenta de ${nom} creada: se envía un correo a ${email} para elegir la contraseña, y sus clases están en su cuenta.`)
+      : T(`${nom} est ajouté et ses cours sont sur son compte, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
+        `${nom} fue agregado y sus clases están en su cuenta, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`), nouveau);
+  } catch(err){ dire(msg, erreur(err)); }
+  finally { b.disabled = false; }
 }
 
 async function resultats(){

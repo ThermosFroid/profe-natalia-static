@@ -639,7 +639,7 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap,#liste-livres > .tab-wrap{margin-top:24px}
 .stats + .tab-wrap{margin-top:0!important}
 /* Message sous un tableau (« Tarif de … enregistré ») : détaché du tableau */
-.tab-wrap + .acces-msg{margin-top:16px}
+.tab-wrap + .acces-msg,.liste-sans-compte > .card + .acces-msg{margin-top:16px}
 .tab{width:100%;border-collapse:collapse;font-size:16px}
 .tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--surface);vertical-align:middle}
 .tab th{padding-block:14px;font:700 15px/1.3 var(--sans);color:#fff;background:var(--navy);border-bottom:0}
@@ -690,8 +690,19 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
   .tab-eleves td + td{margin-top:10px}
   .tab-eleves td.suivi .actions{flex-direction:row;align-items:center}
 }
-/* Colonne « Tarif » : l'étiquette, puis un prix par ligne avec sa durée */
+/* Colonne « Format et tarif » : le format habituel, l'étiquette, puis un prix par ligne avec sa durée ;
+   « au-dessus du tarif normal » en jaune foncé (accepté, mais à vérifier) */
+.format-l{display:block;font-weight:700;color:var(--navy);margin-bottom:4px}
 .tarif-cell .detail{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--grey)}
+.tarif-cell .detail.au-dessus{color:var(--jaune-texte);font-weight:700}
+/* Fenêtre « Tarif et format » : le format en menu déroulant (plus compact qu'un interrupteur à trois choix) */
+.fenetre label.format-sel{max-width:360px}
+.format-sel small{font-weight:400;font-size:14px;color:var(--grey)}
+/* Administration : les personnes sans compte, sous le tableau des élèves */
+.partie-sans-compte{margin-top:48px}
+.partie-sans-compte > p{margin:6px 0 0;color:var(--grey);max-width:70ch}
+.liste-sans-compte > .tab-wrap,.liste-sans-compte > .card{margin-top:20px}
+.tab .prochain{display:block;font-size:14px;color:var(--grey)}
 .tarif-cell .lien{display:block;font-size:14px;min-height:40px}
 .prix-perso{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 12px;margin:6px 0 0;font-size:14px;line-height:1.5}
 .prix-perso dt{color:var(--grey)}
@@ -1040,6 +1051,38 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .g-col .evt.trajet{cursor:default;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);color:var(--red);font-size:11px;font-weight:700;justify-content:center;
   background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 22%,#fff) 0 2px,var(--rose) 2px 8px)}
 .legende i.trajet{border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--red) 22%,#fff) 0 2px,var(--rose) 2px 6px)}
+/* Cours d'une personne sans compte (réservé hors du site) : le bleu du bloc « Comment réserver ? » (--blue), texte blanc ;
+   même bleu pour sa pastille « Sans compte » dans la fiche. Flèche ↻ d'un cours répété (série), à côté de l'heure. */
+.evt.sans-compte{background:var(--blue);border-color:var(--blue);color:#fff}
+.evt.sans-compte:hover{filter:brightness(1.06)}
+.legende i.sans-compte{border-color:var(--blue);background:var(--blue)}
+.etiq.sans-compte{background:var(--blue);color:#fff}
+.evt .serie{font-weight:400}
+.legende .serie{font-weight:700;color:var(--navy)}
+.titre-etiq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.titre-etiq .etiq{font-size:13px;padding:2px 10px}
+.ligne-serie{font-size:15px;color:var(--grey)}
+/* Fenêtre d'ajout : prénom d'une nouvelle personne sans compte, prix libre et « Garder ce prix » (sans compte),
+   « Cours offert » (élève du site), « Répéter » (nouveau cours seulement) et l'aperçu de la série */
+#f-cours .si-nouveau,#f-cours .si-sans-compte,#f-cours .si-serie,#f-cours.sans-compte .si-compte,#f-cours.modif .si-ajout{display:none}
+#f-cours.nouveau:not(.indispo) .si-nouveau,#f-cours.sans-compte:not(.indispo) .si-sans-compte,#f-cours.serie:not(.indispo,.modif) .si-serie{display:flex}
+.fenetre label.case > span small{display:block;margin-top:2px;font-size:14px}
+/* Aperçu d'une série : une pastille par date, cochée ou non ; en rouge, une date qui pose problème (raison dessous) */
+.apercu-serie{padding:14px 16px;border-radius:8px;background:var(--surface);flex-direction:column;gap:10px}
+.apercu-serie .titre-serie{font:700 17px var(--serif);color:var(--navy)}
+.dates-serie{display:flex;flex-wrap:wrap;gap:8px}
+.fenetre label.puce-date{flex-direction:row;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:2px solid var(--sand);border-radius:999px;background:#fff;font-size:14px;color:var(--navy);cursor:pointer}
+.fenetre label.puce-date input{min-height:0;width:16px;height:16px;margin:0}
+.fenetre label.puce-date.probleme{border-color:var(--red);color:var(--red);background:var(--rose)}
+.apercu-serie ul{margin:0;padding-left:18px}
+.apercu-serie li{font-size:14px}
+.apercu-serie .total{color:var(--navy)}
+/* Choix dans une fenêtre : boutons radio l'un sous l'autre, avec une précision en petit */
+.choix-radio{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;border:0}
+.choix-radio legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.fenetre .choix-radio label{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:16px;color:var(--ink)}
+.fenetre .choix-radio input{min-height:0;width:18px;height:18px;margin:3px 0 0;padding:0;flex:none}
+.choix-radio small{display:block;color:var(--grey);font-size:14px}
 
 @media(max-width:900px){
   .semaine{grid-template-columns:1fr}
