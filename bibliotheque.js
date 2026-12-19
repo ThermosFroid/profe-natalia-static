@@ -18,16 +18,19 @@
 //                     lui est prêté, quand l'administratrice la refuse ou quand l'élève l'annule.
 // Notification : à chaque demande, la page de l'élève appelle un script Google Apps Script (NOTIFICATION),
 // qui vérifie le jeton de connexion et la demande, puis écrit à contact@profenatalia.fr (voir _prive/apps-script/).
+// Dans l'autre sens, quand l'administratrice prête un livre ou refuse une demande, la page appelle le même script
+// (prevenirEleve, firebase.js), qui écrit à l'élève depuis contact@profenatalia.fr.
+// Prêt : si la case « Prévenir … par e-mail » est cochée (d'office selon le champ avis de l'élève) ; refus : selon ce réglage.
 // Formule Spark : pas de Storage, et 1 Mo au plus par document. Les photos sont donc réduites
 // dans le navigateur avant l'envoi (reduire()), et la grande image est rangée à part de la fiche.
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=d7a862c8';
+import { quandPret } from './espace.js?v=f91011d8';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
-  query, where, NOTIFICATION, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
-} from './firebase.js?v=5eca396f';
+  query, where, NOTIFICATION, prevenirEleve, avisEleve, caseAvis, sansEmail, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
+} from './firebase.js?v=4745eef7';
 
 const sec = document.getElementById('biblio');
 const NIVEAUX = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -208,7 +211,7 @@ async function charger(debut = false){
     demandes = d.map(x => ({...x, date: enDate(x.date) || new Date()})).sort((a, b) => a.date - b.date);
     prets = p.map(x => ({...x, debut: enDate(x.debut) || new Date(), retour: enDate(x.retour), rendu: enDate(x.rendu)}));
     if(e){
-      eleves = e.map(x => ({email: x.id, nom: x.nom, actif: x.actif})).sort((a, b) => a.nom.localeCompare(b.nom));
+      eleves = e.map(x => ({email: x.id, nom: x.nom, actif: x.actif, avis: x.avis})).sort((a, b) => a.nom.localeCompare(b.nom));
       $('#f-eleve').innerHTML = `<option value="">${T('Tous les élèves', 'Todos los estudiantes')}</option>`
         + eleves.map(x => `<option value="${esc(x.email)}">${esc(x.nom)}</option>`).join('');
       // Arrivée depuis la page Administration (lien « Livres ») : l'élève choisi est dans le stockage de session
@@ -441,6 +444,7 @@ function fenetres(){
     <label>${T('Retour prévu le', 'Devolución prevista el')}<input type="date" name="retour" required></label>
     <div class="raccourcis" role="group" aria-label="${T('Durée du prêt', 'Duración del préstamo')}"><button type="button" data-sem="2">${T('2 semaines', '2 semanas')}</button><button type="button" data-sem="3">${T('3 semaines', '3 semanas')}</button><button type="button" data-sem="4">${T('1 mois', '1 mes')}</button></div>
     <label><span>${T('Note', 'Nota')} <small>${T('facultatif (état du livre…), visible par l\'élève', 'opcional (estado del libro…), visible para el estudiante')}</small></span><textarea name="note" maxlength="300"></textarea></label>
+    <label class="case case-mail" id="pret-avis-lib" hidden><input type="checkbox" name="avis"><span id="pret-avis-txt"></span></label>
     <p class="acces-msg" aria-live="polite"></p>
     <div class="boutons"><button class="btn b" type="submit">${T('Prêter', 'Prestar')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
   </form>
@@ -582,6 +586,7 @@ async function ouvrirLivre(l){
 function formulairePret(){
   const fen = document.getElementById('fen-pret'), f = fen.querySelector('form'), msg = f.querySelector('.acces-msg');
   fen.querySelectorAll('[data-sem]').forEach(b => b.addEventListener('click', () => { f.retour.value = iso(dans(7 * b.dataset.sem)); }));
+  f.eleve.addEventListener('change', () => caseAvisPret(f));
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const email = f.eleve.value, retour = f.retour.value ? new Date(f.retour.value + 'T00:00') : null;
@@ -590,14 +595,20 @@ function formulairePret(){
     const el = eleves.find(x => x.email === email), l = enCours, btn = f.querySelector('[type=submit]');
     btn.disabled = true; dire(msg, T('Enregistrement…', 'Guardando…'), true);
     try {
-      await addDoc(collection(db, 'prets'), {livre: l.id, titre: l.titre, eleve: email, nom: el ? el.nom : email,
+      const pret = await addDoc(collection(db, 'prets'), {livre: l.id, titre: l.titre, eleve: email, nom: el ? el.nom : email,
         debut: serverTimestamp(), retour, rendu: null, note: f.note.value.trim()});
       // La demande de cet élève pour ce livre, s'il y en avait une, est satisfaite : on l'efface
       const dem = demandes.find(x => x.livre === l.id && x.eleve === email);
       if(dem) await deleteDoc(doc(db, 'demandes', dem.id));
       fen.close();
-      dire(ouvert === 'demandes' ? $('#msg-demandes') : $('#msg-livres'), T(`« ${l.titre} » est prêté à ${el ? el.nom : email} jusqu'au ${jour(retour)}.`, `«${l.titre}» se prestó a ${el ? el.nom : email} hasta el ${jour(retour)}.`), true);
+      const zone = ouvert === 'demandes' ? $('#msg-demandes') : $('#msg-livres'), nom = el ? el.nom : email;
+      const texte = T(`« ${l.titre} » est prêté à ${nom} jusqu'au ${jour(retour)}.`, `«${l.titre}» se prestó a ${nom} hasta el ${jour(retour)}.`);
+      dire(zone, texte + T(' Envoi de l\'e-mail…', ' Enviando el correo…'), true);
       await charger();
+      // E-mail à l'élève, une fois la page à jour, si la case est cochée
+      if(!f.avis.checked){ dire(zone, texte + sansEmail(nom, el && el.avis), true); btn.disabled = false; return; }
+      const parti = await prevenirEleve({pret: pret.id});
+      dire(zone, texte + avisEleve(parti, nom), parti);
     } catch(err){ dire(msg, erreur(err)); }
     btn.disabled = false;
   });
@@ -654,8 +665,16 @@ function ouvrirPret(l, pour = ''){
   f.eleve.innerHTML = `<option value="">${T('Choisir dans la liste…', 'Elige de la lista…')}</option>`
     + eleves.filter(x => x.actif && !deja.includes(x.email)).map(x => `<option value="${esc(x.email)}">${esc(x.nom)}</option>`).join('');
   if(pour) f.eleve.value = pour;  // depuis une demande : l'élève est déjà choisi
+  caseAvisPret(f);
   document.getElementById('pret-livre').innerHTML = `${couv1(l)}<div><b class="titre-pret">${esc(l.titre)}</b>${l.auteur ? `<span class="muted">${esc(l.auteur)}</span>` : ''}</div>`;
   fen.showModal();
+}
+
+// Case « Prévenir … par e-mail » : montrée une fois l'élève choisi, cochée d'office selon son réglage (champ avis)
+function caseAvisPret(f){
+  const el = eleves.find(x => x.email === f.eleve.value);
+  document.getElementById('pret-avis-lib').hidden = !el;
+  if(el) caseAvis(f.avis, document.getElementById('pret-avis-txt'), el.nom, el.avis);
 }
 
 // --- Boutons des tableaux et de la fiche ---
@@ -702,12 +721,22 @@ async function actions(e){
         await charger(); break;
       case 'modif-pret': ouvrirModifPret(p); break;
       case 'preter-demande': ouvrirPret(l, dem.eleve); break;
-      case 'refuser':  // la demande disparaît ; l'élève voit de nouveau le bouton « Demander »
-        if(!confirm(T(`Effacer la demande de ${dem.nom || dem.eleve} pour « ${dem.titre} » ?`, `¿Borrar la solicitud de ${dem.nom || dem.eleve} para «${dem.titre}»?`))) break;
+      case 'refuser': {  // la demande disparaît ; l'élève voit de nouveau le bouton « Demander »
+        // Refus d'une vraie demande : l'élève est prévenu par e-mail. « Effacer » (le livre est déjà chez lui) : rien.
+        // Pas de fenêtre ici : l'e-mail suit le réglage de l'élève (Administration, menu « Compte ▾ »)
+        const nom = dem.nom || dem.eleve, refus = !(l && enCoursDe(l).some(p => p.eleve === dem.eleve));
+        const avis = (eleves.find(x => x.email === dem.eleve) || {}).avis, mail = refus && avis !== false;
+        if(!confirm(refus ? T(`Refuser la demande de ${nom} pour « ${dem.titre} » ?${mail ? ' Un e-mail sera envoyé.' : ` Pas d'e-mail : ils sont coupés pour ${nom}.`}`, `¿Rechazar la solicitud de ${nom} para «${dem.titre}»?${mail ? ' Se enviará un correo.' : ` Sin correo: están desactivados para ${nom}.`}`)
+          : T(`Effacer la demande de ${nom} pour « ${dem.titre} » ?`, `¿Borrar la solicitud de ${nom} para «${dem.titre}»?`))) break;
         b.disabled = true;
+        // Le script relit la demande : il faut l'appeler avant de l'effacer. Elle est effacée même si l'e-mail ne part pas.
+        let parti = true;
+        if(mail){ dire(msg, T('Envoi de l\'e-mail…', 'Enviando el correo…'), true); parti = await prevenirEleve({demande: dem.id, action: 'refuse'}); }
         await deleteDoc(doc(db, 'demandes', dem.id));
-        dire(msg, T(`La demande de ${dem.nom || dem.eleve} pour « ${dem.titre} » est effacée.`, `La solicitud de ${dem.nom || dem.eleve} para «${dem.titre}» fue borrada.`), true);
+        dire(msg, (refus ? T(`La demande de ${nom} pour « ${dem.titre} » est refusée.`, `La solicitud de ${nom} para «${dem.titre}» fue rechazada.`)
+          : T(`La demande de ${nom} pour « ${dem.titre} » est effacée.`, `La solicitud de ${nom} para «${dem.titre}» fue borrada.`)) + (mail ? avisEleve(parti, nom) : refus ? sansEmail(nom, avis) : ''), parti);
         await charger(); break;
+      }
     }
   } catch(err){ dire(msg, erreur(err)); b.disabled = false; }
 }

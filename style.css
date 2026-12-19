@@ -615,8 +615,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .acces-card{display:flex;flex-direction:column;gap:14px;max-width:560px;padding:32px}
 .acces-card .eyebrow{margin-bottom:0}
 .acces-card .btn{align-self:flex-start}
-.login label,.ajout label,.filtre,.fenetre label:not(.btn),.form-contact label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
-.login input,.ajout input,.ajout select,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea,.form-contact input,.form-contact select,.form-contact textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
+.login label,.filtre,.fenetre label:not(.btn),.form-contact label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--navy)}
+.login input,.filtre select,.biblio-filtres input[type=search],.biblio-filtres select,.fenetre input:not([type=checkbox]),.fenetre select,.fenetre textarea,.form-contact input,.form-contact select,.form-contact textarea{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 .lien{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;color:var(--blue);text-decoration:underline;cursor:pointer}
 .lien.rouge{color:var(--red)}
 /* Lien « pour aller plus loin » en fin de section ou de page (Tout savoir sur les cours →, ← Tous les exercices…) */
@@ -639,7 +639,8 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .liste > .tab-wrap,.resultats > .tab-wrap,.liste-eleves > .tab-wrap,#liste-livres > .tab-wrap{margin-top:24px}
 .stats + .tab-wrap{margin-top:0!important}
 /* Message sous un tableau (« Tarif de … enregistré ») : détaché du tableau */
-.tab-wrap + .acces-msg,.liste-sans-compte > .card + .acces-msg{margin-top:16px}
+/* (et sous la barre des onglets de l'agenda de la prof : « Cours de … annulé ») */
+.tab-wrap + .acces-msg,.liste-sans-compte > .card + .acces-msg,.barre-onglets + .acces-msg{margin-top:16px}
 .tab{width:100%;border-collapse:collapse;font-size:16px}
 .tab th,.tab td{text-align:left;padding:18px 22px;border-bottom:2px solid var(--surface);vertical-align:middle}
 .tab th{padding-block:14px;font:700 15px/1.3 var(--sans);color:#fff;background:var(--navy);border-bottom:0}
@@ -679,6 +680,9 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .tab-eleves .nom-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .tab-eleves .nom-ligne .note-score{font-size:13px;padding:1px 10px}
 .tab-eleves .ajoute{display:block;margin-top:2px;font-size:14px;color:var(--grey)}
+/* « E-mails coupés » sous le nom : la prof a coupé les e-mails automatiques de cet élève (menu « Compte ▾ ») */
+.tab-eleves .sans-avis{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;font-weight:700;color:var(--grey)}
+.tab-eleves .sans-avis svg{width:16px;height:16px;flex:none}
 .tab-eleves tr.suspendu .nom{color:var(--grey)}
 .tab-eleves .exos-cell{min-width:170px}
 .tab-eleves .exos-cell .mini-barre{width:100%;max-width:170px}
@@ -737,9 +741,12 @@ html.js main:has([data-exo],#board,#grid,#col-es):not(.ouvert) > section:not(.ph
 .card.vide{margin-top:24px;gap:14px;align-items:flex-start;display:flex;flex-direction:column}
 .card.vide .btn{margin-top:4px}
 /* Administration */
-.ajout{display:flex;flex-direction:column;gap:12px;margin:24px 0 0;padding:28px}
-.ajout .champs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end;margin-top:6px}
-.ajout .btn{margin-top:0;min-height:50px}
+/* Haut de la partie Élèves de l'Administration : titre et compteur à gauche, « + Ajouter un élève » à droite */
+#admin .res-tete .btn{white-space:nowrap}
+#msg-ajout{margin-top:16px}
+/* Fenêtre « Ajouter un élève » : prix du tarif personnel sous son choix, en retrait */
+.bloc-tarif{display:flex;flex-direction:column;gap:12px;margin:2px 0 0 30px}
+@media(max-width:600px){.bloc-tarif{margin-left:0}}
 .res-tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
 .filtre{flex-direction:row;align-items:center;gap:12px}
 .filtre select{min-width:min(100%,280px)}
@@ -979,7 +986,7 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 .reglages select{min-height:50px;padding:0 14px;font:17px var(--sans);border:2px solid var(--sand);border-radius:8px;background:#fff;color:var(--ink)}
 /* Menus déroulants : flèche dessinée par le site, écartée du bord (la flèche du navigateur collait à la bordure).
    Après les règles ci-dessus, dont le « background:#fff » effacerait l'image. */
-.ajout select,.filtre select,.biblio-filtres select,.fenetre select,.reglages select{appearance:none;padding-right:42px;background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:right 22px center,right 16px center;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
+.filtre select,.biblio-filtres select,.fenetre select,.reglages select{appearance:none;padding-right:42px;background-image:linear-gradient(45deg,transparent 50%,var(--navy) 50%),linear-gradient(135deg,var(--navy) 50%,transparent 50%);background-position:right 22px center,right 16px center;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
 .conflit{font-size:14px;color:var(--red);font-weight:700}
 
 /* Agenda de la prof : un bloc par cours, demande ou indisponibilité */
@@ -1067,6 +1074,8 @@ dialog.fenetre::backdrop{background:rgba(34,48,74,.55)}
 #f-cours .si-nouveau,#f-cours .si-sans-compte,#f-cours .si-serie,#f-cours.sans-compte .si-compte,#f-cours.modif .si-ajout{display:none}
 #f-cours.nouveau:not(.indispo) .si-nouveau,#f-cours.sans-compte:not(.indispo) .si-sans-compte,#f-cours.serie:not(.indispo,.modif) .si-serie{display:flex}
 .fenetre label.case > span small{display:block;margin-top:2px;font-size:14px}
+/* Case « Prévenir … par e-mail » d'une fenêtre (agenda, bibliothèque, ajout d'un élève) : séparée de ce qui précède par un trait */
+.fenetre .case-mail{padding-top:12px;border-top:1px solid var(--surface)}
 /* Aperçu d'une série : une pastille par date, cochée ou non ; en rouge, une date qui pose problème (raison dessous) */
 .apercu-serie{padding:14px 16px;border-radius:8px;background:var(--surface);flex-direction:column;gap:10px}
 .apercu-serie .titre-serie{font:700 17px var(--serif);color:var(--navy)}

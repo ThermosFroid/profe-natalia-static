@@ -49,11 +49,13 @@ service cloud.firestore {
       allow get: if admin() || (connecte() && email() == mail);
       allow list, delete: if admin();
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute', 'tarif', 'format', 'ouverts'])
+        && request.resource.data.keys().hasOnly(['nom', 'actif', 'langue', 'ajoute', 'tarif', 'format', 'ouverts', 'avis'])
         && request.resource.data.nom is string && request.resource.data.nom.size() <= 100
         && request.resource.data.actif is bool
         && (!('tarif' in request.resource.data) || tarifValide(request.resource.data.tarif))
         && formatValide(request.resource.data)
+        // avis : false si la prof ne veut pas d'e-mails automatiques pour cet élève (absent : les e-mails partent)
+        && (!('avis' in request.resource.data) || request.resource.data.avis is bool)
         && (!('ouverts' in request.resource.data)
             || (request.resource.data.ouverts is map && request.resource.data.ouverts.size() <= 500))
         && mail == mail.lower();

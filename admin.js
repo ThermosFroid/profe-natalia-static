@@ -1,7 +1,7 @@
 // Page Administration : ajouter ou retirer des élèves, et voir leurs résultats.
 // Réservée aux comptes inscrits dans la collection « admins » de Firestore (identifiant du compte, voir _outils/LISEZMOI.md).
 //
-// Ajouter une élève : on l'inscrit dans « eleves », on lui crée un compte (avec un mot de passe aléatoire,
+// Ajouter un élève (fenêtre « + Ajouter un élève ») : on l'inscrit dans « eleves », on lui crée un compte (avec un mot de passe aléatoire,
 // grâce à une seconde connexion Firebase pour ne pas déconnecter l'administratrice), puis Firebase lui envoie
 // l'e-mail « choisir mon mot de passe ». L'élève ne reçoit donc jamais de mot de passe par quelqu'un d'autre.
 //
@@ -12,20 +12,22 @@
 // et aux cours ajoutés pour lui (page Mes cours et agenda) ; les cours déjà prévus gardent leur prix. Il peut être plus cher
 // que le tarif normal (élève venu d'une plateforme) : un avertissement le signale, et l'élève ne demande alors qu'à ce prix.
 // Format habituel (champ format : 'visio', 'pres' ou 'tous', absent = 'tous') : il préchoisit le format des formulaires.
+// E-mails automatiques (champ avis : false = coupés, absent = envoyés) : réglés dans « Ajouter un élève » et le menu « Compte ▾ » ;
+// ils cochent ou décochent d'office la case « Prévenir … par e-mail » des pages Mes cours et agenda et Bibliothèque.
 // Personnes sans compte (collection contacts, cours réservés hors du site et ajoutés dans l'agenda) : leur format et leur
 // tarif se changent comme ceux d'un élève ; « Créer son compte » l'ajoute à la liste des élèves et lui passe ses cours.
-import { quandPret } from './espace.js?v=d7a862c8';
+import { quandPret } from './espace.js?v=f91011d8';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
-} from './firebase.js?v=5eca396f';
+} from './firebase.js?v=4745eef7';
 import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
 const second = getAuth(initializeApp(config, 'creation'));
-let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif, format}]
+let eleves = [];       // [{email, nom, actif, ajoute, langue, tarif, format, avis}]
 let contacts = [];     // personnes sans compte : [{id, nom, format, tarif}]
 let coursSC = [];      // leurs cours (élève vide, contact : l'identifiant de la personne)
 let choisie = '';      // e-mail de l'élève dont on regarde les résultats ('' : tout le monde)
@@ -37,7 +39,7 @@ const nbOuverts = e => Object.keys(e.ouverts || {}).filter(k => CLES.has(k)).len
 // Tableau des élèves : colonnes triables (voir trier() dans firebase.js), par nom au départ.
 // Format et tarif : trié par le prix d'une heure en visio (tarif personnel en cours, sinon normal).
 const COL_ELEVES = {
-  nom: {nom: T('Élève', 'Alumno'), val: e => e.nom, ordre: ORDRE.texte},
+  nom: {nom: T('Élève', 'Estudiante'), val: e => e.nom, ordre: ORDRE.texte},
   ajoute: {nom: T('Ajouté le', 'Agregado el'), val: e => e.ajoute && e.ajoute.toDate ? e.ajoute.toDate() : null, ordre: ORDRE.date},
   tarif: {nom: T('Format et tarif', 'Modalidad y tarifa'), val: e => tarifEnCours(e.tarif) ? e.tarif[60] : TARIF[60],
     ordre: [T('le moins cher d\'abord', 'la más barata primero'), T('le plus cher d\'abord', 'la más cara primero')]},
@@ -73,22 +75,12 @@ quandPret(s => {
 function monter(){
   sec.hidden = secR.hidden = false;
   sec.querySelector('.wrap').innerHTML = `
-    <div class="eyebrow">Alumnos</div>
-    <h2>${T('Élèves', 'Alumnos')}</h2>
-    <p class="muted compte" style="margin-top:8px"></p>
-    <form class="card ajout">
-      <h3>${T('Ajouter un élève', 'Agregar un estudiante')}</h3>
-      <p class="muted">${T('Un e-mail part tout de suite pour choisir le mot de passe.', 'Se envía enseguida un correo para elegir la contraseña.')}</p>
-      <div class="champs">
-        <label>${T('Nom', 'Nombre')}<input name="nom" required autocomplete="off"></label>
-        <label>${T('Adresse e-mail', 'Correo electrónico')}<input name="email" type="email" required autocomplete="off"></label>
-        <label>${T('Langue de l\'e-mail', 'Idioma del correo')}<select name="langue">
-          <option value="fr"${ES ? '' : ' selected'}>Français</option><option value="es"${ES ? ' selected' : ''}>Español</option></select></label>
-        <label>${T('Format des cours', 'Modalidad de las clases')}<select name="format">${optionsFormat('tous')}</select></label>
-        <button class="btn b" type="submit">${T('Ajouter', 'Agregar')}</button>
-      </div>
-      <p class="acces-msg" aria-live="polite"></p>
-    </form>
+    <div class="res-tete">
+      <div><div class="eyebrow">Estudiantes</div><h2>${T('Élèves', 'Estudiantes')}</h2>
+        <p class="muted compte" style="margin-top:8px"></p></div>
+      <button class="btn b" type="button" id="ajouter-eleve">${T('+ Ajouter un élève', '+ Agregar un estudiante')}</button>
+    </div>
+    <p class="acces-msg" id="msg-ajout" aria-live="polite"></p>
     <div class="liste-eleves"></div>
     <div class="partie-sans-compte">
       <h2>${T('Personnes sans compte', 'Personas sin cuenta')}</h2>
@@ -102,9 +94,10 @@ function monter(){
       <label class="filtre">${T('Voir', 'Ver')}<select></select></label>
     </div>
     <div class="resultats"></div>`;
-  sec.querySelector('.ajout').addEventListener('submit', ajouter);
+  document.getElementById('ajouter-eleve').addEventListener('click', ouvrirAjout);
   ecouterTri(sec.querySelector('.liste-eleves'), triEleves, afficherEleves);
   monterTarif();
+  monterAjout();
   monterCompte();
   secR.querySelector('.filtre select').addEventListener('change', e => { choisie = e.target.value; resultats(); });
 }
@@ -138,7 +131,7 @@ function afficherEleves(){
       ${enTete(t, c, ['nom', 'ajoute'])}${enTete(t, c, 'tarif')}${enTete(t, c, 'exos')}<th>${T('Suivi', 'Seguimiento')}</th><th>${T('Compte', 'Cuenta')}</th>
     </tr></thead><tbody>${trier(eleves, t, c).map((e, i) => `<tr data-email="${esc(e.email)}"${e.actif ? '' : ' class="suspendu"'}>
       <td class="td-eleve"><span class="nom-ligne"><b class="nom">${esc(e.nom)}</b>${e.actif ? `<span class="note-score oui">${T('Actif', 'Activo')}</span>` : `<span class="note-score gris">${T('Suspendu', 'Suspendido')}</span>`}</span>
-        <span class="page">${esc(e.email)}</span>${e.ajoute ? `<span class="ajoute">${T('Ajouté le', 'Agregado el')} ${jour(e.ajoute)}</span>` : ''}</td>
+        <span class="page">${esc(e.email)}</span>${e.ajoute ? `<span class="ajoute">${T('Ajouté le', 'Agregado el')} ${jour(e.ajoute)}</span>` : ''}${e.avis === false ? `<span class="sans-avis">${ICONE_SANS_AVIS}${T('E-mails coupés', 'Correos desactivados')}</span>` : ''}</td>
       <td class="tarif-cell">${celluleTarif(e)}<button class="lien" data-a="tarif">${T('Changer', 'Cambiar')}</button></td>
       <td class="exos-cell">${celluleExos(e)}<a class="btn b petit" href="gestion-exercices.html" data-gerer>${T('Gérer les exercices', 'Gestionar los ejercicios')}</a></td>
       <td class="suivi"><div class="actions"><button class="btn b petit" data-a="voir">${T('Résultats', 'Resultados')}</button>
@@ -147,6 +140,7 @@ function afficherEleves(){
         <div class="menu-compte" id="compte-${i}" popover>
           <button type="button" data-a="renommer">${T('Renommer', 'Cambiar nombre')}</button>
           <button type="button" data-a="actif">${e.actif ? T('Suspendre l\'accès', 'Suspender el acceso') : T('Réactiver l\'accès', 'Reactivar el acceso')}</button>
+          <button type="button" data-a="avis">${e.avis === false ? T('Envoyer de nouveau les e-mails', 'Volver a enviar los correos') : T('Ne plus envoyer d\'e-mails', 'No enviar más correos')}</button>
           <button type="button" data-a="inviter">${T('Renvoyer l\'e-mail du mot de passe', 'Reenviar el correo de la contraseña')}</button>
           <button type="button" class="rouge" data-a="suppr">${T('Supprimer de la liste', 'Eliminar de la lista')}</button>
         </div></td></tr>`).join('')}</tbody></table></div>
@@ -215,34 +209,120 @@ async function inviter(email, langue){
   return nouveau;
 }
 
-async function ajouter(e){
-  e.preventDefault();
-  const f = e.target, msg = f.querySelector('.acces-msg'), btn = f.querySelector('button');
-  const email = f.email.value.trim().toLowerCase(), nom = f.nom.value.trim(), langue = f.langue.value, format = f.format.value;
+// --- Ajouter un élève : fenêtre ouverte par « + Ajouter un élève » ---
+// Nom, e-mail, langue des e-mails, format habituel, tarif (normal ou personnel dès l'ajout) et e-mails automatiques
+// (avis : false si la prof n'en veut pas pour cet élève ; absent, ils partent). L'e-mail du mot de passe part dans tous les cas.
+function monterAjout(){
+  const normal = T(`${montant(TARIF[30])} les 30 min, ${montant(TARIF[45])} les 45 min, ${montant(TARIF[60])} l'heure en visio ; + ${montant(TARIF.dep)} en présentiel`,
+    `${montant(TARIF[30])} los 30 min, ${montant(TARIF[45])} los 45 min, ${montant(TARIF[60])} la hora en línea; + ${montant(TARIF.dep)} en persona`);
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="fenetre" id="f-ajout" aria-labelledby="n-titre">
+<form method="dialog" class="fen-corps">
+  <div class="fen-tete"><div><div class="eyebrow">Nuevo estudiante</div><h2 id="n-titre">${T('Ajouter un élève', 'Agregar un estudiante')}</h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
+  <div class="champs">
+    <label class="large">${T('Nom', 'Nombre')} <small>${T('(prénom et nom : le prénom sert dans les e-mails)', '(nombre y apellido: el nombre se usa en los correos)')}</small><input id="n-nom" maxlength="100" autocomplete="off" required></label>
+    <label class="large">${T('Adresse e-mail', 'Correo electrónico')}<input type="email" id="n-email" autocomplete="off" required></label>
+    <label class="large">${T('Langue des e-mails', 'Idioma de los correos')} <small>${T('invitation et e-mails automatiques', 'invitación y correos automáticos')}</small><select id="n-langue">
+      <option value="fr">Français</option><option value="es">Español</option></select></label>
+    <label class="large">${T('Format des cours', 'Modalidad de las clases')} <small>${T('choisi d\'office dans ses demandes', 'preseleccionada en sus solicitudes')}</small><select id="n-format">${optionsFormat('tous')}</select></label>
+  </div>
+  <fieldset class="choix-radio" id="n-tarif"><legend>${T('Tarif', 'Tarifa')}</legend>
+    <label><input type="radio" name="n-prix" id="n-normal" checked><span>${T('Tarif normal', 'Tarifa normal')} <small>${normal}</small></span></label>
+    <label><input type="radio" name="n-prix" id="n-perso"><span>${T('Tarif personnel', 'Tarifa personal')} <small>${T('par exemple le prix déjà pratiqué sur une plateforme', 'por ejemplo el precio que ya se cobra en una plataforma')}</small></span></label>
+  </fieldset>
+  <div class="bloc-tarif" id="n-bloc" hidden>
+    ${grilleTarif('n')}
+    <p class="alerte-tarif" id="n-alerte" role="status"></p>
+    <p class="recap-pres" id="n-pres"></p>
+    ${champFin('n')}
+  </div>
+  <label class="case case-mail"><input type="checkbox" id="n-avis" checked><span>${T('Prévenir par e-mail quand je réponds à une demande, ajoute, déplace ou annule un cours, ou prête un livre', 'Avisar por correo cuando respondo a una solicitud, agrego, cambio o cancelo una clase, o presto un libro')}</span></label>
+  <p class="note">${T('Un e-mail part tout de suite pour choisir le mot de passe. Aucun exercice n\'est ouvert : ouvrez-les ensuite avec « Gérer les exercices ».', 'Se envía enseguida un correo para elegir la contraseña. No hay ningún ejercicio abierto: ábrelos después con «Gestionar los ejercicios».')}</p>
+  <p class="acces-msg" id="n-msg" aria-live="polite"></p>
+  <div class="boutons"><button class="btn y" type="button" id="n-ok">${T('Ajouter l\'élève', 'Agregar al estudiante')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
+</form>
+</dialog>`);
+  const f = document.getElementById('f-ajout');
+  f.querySelectorAll('[data-fermer]').forEach(b => b.addEventListener('click', () => f.close()));
+  document.getElementById('n-tarif').addEventListener('change', () => {
+    document.getElementById('n-bloc').hidden = !document.getElementById('n-perso').checked;
+    verifierTarif('n');
+  });
+  f.querySelector('.grille-tarif').addEventListener('input', () => verifierTarif('n'));
+  document.getElementById('n-nom').addEventListener('input', () => { if(!document.getElementById('n-bloc').hidden) verifierTarif('n'); });
+  document.getElementById('n-ok').addEventListener('click', ajouter);
+}
+
+function ouvrirAjout(){
+  document.getElementById('n-nom').value = '';
+  document.getElementById('n-email').value = '';
+  document.getElementById('n-langue').value = ES ? 'es' : 'fr';
+  document.getElementById('n-format').value = 'tous';
+  document.getElementById('n-normal').checked = true;
+  document.getElementById('n-bloc').hidden = true;
+  for(const cle of [30, 45, 60, 'dep']) document.getElementById('n-' + cle).value = String(TARIF[cle]);
+  document.getElementById('n-fin').value = '';
+  document.getElementById('n-fin').min = aujourdhui();
+  document.getElementById('n-avis').checked = true;
+  const msg = document.getElementById('n-msg'); msg.textContent = ''; msg.className = 'acces-msg';
+  document.getElementById('f-ajout').showModal();
+  document.getElementById('n-nom').focus();
+}
+
+async function ajouter(){
+  const msg = document.getElementById('n-msg'), btn = document.getElementById('n-ok');
+  const champEmail = document.getElementById('n-email');
+  const email = champEmail.value.trim().toLowerCase(), nom = document.getElementById('n-nom').value.trim();
+  const langue = document.getElementById('n-langue').value, format = document.getElementById('n-format').value;
+  if(!nom){ dire(msg, T('Indiquez le nom de l\'élève.', 'Indica el nombre del estudiante.')); return; }
+  if(!email || !champEmail.checkValidity()){ dire(msg, T('Indiquez une adresse e-mail valide.', 'Indica un correo electrónico válido.')); return; }
   if(eleves.some(x => x.email === email)){ dire(msg, T('Cette adresse est déjà dans la liste.', 'Este correo ya está en la lista.')); return; }
+  const fiche = {nom, actif: true, langue, format, ajoute: serverTimestamp()};
+  if(!document.getElementById('n-avis').checked) fiche.avis = false;
+  if(document.getElementById('n-perso').checked){
+    const t = lireTarif('n'), fin = document.getElementById('n-fin').value;
+    if(!t){ dire(msg, T('Chaque prix doit être un montant de 0 à 100 €.', 'Cada precio debe ser un monto de 0 a 100 €.')); return; }
+    if(fin && fin < aujourdhui()){ dire(msg, T('La date de fin est déjà passée.', 'La fecha de fin ya pasó.')); return; }
+    // Les mêmes prix que le tarif normal, sans date de fin : pas besoin de tarif personnel
+    if(!([30, 45, 60, 'dep'].every(c => t[c] === TARIF[c]) && !fin)) fiche.tarif = {...t, fin, depuis: serverTimestamp()};
+  }
   btn.disabled = true; dire(msg, T('Ajout en cours…', 'Agregando…'), true);
   try {
-    await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, format, ajoute: serverTimestamp()});
+    await setDoc(doc(db, 'eleves', email), fiche);
     const nouveau = await inviter(email, langue);
-    if(nouveau) dire(msg, T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`), true);
+    document.getElementById('f-ajout').close();
+    await chargerEleves();
+    const sansAvis = fiche.avis === false ? T(' Pas d\'e-mails automatiques pour cet élève (menu « Compte ▾ » pour les rétablir).', ' Sin correos automáticos para este estudiante (menú «Cuenta ▾» para activarlos).') : '';
+    if(nouveau) dire(document.getElementById('msg-ajout'), T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`) + sansAvis, true);
     // Un compte de connexion existait déjà pour cette adresse : normal pour un ancien élève, suspect sinon
     // (n'importe qui peut créer un compte à l'avance avec l'adresse d'un futur élève, voir firestore.rules).
-    else dire(msg, T(`${nom} est ajouté, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
-      `${nom} fue agregado, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`));
-    f.reset(); f.langue.value = ES ? 'es' : 'fr'; f.format.value = 'tous';
+    else dire(document.getElementById('msg-ajout'), T(`${nom} est dans la liste, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
+      `${nom} ya está en la lista, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`) + sansAvis);
   } catch(err){ dire(msg, erreur(err)); }
-  btn.disabled = false;
-  chargerEleves();
+  finally { btn.disabled = false; }
 }
+
+// Petite enveloppe barrée devant « E-mails coupés », sous le nom d'un élève
+const ICONE_SANS_AVIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3z M3 6l9 7 9-7 M4 20 20 4"/></svg>';
 
 async function action(a, email){
   const e = eleves.find(x => x.email === email);
+  const m = document.getElementById('msg-ajout'); m.textContent = ''; m.className = 'acces-msg';   // le message d'un ajout s'efface
   const msg = () => sec.querySelector('.liste-eleves > .acces-msg');
   try {
     if(a === 'voir'){ choisie = email; secR.querySelector('.filtre select').value = email; resultats(); secR.scrollIntoView(); return; }
     if(a === 'renommer'){ renommer(e); return; }
     if(a === 'tarif'){ ouvrirTarif(e); return; }
     if(a === 'actif'){ await updateDoc(doc(db, 'eleves', email), {actif: !e.actif}); }
+    if(a === 'avis'){
+      const coupe = e.avis !== false;
+      await updateDoc(doc(db, 'eleves', email), {avis: coupe ? false : deleteField()});
+      await chargerEleves();
+      dire(msg(), coupe
+        ? T(`Plus d'e-mails automatiques pour ${e.nom} : pensez à prévenir ${e.nom} vous-même, ou cochez « Prévenir … par e-mail » pour une fois.`, `No más correos automáticos para ${e.nom}: recuerda avisarle tú, o marca «Avisar a … por correo» para una vez.`)
+        : T(`${e.nom} reçoit de nouveau les e-mails automatiques.`, `${e.nom} vuelve a recibir los correos automáticos.`), true);
+      return;
+    }
     if(a === 'inviter'){
       await inviter(email, e.langue || 'fr');
       dire(msg(), T(`E-mail renvoyé à ${email}.`, `Correo reenviado a ${email}.`), true);
@@ -299,41 +379,48 @@ function celluleTarif(e){
     + `${t.fin ? `<span class="detail">${T('jusqu\'au', 'hasta el')} ${finCourte(t.fin)}</span>` : (t.depuis ? `<span class="detail">${T('depuis le', 'desde el')} ${jour(t.depuis)}</span>` : '')}`;
 }
 
-function monterTarif(){
-  const champ = (cle, lib, normal) => `<label>${lib}<span class="champ-euros"><input type="number" id="t-${cle}" min="0" max="100" step="0.01" inputmode="decimal" required></span>
+// Les quatre prix d'un tarif personnel (préfixe des champs : t, fenêtre « Tarif et format » ; n, fenêtre « Ajouter un élève »)
+function grilleTarif(p){
+  const champ = (cle, lib, normal) => `<label>${lib}<span class="champ-euros"><input type="number" id="${p}-${cle}" min="0" max="100" step="0.01" inputmode="decimal" required></span>
       <small class="tarif-normal">${normal}</small></label>`;
+  return `<div class="grille-tarif">
+    ${champ(30, '30 min', T(`normal : ${montant(TARIF[30])}`, `normal: ${montant(TARIF[30])}`))}
+    ${champ(45, '45 min', T(`normal : ${montant(TARIF[45])}`, `normal: ${montant(TARIF[45])}`))}
+    ${champ(60, T('1 heure', '1 hora'), T(`normal : ${montant(TARIF[60])}`, `normal: ${montant(TARIF[60])}`))}
+    ${champ('dep', T('Déplacement', 'Desplazamiento'), T(`en présentiel, normal : ${montant(TARIF.dep)}`, `en persona, normal: ${montant(TARIF.dep)}`))}
+  </div>`;
+}
+const champFin = p => `<label><span>${T('Jusqu\'au', 'Hasta el')} <small>${T('facultatif : sans date, le tarif dure jusqu\'à ce que vous le changiez', 'opcional: sin fecha, la tarifa dura hasta que la cambies')}</small></span><input type="date" id="${p}-fin"></label>`;
+
+function monterTarif(){
   document.body.insertAdjacentHTML('beforeend', `
 <dialog class="fenetre" id="f-tarif" aria-labelledby="t-titre">
 <form method="dialog" class="fen-corps">
   <div class="fen-tete"><div><div class="eyebrow">Tarifa y modalidad</div><h2 id="t-titre"></h2></div><button class="fermer" type="button" data-fermer aria-label="${T('Fermer', 'Cerrar')}">×</button></div>
   <label class="format-sel">${T('Format des cours', 'Modalidad de las clases')}<select id="t-format">${optionsFormat('tous')}</select><small id="t-format-aide"></small></label>
   <p id="t-texte"></p>
-  <div class="grille-tarif">
-    ${champ(30, '30 min', T(`normal : ${montant(TARIF[30])}`, `normal: ${montant(TARIF[30])}`))}
-    ${champ(45, '45 min', T(`normal : ${montant(TARIF[45])}`, `normal: ${montant(TARIF[45])}`))}
-    ${champ(60, T('1 heure', '1 hora'), T(`normal : ${montant(TARIF[60])}`, `normal: ${montant(TARIF[60])}`))}
-    ${champ('dep', T('Déplacement', 'Desplazamiento'), T(`en présentiel, normal : ${montant(TARIF.dep)}`, `en persona, normal: ${montant(TARIF.dep)}`))}
-  </div>
+  ${grilleTarif('t')}
   <p class="alerte-tarif" id="t-alerte" role="status"></p>
   <p class="recap-pres" id="t-pres"></p>
-  <label><span>${T('Jusqu\'au', 'Hasta el')} <small>${T('facultatif : sans date, le tarif dure jusqu\'à ce que vous le changiez', 'opcional: sin fecha, la tarifa dura hasta que la cambies')}</small></span><input type="date" id="t-fin"></label>
+  ${champFin('t')}
   <p class="note" id="t-vu"></p>
   <p class="acces-msg" id="t-msg" aria-live="polite"></p>
   <div class="boutons"><button class="btn y" type="button" id="t-ok">${T('Enregistrer', 'Guardar')}</button><button class="lien" type="button" id="t-normal">${T('Revenir au tarif normal', 'Volver a la tarifa normal')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
 </form>
 </dialog>`);
   document.querySelectorAll('#f-tarif [data-fermer]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-  document.querySelector('#f-tarif .grille-tarif').addEventListener('input', verifierTarif);
+  document.querySelector('#f-tarif .grille-tarif').addEventListener('input', () => verifierTarif());
   document.getElementById('t-ok').addEventListener('click', sauverTarif);
   document.getElementById('t-normal').addEventListener('click', tarifNormal);
 }
 
 // Les quatre montants saisis (virgule acceptée), de 0 à 100 €, ou null si l'un n'est pas un montant
-function lireTarif(){
+function lireTarif(p = 't'){
   const t = {};
   for(const cle of [30, 45, 60, 'dep']){
-    const v = Math.round(Number(String(document.getElementById('t-' + cle).value).replace(',', '.')) * 100) / 100;
-    if(document.getElementById('t-' + cle).value === '' || !Number.isFinite(v) || v < 0 || v > 100) return null;
+    const champ = document.getElementById(p + '-' + cle);
+    const v = Math.round(Number(String(champ.value).replace(',', '.')) * 100) / 100;
+    if(champ.value === '' || !Number.isFinite(v) || v < 0 || v > 100) return null;
     t[cle] = v;
   }
   return t;
@@ -341,18 +428,20 @@ function lireTarif(){
 
 // Avertit si une durée coûte plus cher qu'une durée plus longue, ou si un prix dépasse le tarif normal (accepté, mais à
 // vérifier), et montre les prix en présentiel
-function verifierTarif(){
-  const t = lireTarif(), alerte = document.getElementById('t-alerte'), pres = document.getElementById('t-pres');
+function verifierTarif(p = 't'){
+  const t = lireTarif(p), alerte = document.getElementById(p + '-alerte'), pres = document.getElementById(p + '-pres');
+  // L'élève ou la personne dont on règle le tarif ; dans « Ajouter un élève », le nom tapé
+  const de = p === 't' ? tarifDe : {type: 'eleve', nom: document.getElementById('n-nom').value.trim() || T('cet élève', 'este estudiante')};
   if(!t){ alerte.textContent = ''; pres.textContent = ''; return; }
   const trop = [[30, 45], [45, 60], [30, 60]].find(([a, b]) => t[a] > t[b]);
   const lib = {30: '30 min', 45: '45 min', 60: T('1 heure', '1 hora'), dep: T('Déplacement', 'Desplazamiento')};
   const dessus = [30, 45, 60, 'dep'].filter(c => t[c] > TARIF[c]).map(c => T(`${lib[c]} à ${montant(t[c])} (normal : ${montant(TARIF[c])})`, `${lib[c]} a ${montant(t[c])} (normal: ${montant(TARIF[c])})`));
-  const nom = tarifDe ? tarifDe.nom : '';
+  const nom = de ? de.nom : '';
   alerte.textContent = [
     trop ? T(`Le cours de ${trop[0]} min (${montant(t[trop[0]])}) coûte plus cher que le cours ${trop[1] === 60 ? 'd\'une heure' : `de ${trop[1]} min`} (${montant(t[trop[1]])}). Vérifiez avant d'enregistrer.`,
       `La clase de ${trop[0]} min (${montant(t[trop[0]])}) cuesta más que la clase de ${trop[1] === 60 ? 'una hora' : `${trop[1]} min`} (${montant(t[trop[1]])}). Verifica antes de guardar.`) : '',
     dessus.length ? T(`${dessus.join(', ')} : au-dessus du tarif normal, vérifiez que c'est convenu avec ${nom}.`, `${dessus.join(', ')}: por encima de la tarifa normal, verifica que lo acordaste con ${nom}.`)
-      + (tarifDe && tarifDe.type === 'eleve' ? T(` Tant que ce tarif court, ${nom} demandera ses cours à ce prix, pas au tarif normal.`, ` Mientras esta tarifa esté vigente, ${nom} pedirá sus clases a este precio, no a la tarifa normal.`) : '') : ''
+      + (de && de.type === 'eleve' ? T(` Tant que ce tarif court, ${nom} demandera ses cours à ce prix, pas au tarif normal.`, ` Mientras esta tarifa esté vigente, ${nom} pedirá sus clases a este precio, no a la tarifa normal.`) : '') : ''
   ].filter(Boolean).join(' ');
   pres.innerHTML = T(`En présentiel : <b>${montant(t[30] + t.dep)}</b> les 30 min, <b>${montant(t[45] + t.dep)}</b> les 45 min, <b>${montant(t[60] + t.dep)}</b> l'heure.`,
     `En persona: <b>${montant(t[30] + t.dep)}</b> los 30 min, <b>${montant(t[45] + t.dep)}</b> los 45 min, <b>${montant(t[60] + t.dep)}</b> la hora.`);
@@ -537,6 +626,7 @@ function monterCompte(){
     <label><input type="radio" name="k-prix" id="k-normal"><span id="k-normal-txt"></span></label>
   </fieldset>
   <p class="alerte-tarif" id="k-alerte" role="status"></p>
+  <label class="case case-mail"><input type="checkbox" id="k-avis" checked><span>${T('Prévenir par e-mail quand je réponds à une demande, ajoute, déplace ou annule un cours, ou prête un livre', 'Avisar por correo cuando respondo a una solicitud, agrego, cambio o cancelo una clase, o presto un libro')}</span></label>
   <p class="note" id="k-note"></p>
   <p class="acces-msg" id="k-msg" aria-live="polite"></p>
   <div class="boutons"><button class="btn y" type="button" id="k-ok">${T('Créer le compte', 'Crear la cuenta')}</button><button class="lien" type="button" data-fermer>${T('Annuler', 'Cancelar')}</button></div>
@@ -594,6 +684,7 @@ function ouvrirCompte(k){
     `${k.nom} recibe el correo para elegir su contraseña, como todo nuevo estudiante; ningún ejercicio está abierto. Su modalidad habitual (${fmt}) pasa también a su ficha. Modalidad y tarifa se cambian luego en la columna «Modalidad y tarifa» de los estudiantes.`);
   const msg = document.getElementById('k-msg'); msg.textContent = ''; msg.className = 'acces-msg';
   alerteCompte();
+  document.getElementById('k-avis').checked = true;
   document.getElementById('f-compte').showModal();
 }
 // Avertissement : le tarif gardé est au-dessus du tarif normal (accepté, mais à vérifier avec l'élève)
@@ -618,6 +709,7 @@ async function creerCompte(){
     // 1. Sa fiche d'élève (d'abord : les règles vérifient qu'elle existe avant de lui passer les cours)
     const {depuis, ...tarif} = k.tarif || {};
     await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, format: k.format || 'tous', ajoute: serverTimestamp(),
+      ...(document.getElementById('k-avis').checked ? {} : {avis: false}),
       ...(garder ? {tarif: {...tarif, depuis: depuis || serverTimestamp()}} : {})});
     // 2. Ses cours passent sur son compte : les cours faits gardent leur prix ; à venir, le tarif normal s'il est choisi
     const passer = [...(avecPasses ? passes : []), ...avenir];
@@ -635,8 +727,8 @@ async function creerCompte(){
     await Promise.all([chargerEleves(), chargerSansCompte()]);
     dire(sec.querySelector('.liste-eleves > .acces-msg'), nouveau
       ? T(`Compte de ${nom} créé : un e-mail part à ${email} pour choisir le mot de passe, et ses cours sont sur son compte.`, `Cuenta de ${nom} creada: se envía un correo a ${email} para elegir la contraseña, y sus clases están en su cuenta.`)
-      : T(`${nom} est ajouté et ses cours sont sur son compte, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
-        `${nom} fue agregado y sus clases están en su cuenta, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`), nouveau);
+      : T(`${nom} est dans la liste et ses cours sont sur son compte, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
+        `${nom} ya está en la lista y sus clases están en su cuenta, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`), nouveau);
   } catch(err){ dire(msg, erreur(err)); }
   finally { b.disabled = false; }
 }
@@ -665,7 +757,7 @@ function afficherResultats(r){
       <div class="card"><small>${T('Dernier exercice', 'Último ejercicio')}</small><strong class="petit">${date(r[0].date)}</strong></div>
     </div>` : '';
   zone.innerHTML = stats + `<div class="tab-wrap"><table class="tab"><thead><tr>
-      <th>${T('Date', 'Fecha')}</th>${choisie ? '' : `<th>${T('Élève', 'Alumno')}</th>`}<th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th>
+      <th>${T('Date', 'Fecha')}</th>${choisie ? '' : `<th>${T('Élève', 'Estudiante')}</th>`}<th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th>
     </tr></thead><tbody>${r.map(x => `<tr>
       <td class="date">${date(x.date)}</td>${choisie ? '' : `<td><b class="nom">${esc(nomDe(x.email))}</b></td>`}
       <td><b class="titre">${esc(x.titre)}</b><span class="page">${esc(nomPage(x.page))}</span></td>

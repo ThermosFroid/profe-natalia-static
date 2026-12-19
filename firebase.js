@@ -43,6 +43,38 @@ export const montant = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).repl
 // visible dans la page de l'administratrice.
 export const NOTIFICATION = 'https://script.google.com/macros/s/AKfycby34gB_AnoQaCwArRqtseiDasEiuS0KmTbxTdiQ-mxkrHI4djUVrzoilHsWOMBWxEPq/exec';
 
+// Prévient un élève par e-mail quand une administratrice agit sur ses cours ou ses livres (même script) :
+// corps = {cours: [id…], action, avant?}, {pret: id} ou {demande: id, action: 'refuse'}. Le script vérifie que le jeton
+// est celui d'une administratrice et écrit l'e-mail à partir de la base. Rend vrai si l'e-mail est parti
+// (ou l'était déjà), faux sinon : la page dit alors de prévenir l'élève.
+export async function prevenirEleve(corps){
+  if(!NOTIFICATION || !auth.currentUser) return false;
+  try {
+    const jeton = await auth.currentUser.getIdToken();
+    const r = await fetch(NOTIFICATION, {method: 'POST', body: JSON.stringify({...corps, jeton, eleve: true})});
+    const etat = (await r.json()).etat;
+    return etat === 'ok' || etat === 'deja';
+  } catch(err){ console.warn(err); return false; }
+}
+// Phrase ajoutée au message de la prof après un appel à prevenirEleve
+export const avisEleve = (parti, nom) => parti
+  ? T(` Un e-mail a prévenu ${nom}.`, ` Un correo le avisó a ${nom}.`)
+  : T(` L'e-mail n'est pas parti : pensez à prévenir ${nom}.`, ` El correo no se envió: recuerda avisarle a ${nom}.`);
+
+// E-mails automatiques d'un élève (champ avis de sa fiche : false = coupés par la prof dans l'Administration, absent = envoyés).
+// La case « Prévenir … par e-mail » d'une fenêtre (agenda, bibliothèque) est cochée d'office selon ce réglage ; la prof peut la
+// changer pour une fois. aide : petite précision sous la case (quand le réglage n'est pas coupé).
+export function caseAvis(input, span, nom, avis, aide = ''){
+  input.checked = avis !== false;
+  span.innerHTML = T(`Prévenir ${esc(nom)} par e-mail`, `Avisar a ${esc(nom)} por correo`)
+    + (avis === false ? `<small>${T(`e-mails coupés pour ${esc(nom)} : cochez pour cette fois`, `correos desactivados para ${esc(nom)}: marca para esta vez`)}</small>`
+      : aide ? `<small>${aide}</small>` : '');
+}
+// Phrase ajoutée au message de la prof quand la case n'est pas cochée
+export const sansEmail = (nom, avis) => avis === false
+  ? T(` Pas d'e-mail (e-mails coupés) : pensez à prévenir ${nom}.`, ` Sin correo (correos desactivados): recuerda avisarle a ${nom}.`)
+  : T(` Pas d'e-mail : pensez à prévenir ${nom}.`, ` Sin correo: recuerda avisarle a ${nom}.`);
+
 // Petit utilitaire : texte échappé pour l'insérer dans du HTML.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 

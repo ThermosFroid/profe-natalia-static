@@ -29,12 +29,16 @@
 //   indispos/{id}     date, de, a, pourquoi : indisponibilités ponctuelles de la prof (lues par elle seule)
 // Notification : à chaque demande ou annulation d'un élève, la page appelle le script Google Apps Script (NOTIFICATION),
 // qui vérifie le jeton de connexion et le cours, puis écrit à contact@profenatalia.fr (voir _prive/apps-script/).
+// Dans l'autre sens, quand la prof confirme ou refuse une demande, ajoute, déplace ou annule un cours d'un élève avec compte,
+// la page appelle le même script (prevenirEleve, firebase.js), qui écrit à l'élève depuis contact@profenatalia.fr.
+// Seulement si la case « Prévenir … par e-mail » de la fenêtre est cochée (d'office selon le champ avis de l'élève, caseAvis) ;
+// Accepter / Refuser, sans fenêtre, suivent ce réglage.
 // Les heures sont toujours celles de Paris, même pour un élève connecté depuis un autre pays.
-import { quandPret } from './espace.js?v=d7a862c8';
+import { quandPret } from './espace.js?v=f91011d8';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, writeBatch,
-  Timestamp, NOTIFICATION, TARIF, montant
-} from './firebase.js?v=5eca396f';
+  Timestamp, NOTIFICATION, TARIF, montant, prevenirEleve, avisEleve, caseAvis, sansEmail
+} from './firebase.js?v=4745eef7';
 
 const sec = document.getElementById('mes-cours');
 const TRAJET = 30, PAS = 15;   // trajet par défaut (avant et après un cours en présentiel), pas des heures
@@ -250,8 +254,8 @@ async function chargerEleve(){
   } catch(err){ $('#prochains').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; return; }
   // Déplacement : celui de son tarif personnel, s'il en a un
   const dep = tarifCourt(monTarif, maintenant().date) ? monTarif.dep : TARIF.dep, depTxt = montant(dep);
-  $('#note-cal').textContent = T(`Un cours se demande au moins ${reglages.delai} heures à l'avance ; le calendrier montre les ${reglages.semaines} semaines à venir. Horaires à l'heure de France. En présentiel, autour de Lyon : ${dep ? `${depTxt} de déplacement en plus` : 'pas de frais de déplacement'}.`,
-    `Una clase se pide con al menos ${reglages.delai} horas de anticipación; el calendario muestra las próximas ${reglages.semaines} semanas. Horarios en hora de Francia. En persona, cerca de Lyon: ${dep ? `${depTxt} más por el desplazamiento` : 'sin gastos de desplazamiento'}.`);
+  $('#note-cal').textContent = T(`Un cours se demande au moins ${reglages.delai} heures à l'avance ; le calendrier montre les ${reglages.semaines} semaines à venir. Heure de Paris (France métropolitaine). En présentiel, autour de Lyon : ${dep ? `${depTxt} de déplacement en plus` : 'pas de frais de déplacement'}.`,
+    `Una clase se pide con al menos ${reglages.delai} horas de anticipación; el calendario muestra las próximas ${reglages.semaines} semanas. Hora de París (Francia metropolitana). En persona, cerca de Lyon: ${dep ? `${depTxt} más por el desplazamiento` : 'sin gastos de desplazamiento'}.`);
   afficherProchains();
   afficherChoix();
   afficherHistorique();
@@ -500,7 +504,7 @@ async function chargerAdmin(debut = false){
       debut ? lire('eleves') : null, debut ? lire('contacts') : null]);
     cours = c; indispos = i;
     notes = n.exists() ? {fermes: {}, ...n.data()} : {fermes: {}};
-    if(e) eleves = e.filter(x => x.actif).map(x => ({email: x.id, nom: x.nom || x.id, tarif: x.tarif || null, format: x.format || 'tous'}))
+    if(e) eleves = e.filter(x => x.actif).map(x => ({email: x.id, nom: x.nom || x.id, tarif: x.tarif || null, format: x.format || 'tous', avis: x.avis}))
       .sort((a, b) => a.nom.localeCompare(b.nom));
     if(k) contacts = k.map(x => ({id: x.id, nom: x.nom || '', tarif: x.tarif || null, format: x.format || 'tous'})).sort((a, b) => a.nom.localeCompare(b.nom));
     if(e || k) remplirEleves();
@@ -631,11 +635,24 @@ async function repondre(c, statut){
     if(statut !== 'confirme') lot.delete(doc(db, 'creneaux', c.id));
     await lot.commit();
     c.statut = statut;
-    dire($('#msg-admin'), statut === 'confirme'
+    const texte = statut === 'confirme'
       ? T(`Cours confirmé pour ${c.nom}. Il apparaît maintenant dans ses cours.`, `Clase confirmada para ${c.nom}. Ya aparece en sus clases.`)
-      : T(`Demande de ${c.nom} refusée : ${c.nom} le voit dans son historique.`, `Solicitud de ${c.nom} rechazada: aparece en su historial.`), true);
+      : T(`Demande de ${c.nom} refusée : ${c.nom} le voit dans son historique.`, `Solicitud de ${c.nom} rechazada: aparece en su historial.`);
+    dire($('#msg-admin'), texte, true);
     toutAdmin();
+    // Accepter / Refuser n'ont pas de fenêtre : l'e-mail suit le réglage de l'élève (Administration, menu « Compte ▾ »)
+    const avis = avisDe(c.eleve);
+    if(c.eleve && avis !== false) await prevenir(texte, {cours: [c.id], action: statut}, c.nom);
+    else if(c.eleve) dire($('#msg-admin'), texte + sansEmail(c.nom, avis), true);
   } catch(err){ dire($('#msg-admin'), erreur(err)); }
+}
+// Réglage des e-mails automatiques d'un élève (false : coupés ; élève qui n'est plus actif : inconnu)
+const avisDe = email => (eleves.find(x => x.email === email) || {}).avis;
+// E-mail à l'élève, après l'enregistrement : la prof lit le message, puis s'il est parti
+async function prevenir(texte, corps, nom){
+  dire($('#msg-admin'), texte + T(' Envoi de l\'e-mail…', ' Enviando el correo…'), true);
+  const parti = await prevenirEleve(corps);
+  dire($('#msg-admin'), texte + avisEleve(parti, nom), parti);
 }
 
 // Cours suivants de la même série, encore prévus
@@ -652,8 +669,10 @@ function confirmerAnnulation(c){
     ? T(`Ce cours et le suivant<small>le ${esc(jourMois(fin))}</small>`, `Esta clase y la siguiente<small>el ${esc(jourMois(fin))}</small>`)
     : T(`Ce cours et les ${l.length} suivants<small>jusqu'au ${esc(jourMois(fin))}</small>`, `Esta clase y las ${l.length} siguientes<small>hasta el ${esc(jourMois(fin))}</small>`);
   // Sans compte, la personne ne voit rien : c'est à la prof de la prévenir
+  $('#aa-avis-lib').hidden = !c.eleve;
+  if(c.eleve) caseAvis($('#aa-avis'), $('#aa-avis-txt'), c.nom, avisDe(c.eleve));
   $('#aa-texte').textContent = c.eleve
-    ? T('L\'élève verra « Annulé » dans ses cours, mais ne reçoit pas d\'e-mail : pensez à le prévenir et à lui proposer un report (CGV, article 7).', 'El estudiante verá «Cancelada» en sus clases, pero no recibe correo: recuerda avisarle y proponerle otra fecha (CGV, artículo 7).')
+    ? T('L\'élève verra « Annulé » dans ses cours. Pensez à lui proposer un report (CGV, article 7).', 'El estudiante verá «Cancelada» en sus clases. Recuerda proponerle otra fecha (CGV, artículo 7).')
     : T(`Pensez à prévenir ${c.nom} : sans compte, rien ne s'affiche de son côté.`, `Recuerda avisarle a ${c.nom}: sin cuenta, no ve nada de su lado.`);
   $('#f-annuler-admin').showModal();
 }
@@ -668,10 +687,14 @@ async function annulerAdmin(){
     await lot.commit();
     liste.forEach(x => { x.statut = 'annule'; });
     $('#f-annuler-admin').close();
-    dire($('#msg-admin'), liste.length > 1
-      ? T(`${liste.length} cours de ${c.nom} annulés. Pensez à prévenir ${c.nom}.`, `${liste.length} clases de ${c.nom} canceladas. Recuerda avisarle a ${c.nom}.`)
-      : T(`Cours de ${c.nom} annulé. Pensez à prévenir ${c.nom}.`, `Clase de ${c.nom} cancelada. Recuerda avisarle a ${c.nom}.`), true);
+    const texte = liste.length > 1
+      ? T(`${liste.length} cours de ${c.nom} annulés.`, `${liste.length} clases de ${c.nom} canceladas.`)
+      : T(`Cours de ${c.nom} annulé.`, `Clase de ${c.nom} cancelada.`);
+    // Sans compte, pas d'adresse : la prof prévient elle-même la personne (avec compte : message de prevenir)
+    if(!c.eleve) dire($('#msg-admin'), texte + T(` Pensez à prévenir ${c.nom}.`, ` Recuerda avisarle a ${c.nom}.`), true);
     toutAdmin();
+    if(c.eleve && $('#aa-avis').checked) await prevenir(texte, {cours: liste.map(x => x.id), action: 'annule'}, c.nom);
+    else if(c.eleve) dire($('#msg-admin'), texte + sansEmail(c.nom, avisDe(c.eleve)), true);
   } catch(err){ dire($('#msg-admin'), erreur(err)); }
 }
 
@@ -813,6 +836,10 @@ function eleveAjout(prechoisir){
   f.classList.toggle('sans-compte', q.eleve === '');
   f.classList.toggle('nouveau', !!q.nouveau);
   if(prechoisir && !modifie){ $('#a-format').value = q.format === 'pres' ? 'pres' : 'visio'; formatAjout(); }
+  // E-mail à l'élève : pour des cours ajoutés, ou un cours confirmé qui change (rien pour une demande en attente)
+  $('#a-avis-lib').hidden = !q.eleve || (!!modifie && modifie.statut !== 'confirme');
+  if(q.eleve) caseAvis($('#a-avis'), $('#a-avis-txt'), q.nom, q.avis,
+    modifie ? T('si le jour, l\'heure, la durée ou le format changent', 'si cambian el día, la hora, la duración o la modalidad') : '');
   prixAjout(true);
   expliqueAjout();
 }
@@ -938,6 +965,7 @@ async function sauverAjout(){
   const date = v('#a-date'), de = v('#a-de');
   if(!date || !de || min(de) % PAS){ dire(msg, T('Choisissez une date et une heure au quart d\'heure.', 'Elige una fecha y una hora en cuartos de hora.')); return; }
   b.disabled = true;
+  let envoi = null;   // e-mail à l'élève, envoyé une fois la fenêtre fermée
   try {
     const lot = writeBatch(db);
     if($('#f-cours').classList.contains('indispo')){
@@ -988,7 +1016,18 @@ async function sauverAjout(){
         lot.set(doc(db, 'creneaux', ref.id), docCreneau(data));
         ajoutes.push({id: ref.id, ...data, cree: Timestamp.now()});
       }
+      const ancien = modifie && {date: modifie.date, h: modifie.h, d: modifie.d, f: modifie.f, statut: modifie.statut};
       await lot.commit();
+      // Élève avec compte : un e-mail pour des cours ajoutés, ou pour un cours confirmé dont le jour, l'heure, la durée
+      // ou le format change (rien pour un prix, un trajet ou une demande encore en attente)
+      if(q.eleve && (!ancien || (ancien.statut === 'confirme' && ['date', 'h', 'd', 'f'].some(k => ancien[k] !== ajoutes[0][k])))){
+        envoi = {nom: q.nom, avis: q.avis, case: $('#a-avis').checked, corps: ancien
+          ? {cours: [ajoutes[0].id], action: 'deplace', avant: {date: ancien.date, h: ancien.h}}
+          : {cours: ajoutes.map(x => x.id), action: 'ajoute'},
+        texte: ancien ? T(`Cours de ${q.nom} modifié.`, `Clase de ${q.nom} modificada.`)
+          : ajoutes.length > 1 ? T(`${ajoutes.length} cours ajoutés pour ${q.nom}.`, `Se agregaron ${ajoutes.length} clases para ${q.nom}.`)
+            : T(`Cours ajouté pour ${q.nom}.`, `Clase agregada para ${q.nom}.`)};
+      }
       if(modifie) Object.assign(modifie, ajoutes[0]);
       else cours.push(...ajoutes);
       if(q.nouveau){
@@ -1001,8 +1040,10 @@ async function sauverAjout(){
     semaineA = lundiDe(date); jourA = (jds(date) + 6) % 7;
     $('#f-cours').close();
     toutAdmin();
-  } catch(err){ dire(msg, erreur(err)); }
+  } catch(err){ dire(msg, erreur(err)); envoi = null; }
   finally { b.disabled = false; }
+  if(envoi && envoi.case) await prevenir(envoi.texte, envoi.corps, envoi.nom);
+  else if(envoi) dire($('#msg-admin'), envoi.texte + sansEmail(envoi.nom, envoi.avis), true);
 }
 
 function fenetresAdmin(){
@@ -1029,6 +1070,7 @@ function fenetresAdmin(){
     <div class="large si-trajet trajet-duree"><label class="case"><input type="checkbox" id="a-trajet" checked> ${T('Bloquer du temps de trajet', 'Bloquear tiempo de trayecto')}</label>${[['avant', T('Avant', 'Antes'), T('Minutes de trajet avant le cours', 'Minutos de trayecto antes de la clase')], ['apres', T('Après', 'Después'), T('Minutes de trajet après le cours', 'Minutos de trayecto después de la clase')]].map(([id, lib, aide]) => `<label class="trajet-min">${lib}<input type="number" id="a-${id}" min="0" max="${TRAJET_MAX}" step="5" value="${TRAJET}" inputmode="numeric" aria-label="${aide}"><span>min</span></label>`).join('')}</div>
     <label class="large case si-cours si-sans-compte" id="a-garder-lib" hidden><input type="checkbox" id="a-garder" checked> <span id="a-garder-txt"></span></label>
     <label class="large case si-cours si-compte"><input type="checkbox" id="a-offert"> <span>${T('Cours offert', 'Clase gratis')} <small>${T('(le premier cours, par exemple, si l\'espace de l\'élève existe déjà)', '(la primera clase, por ejemplo, si el espacio del estudiante ya existe)')}</small></span></label>
+    <label class="large case si-cours si-compte case-mail" id="a-avis-lib"><input type="checkbox" id="a-avis"><span id="a-avis-txt"></span></label>
     <label class="large si-indispo">${T('Pour vous rappeler pourquoi', 'Para recordar el motivo')} <small>${T('(facultatif, les élèves ne le voient pas)', '(opcional, los estudiantes no lo ven)')}</small><input type="text" id="a-pourquoi" maxlength="80"></label>
   </div>
   <div class="apercu-serie si-serie" id="a-apercu" aria-live="polite"></div>
@@ -1054,6 +1096,7 @@ function fenetresAdmin(){
     <label><input type="radio" name="aa-quoi" id="aa-tous"><span id="aa-tous-txt"></span></label>
   </fieldset>
   <p id="aa-texte"></p>
+  <label class="case case-mail" id="aa-avis-lib"><input type="checkbox" id="aa-avis"><span id="aa-avis-txt"></span></label>
   <div class="boutons"><button class="btn y" type="button" id="aa-ok">${T('Oui, annuler', 'Sí, cancelar')}</button><button class="lien" type="button" data-fermer>${T('Garder le cours', 'Mantener la clase')}</button></div>
 </form>
 </dialog>
