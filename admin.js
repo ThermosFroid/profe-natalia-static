@@ -292,7 +292,7 @@ async function ajouter(){
     const nouveau = await inviter(email, langue);
     document.getElementById('f-ajout').close();
     await chargerEleves();
-    const sansAvis = fiche.avis === false ? T(' Pas d\'e-mails automatiques pour cet élève (menu « Compte ▾ » pour les rétablir).', ' Sin correos automáticos para este estudiante (menú «Cuenta ▾» para activarlos).') : '';
+    const sansAvis = fiche.avis === false ? SANS_AVIS_AJOUT() : '';
     if(nouveau) dire(document.getElementById('msg-ajout'), T(`${nom} : c'est fait ! Un e-mail part à ${email} pour choisir le mot de passe (à chercher aussi dans les indésirables).`, `${nom}: ¡listo! Se envía un correo a ${email} para elegir la contraseña (que revise también el spam).`) + sansAvis, true);
     // Un compte de connexion existait déjà pour cette adresse : normal pour un ancien élève, suspect sinon
     // (n'importe qui peut créer un compte à l'avance avec l'adresse d'un futur élève, voir firestore.rules).
@@ -301,6 +301,9 @@ async function ajouter(){
   } catch(err){ dire(msg, erreur(err)); }
   finally { btn.disabled = false; }
 }
+
+// Fin du message d'un ajout (« Ajouter un élève », « Créer son compte ») quand la case des e-mails est décochée
+const SANS_AVIS_AJOUT = () => T(' Pas d\'e-mails automatiques pour cet élève (menu « Compte ▾ » pour les rétablir).', ' Sin correos automáticos para este estudiante (menú «Cuenta ▾» para activarlos).');
 
 // Petite enveloppe barrée devant « E-mails coupés », sous le nom d'un élève
 const ICONE_SANS_AVIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3z M3 6l9 7 9-7 M4 20 20 4"/></svg>';
@@ -704,12 +707,13 @@ async function creerCompte(){
   if(eleves.some(x => x.email === email)){ dire(msg, T('Cette adresse est déjà dans la liste des élèves.', 'Este correo ya está en la lista de estudiantes.')); return; }
   const perso = tarifEnCours(k.tarif), garder = perso && document.getElementById('k-garder').checked;
   const {passes, avenir} = coursDe(k), avecPasses = document.getElementById('k-passes').checked;
+  const avis = document.getElementById('k-avis').checked;   // e-mails automatiques (case cochée d'office)
   b.disabled = true; dire(msg, T('Création en cours…', 'Creando…'), true);
   try {
     // 1. Sa fiche d'élève (d'abord : les règles vérifient qu'elle existe avant de lui passer les cours)
     const {depuis, ...tarif} = k.tarif || {};
     await setDoc(doc(db, 'eleves', email), {nom, actif: true, langue, format: k.format || 'tous', ajoute: serverTimestamp(),
-      ...(document.getElementById('k-avis').checked ? {} : {avis: false}),
+      ...(avis ? {} : {avis: false}),
       ...(garder ? {tarif: {...tarif, depuis: depuis || serverTimestamp()}} : {})});
     // 2. Ses cours passent sur son compte : les cours faits gardent leur prix ; à venir, le tarif normal s'il est choisi
     const passer = [...(avecPasses ? passes : []), ...avenir];
@@ -725,10 +729,11 @@ async function creerCompte(){
     const nouveau = await inviter(email, langue);
     document.getElementById('f-compte').close();
     await Promise.all([chargerEleves(), chargerSansCompte()]);
-    dire(sec.querySelector('.liste-eleves > .acces-msg'), nouveau
+    dire(sec.querySelector('.liste-eleves > .acces-msg'), (nouveau
       ? T(`Compte de ${nom} créé : un e-mail part à ${email} pour choisir le mot de passe, et ses cours sont sur son compte.`, `Cuenta de ${nom} creada: se envía un correo a ${email} para elegir la contraseña, y sus clases están en su cuenta.`)
       : T(`${nom} est dans la liste et ses cours sont sur son compte, mais attention : un compte de connexion existait déjà pour ${email}. Si ce n'est pas un ancien élève, supprimez ce compte dans la console Firebase (Authentication), puis cliquez sur « Renvoyer l'e-mail ».`,
-        `${nom} ya está en la lista y sus clases están en su cuenta, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`), nouveau);
+        `${nom} ya está en la lista y sus clases están en su cuenta, pero atención: ya existía una cuenta de acceso para ${email}. Si no es un antiguo estudiante, elimina esa cuenta en la consola de Firebase (Authentication) y luego haz clic en «Reenviar el correo».`))
+      + (avis ? '' : SANS_AVIS_AJOUT()), nouveau);
   } catch(err){ dire(msg, erreur(err)); }
   finally { b.disabled = false; }
 }

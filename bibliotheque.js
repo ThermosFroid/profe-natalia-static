@@ -600,15 +600,17 @@ function formulairePret(){
       // La demande de cet élève pour ce livre, s'il y en avait une, est satisfaite : on l'efface
       const dem = demandes.find(x => x.livre === l.id && x.eleve === email);
       if(dem) await deleteDoc(doc(db, 'demandes', dem.id));
+      const envoyer = f.avis.checked;   // lu avant de fermer la fenêtre
       fen.close();
       const zone = ouvert === 'demandes' ? $('#msg-demandes') : $('#msg-livres'), nom = el ? el.nom : email;
       const texte = T(`« ${l.titre} » est prêté à ${nom} jusqu'au ${jour(retour)}.`, `«${l.titre}» se prestó a ${nom} hasta el ${jour(retour)}.`);
-      dire(zone, texte + T(' Envoi de l\'e-mail…', ' Enviando el correo…'), true);
+      dire(zone, texte + (envoyer ? T(' Envoi de l\'e-mail…', ' Enviando el correo…') : sansEmail(nom, el && el.avis)), true);
       await charger();
-      // E-mail à l'élève, une fois la page à jour, si la case est cochée
-      if(!f.avis.checked){ dire(zone, texte + sansEmail(nom, el && el.avis), true); btn.disabled = false; return; }
-      const parti = await prevenirEleve({pret: pret.id});
-      dire(zone, texte + avisEleve(parti, nom), parti);
+      // E-mail à l'élève, une fois la page à jour, si la case était cochée
+      if(envoyer){
+        const parti = await prevenirEleve({pret: pret.id});
+        dire(zone, texte + avisEleve(parti, nom), parti);
+      }
     } catch(err){ dire(msg, erreur(err)); }
     btn.disabled = false;
   });
