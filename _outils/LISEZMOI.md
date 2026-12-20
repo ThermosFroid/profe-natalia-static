@@ -66,7 +66,8 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 
 - `firebase.js` : la connexion au projet (configuration publique, pas un secret).
 - `espace.js` : formulaire de connexion, ouverture des exercices, enregistrement des résultats. Chargé sur
-  toutes les pages d'exercices, sur `espace.html` (« Mon espace »), `admin.html` et `bibliotheque.html`.
+  toutes les pages d'exercices, sur `espace.html` (« Mon espace ») et les pages de l'espace (`admin.html`, `bibliotheque.html`,
+  `mes-cours.html`, `gestion-exercices.html`, `tableau-de-bord.html`).
 - `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats ; combien d'exercices
   sont ouverts à chacun, et le bouton « Gérer les exercices »).
 - `gestion-exercices.js` : la page Gestion des exercices (administratrices seulement, sans entrée dans le menu : on y arrive
@@ -82,6 +83,9 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 - `bibliotheque.js` : la page Bibliothèque (administratrices seulement) : les livres prêtés aux élèves
   (collections `livres`, `couvertures`, `prets`). Les photos de couverture sont réduites dans le navigateur
   avant l'envoi (pas de Storage en formule Spark) : une miniature dans la fiche du livre, la grande image à part.
+- `tableau-de-bord.js` : la page Tableau de bord (administratrices seulement) : heures, recettes et élèves d'une période,
+  calculés dans le navigateur à partir des cours, des élèves et des personnes sans compte (rien n'est enregistré),
+  graphiques en SVG sans bibliothèque, deux fichiers CSV faits dans le navigateur.
 - `firestore.rules` : les règles de sécurité, publiées par `npm run regles` dans `_prive/outils-node/` (voir plus bas).
 - Les moteurs (`exercices.js`, `match.js`, `situacion.js`, `numeros.js`, `saludos.js`) sont publics mais
   ne contiennent plus les questions : ils s'inscrivent dans `window.LANCEURS` et `espace.js` les lance avec

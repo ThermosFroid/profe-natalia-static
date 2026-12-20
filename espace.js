@@ -1,5 +1,6 @@
 // Espace élève : connexion par e-mail et mot de passe, ouverture des exercices, suivi des résultats.
-// Chargé (type="module") sur toutes les pages d'exercices, sur espace.html, admin.html et bibliotheque.html.
+// Chargé (type="module") sur toutes les pages d'exercices, sur espace.html et les pages
+// de l'espace (admin.html, bibliotheque.html, mes-cours.html, gestion-exercices.html, tableau-de-bord.html).
 //
 // Sur une page d'exercices, les moteurs (exercices.js, match.js…) se sont inscrits dans window.LANCEURS
 // sans démarrer. Une fois un compte d'élève connecté, ce script lit dans Firestore le contenu des exercices de la page que la prof
@@ -35,7 +36,7 @@ box.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
 
 // Texte d'accueil du formulaire, selon la page.
 function intro(){
-  if(PAGE === 'admin' || PAGE === 'bibliotheque' || PAGE === 'gestion-exercices') return {
+  if(PAGE === 'admin' || PAGE === 'bibliotheque' || PAGE === 'gestion-exercices' || PAGE === 'tableau-de-bord') return {
     eyebrow: PAGE === 'bibliotheque' ? 'Biblioteca' : 'Administración', titre: T('Connexion', 'Iniciar sesión'),
     texte: T('Cette page est réservée à l\'administration du site.', 'Esta página está reservada a la administración del sitio.'), liste: [], pied: ''
   };

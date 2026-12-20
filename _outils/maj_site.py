@@ -82,6 +82,7 @@ TEXTES = {
                espace_admin=('Administration', 'Élèves et résultats'),
                espace_agenda=('Mes cours et agenda', 'Demandes, agenda et disponibilités'),
                espace_biblio=('Bibliothèque', 'Livres et prêts'),
+               espace_tdb=('Tableau de bord', 'Heures, recettes et élèves'),
                espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
                espace_cours=('Mes cours et agenda', 'Demander un cours et vos cours à venir'),
@@ -91,6 +92,8 @@ TEXTES = {
                barre=[('admin.html', 'Élèves', 'Administration', 'si-admin'),
                       ('mes-cours.html', 'Agenda', 'Agenda', 'si-admin'),
                       ('bibliotheque.html', 'Bibliothèque', 'Bibliothèque', 'si-admin'),
+                      # « Dashboard » : exception voulue au site sans mot anglais (choix du 2026-12-20, DECISIONS.md)
+                      ('tableau-de-bord.html', 'Dashboard', 'Tableau de bord', 'si-admin'),
                       ('exercices.html', 'Exercices', 'Mes exercices', ''),
                       ('espace.html#mes-resultats', 'Résultats', 'Mes résultats', ''),
                       ('mes-cours.html', 'Agenda', 'Mon agenda', 'si-eleve'),
@@ -106,6 +109,7 @@ TEXTES = {
                espace_admin=('Administración', 'Alumnos y resultados'),
                espace_agenda=('Mis clases y agenda', 'Solicitudes, agenda y horarios'),
                espace_biblio=('Biblioteca', 'Libros y préstamos'),
+               espace_tdb=('Panel de control', 'Horas, ingresos y estudiantes'),
                espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
                espace_cours=('Mis clases y agenda', 'Pide una clase y mira tus próximas clases'),
@@ -113,6 +117,7 @@ TEXTES = {
                barre=[('admin.html', 'Alumnos', 'Administración', 'si-admin'),
                       ('mes-cours.html', 'Agenda', 'Agenda', 'si-admin'),
                       ('bibliotheque.html', 'Biblioteca', 'Biblioteca', 'si-admin'),
+                      ('tableau-de-bord.html', 'Dashboard', 'Panel de control', 'si-admin'),
                       ('exercices.html', 'Ejercicios', 'Mis ejercicios', ''),
                       ('espace.html#mes-resultats', 'Resultados', 'Mis resultados', ''),
                       ('mes-cours.html', 'Agenda', 'Mi agenda', 'si-eleve'),
@@ -129,7 +134,7 @@ HORS_SITEMAP = {'404.html'}
 # Pages normales (menu, aperçu de partage…) mais absentes du sitemap et marquées <meta name="robots" content="noindex">.
 # S'y ajoutent d'office les pages qui chargent espace.js (exercices réservés aux élèves, espace élève) :
 # un visiteur venu de Google n'y trouverait que la connexion. Voir non_indexee().
-NON_INDEXEES = {'admin.html', 'gestion-exercices.html', 'bibliotheque.html', 'mes-cours.html'}
+NON_INDEXEES = {'admin.html', 'gestion-exercices.html', 'bibliotheque.html', 'mes-cours.html', 'tableau-de-bord.html'}
 NOINDEX = '<meta name="robots" content="noindex">'
 
 # Aide-mémoire (« Revoir la conjugaison », « Revoir la règle » : details.aide-conj) : chaque bloc d'exercice
@@ -191,7 +196,7 @@ def rubrique(page):
 
 def ligne_espace(page):
     """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
-    if page in ('admin.html', 'bibliotheque.html', 'mes-cours.html'):
+    if page in ('admin.html', 'bibliotheque.html', 'mes-cours.html', 'tableau-de-bord.html'):
         return page
     if page == 'gestion-exercices.html':
         return 'admin.html'  # sans ligne à elle dans le menu : on y arrive depuis le tableau des élèves de l'Administration
@@ -209,7 +214,7 @@ def entete(chemin, espace=False):
     # Rubrique active : « page » si c'est la page elle-même ; « true » si la page est une ligne du sous-menu
     # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
     cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
-    # Sous-menu de l'espace : Administration, Mes cours et agenda et Bibliothèque (administratrices seulement, classe si-admin), exercices,
+    # Sous-menu de l'espace : Administration, Mes cours et agenda, Bibliothèque et Tableau de bord (administratrices seulement, classe si-admin), exercices,
     # résultats, Mes cours et agenda et Bibliothèque pour les élèves (même page, autre description, classe si-eleve), déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
     ligne = ligne_espace(page)
     def entree(href, texte, classe=''):
@@ -220,6 +225,7 @@ def entete(chemin, espace=False):
     sous = (entree('admin.html', t['espace_admin'], 'si-admin')
             + entree('mes-cours.html', t['espace_agenda'], 'si-admin')
             + entree('bibliotheque.html', t['espace_biblio'], 'si-admin')
+            + entree('tableau-de-bord.html', t['espace_tdb'], 'si-admin')
             + entree('exercices.html', t['espace_ex'])
             + entree('espace.html#mes-resultats', t['espace_res'])
             + entree('mes-cours.html', t['espace_cours'], 'si-eleve')
