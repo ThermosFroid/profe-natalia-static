@@ -17,26 +17,18 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const champ = n => form.elements[n].value;
-    // Les choix (pour qui, format, niveau) sont écrits en tête du message, en français pour Natalia :
-    // le script d'envoi ne reçoit qu'un texte, et n'a pas à changer
+    // Les choix (pour qui, âge, format, niveau) partent à part : le script les montre dans une fiche, en français pour Natalia,
+    // et n'accepte que les valeurs de ce formulaire. L'âge est un nombre entier de 1 à 30 (min, max et step du champ),
+    // envoyé seulement pour un enfant.
     const choix = n => (form.elements[n].value || '').trim();
-    const lignes = [];
-    if(choix('pour') === 'moi') lignes.push('Cours pour : la personne qui écrit');
-    // L'âge est un nombre entier de 1 à 30 (vérifié par le navigateur : min, max et step du champ)
-    const age = choix('age');
-    if(choix('pour') === 'enfant') lignes.push('Cours pour : son enfant' + (age ? ' de ' + age + (age === '1' ? ' an' : ' ans') : ' (âge non précisé)'));
-    const FORMAT = {visio: 'en visio', presentiel: 'en présentiel', indecis: 'pas encore choisi'};
-    if(FORMAT[choix('format')]) lignes.push('Format : ' + FORMAT[choix('format')]);
-    const NIVEAU = {zero: 'aucune base', a1a2: 'quelques bases (A1–A2)', b1: 'intermédiaire (B1)', b2: 'bon niveau (B2)', c1c2: 'très bon niveau (C1–C2)'};
-    lignes.push('Niveau : ' + (NIVEAU[choix('niveau')] || 'pas connu'));
-    const texte = champ('message').trim();
-    const message = lignes.join('\n') + '\n\n' + (texte || '(pas de message)');
+    const message = champ('message').trim();
     bouton.disabled = true;
     dire(T('Envoi en cours…', 'Enviando…'), true);
     let etat = '';
     try {
       const r = await fetch(SCRIPT, {method: 'POST', body: JSON.stringify({contact: {
         nom: champ('nom'), email: champ('email'), message, piege: champ('pn_verif'),
+        pour: choix('pour'), age: choix('pour') === 'enfant' ? choix('age') : '', format: choix('format'), niveau: choix('niveau'),
         duree: Date.now() - debut, langue: es ? 'es' : 'fr'}})});
       etat = (await r.json()).etat;
     } catch(err){ console.error(err); }
