@@ -1392,7 +1392,7 @@ header.esp .menu-site{align-items:center;gap:10px;font-weight:400}
 .tdb-graphe .part.pres,.tdb-graphe pattern .pres{fill:var(--yel)}
 .tdb-graphe pattern .fond-h{fill:#fff}
 .tdb-graphe .part.prevu-v{fill:url(#tdb-hach-v);stroke:var(--blue);stroke-width:1.5}
-.tdb-graphe .part.prevu-p{fill:url(#tdb-hach-p);stroke:var(--jaune-texte);stroke-width:1.5}
+.tdb-graphe .part.prevu-p{fill:url(#tdb-hach-p);stroke:var(--yel);stroke-width:1.5}
 .tdb-graphe .courbe{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
 .tdb-graphe .courbe.avant{stroke:var(--grey);stroke-dasharray:5 4}
 .tdb-graphe .point{fill:var(--blue);stroke:#fff;stroke-width:2}
@@ -1401,7 +1401,7 @@ header.esp .menu-site{align-items:center;gap:10px;font-weight:400}
 .legende-g i.visio{background:var(--blue)}
 .legende-g i.pres{background:var(--yel)}
 .legende-g i.prevu-v{background:repeating-linear-gradient(135deg,var(--blue) 0 3px,#fff 3px 6px);border:1.5px solid var(--blue)}
-.legende-g i.prevu-p{background:repeating-linear-gradient(135deg,var(--yel) 0 3px,#fff 3px 6px);border:1.5px solid var(--jaune-texte)}
+.legende-g i.prevu-p{background:repeating-linear-gradient(135deg,var(--yel) 0 3px,#fff 3px 6px);border:1.5px solid var(--yel)}
 .legende-g i.prevu-v + i.prevu-p{margin-left:-3px}
 .legende-g i.trajet{background:repeating-linear-gradient(135deg,var(--yel) 0 3px,#fff 3px 6px);border:1.5px solid var(--jaune-texte)}
 .legende-g i.ligne{height:3px;border-radius:2px;background:var(--blue);vertical-align:4px}
