@@ -578,12 +578,16 @@ function afficherAgenda(){
   });
 }
 
+// Cours dont l'heure est passée
+const dejaFait = c => c.quand.toMillis() < maintenant().ms;
 // Fiche d'un cours (ou d'une demande) depuis l'agenda
 function ficheCours(c){
   if(!c) return;
-  const fait = c.quand.toMillis() < maintenant().ms, dem = c.statut === 'demande';
+  const fait = dejaFait(c), dem = c.statut === 'demande';
+  // Un cours déjà fait se corrige encore (durée, format, prix, heure), mais ne s'annule plus
+  const modif = [c.serie ? T('Modifier ce cours', 'Modificar esta clase') : T('Modifier', 'Modificar'), 'btn b petit', () => ouvrirAjout({cours: c})];
   const boutons = dem ? [[T('Accepter', 'Aceptar'), 'btn y', () => repondre(c, 'confirme')], [T('Refuser', 'Rechazar'), 'lien', () => repondre(c, 'refuse')]]
-    : fait ? [] : [[c.serie ? T('Modifier ce cours', 'Modificar esta clase') : T('Modifier', 'Modificar'), 'btn b petit', () => ouvrirAjout({cours: c})], [T('Annuler le cours', 'Cancelar la clase'), 'lien rouge', () => confirmerAnnulation(c)]];
+    : fait ? [modif] : [modif, [T('Annuler le cours', 'Cancelar la clase'), 'lien rouge', () => confirmerAnnulation(c)]];
   fiche(dem ? T('Demande', 'Solicitud') : fait ? T('Cours fait', 'Clase dictada') : T('Cours confirmé', 'Clase confirmada'), c.nom || c.eleve, c.date, horaire(c),
     quoi(c) + texteTrajet(c), c.mot ? `« ${c.mot} »` : '', boutons, {sansCompte: !c.eleve, serie: texteSerie(c)});
 }
@@ -836,8 +840,9 @@ function eleveAjout(prechoisir){
   f.classList.toggle('sans-compte', q.eleve === '');
   f.classList.toggle('nouveau', !!q.nouveau);
   if(prechoisir && !modifie){ $('#a-format').value = q.format === 'pres' ? 'pres' : 'visio'; formatAjout(); }
-  // E-mail à l'élève : pour des cours ajoutés, ou un cours confirmé qui change (rien pour une demande en attente)
-  $('#a-avis-lib').hidden = !q.eleve || (!!modifie && modifie.statut !== 'confirme');
+  // E-mail à l'élève : pour des cours ajoutés, ou un cours confirmé qui change (rien pour une demande en attente,
+  // ni pour la correction d'un cours déjà fait)
+  $('#a-avis-lib').hidden = !q.eleve || (!!modifie && (modifie.statut !== 'confirme' || dejaFait(modifie)));
   if(q.eleve) caseAvis($('#a-avis'), $('#a-avis-txt'), q.nom, q.avis,
     modifie ? T('si le jour, l\'heure, la durée ou le format changent', 'si cambian el día, la hora, la duración o la modalidad') : '');
   prixAjout(true);
@@ -1016,11 +1021,11 @@ async function sauverAjout(){
         lot.set(doc(db, 'creneaux', ref.id), docCreneau(data));
         ajoutes.push({id: ref.id, ...data, cree: Timestamp.now()});
       }
-      const ancien = modifie && {date: modifie.date, h: modifie.h, d: modifie.d, f: modifie.f, statut: modifie.statut};
+      const ancien = modifie && {date: modifie.date, h: modifie.h, d: modifie.d, f: modifie.f, statut: modifie.statut, fait: dejaFait(modifie)};
       await lot.commit();
       // Élève avec compte : un e-mail pour des cours ajoutés, ou pour un cours confirmé dont le jour, l'heure, la durée
-      // ou le format change (rien pour un prix, un trajet ou une demande encore en attente)
-      if(q.eleve && (!ancien || (ancien.statut === 'confirme' && ['date', 'h', 'd', 'f'].some(k => ancien[k] !== ajoutes[0][k])))){
+      // ou le format change (rien pour un prix, un trajet, une demande encore en attente ou un cours déjà fait)
+      if(q.eleve && (!ancien || (ancien.statut === 'confirme' && !ancien.fait && ['date', 'h', 'd', 'f'].some(k => ancien[k] !== ajoutes[0][k])))){
         envoi = {nom: q.nom, avis: q.avis, case: $('#a-avis').checked, corps: ancien
           ? {cours: [ajoutes[0].id], action: 'deplace', avant: {date: ancien.date, h: ancien.h}}
           : {cours: ajoutes.map(x => x.id), action: 'ajoute'},
