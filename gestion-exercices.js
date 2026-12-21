@@ -5,9 +5,9 @@
 // Les exercices ouverts sont rangés dans la fiche de l'élève (eleves/{email}, champ ouverts : clé → date d'ouverture) ;
 // les règles Firestore ne laissent lire à l'élève que le contenu de ceux-là. La liste de tous les exercices vient
 // de catalogue-exercices.js (généré par maj_site.py). Rien n'est enregistré avant « Enregistrer ».
-import { quandPret } from './espace.js?v=62830352';
-import { db, T, esc, erreur, doc, getDoc, updateDoc, Timestamp } from './firebase.js?v=4745eef7';
-import { CATALOGUE } from './catalogue-exercices.js?v=b370b7e8';
+import { quandPret } from './espace.js?v=2c978855';
+import { db, T, esc, erreur, doc, getDoc, updateDoc, Timestamp } from './firebase.js?v=71f226f9';
+import { CATALOGUE } from './catalogue-exercices.js?v=6736f23f';
 
 const sec = document.getElementById('gestion');
 const L = T(0, 1);  // indice de la langue dans le catalogue : [français, espagnol]

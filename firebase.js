@@ -179,7 +179,7 @@ const PAGES = {
   'tiempos-compuestos': ['Les temps composés', 'Los tiempos compuestos'],
   gramatica: ['Grammaire', 'Gramática'], 'gramatica-avanzada': ['Grammaire avancée', 'Gramática avanzada'],
   pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
-  familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], numeros: ['Los números'], saludos: ['Los saludos'],
+  familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], cara: ['La cara'], numeros: ['Los números'], saludos: ['Los saludos'],
   restaurante: ['En el restaurante'], aeropuerto: ['En el aeropuerto'], mercado: ['En el mercado'], hotel: ['En el hotel'],
   medico: ['En el consultorio'], apartamento: ['Buscando apartamento'], entrevista: ['La entrevista de trabajo']
 };
