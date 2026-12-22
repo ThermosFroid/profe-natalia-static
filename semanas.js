@@ -49,12 +49,12 @@ export const SEMANAS = [
     why: ['On entend aussi « ¿Qué más, pues? » à Medellín.',
       'En Medellín también se oye «¿Qué más, pues?».']},
   // 7
-  {titre: 'El 14 de febrero',
-    texte: ['Le 14 février se fête aussi en Colombie, et des couples s\'offrent des fleurs ou sortent au restaurant. Mais la grande fête des amoureux, Amor y Amistad, a lieu un autre mois, et on la partage avec les amis.',
-      'El 14 de febrero también se celebra en Colombia, y algunas parejas se regalan flores o salen a comer. Pero la gran fiesta de los enamorados, Amor y Amistad, es en otro mes y se comparte con los amigos.'],
-    q: '¿En qué mes se celebra Amor y Amistad en Colombia?', o: ['en septiembre', 'en febrero', 'en mayo'],
-    why: ['Le troisième samedi de septembre. On en reparlera à ce moment-là.',
-      'Es el tercer sábado de septiembre. Ya volveremos a hablar de eso.']},
+  {titre: 'La ñapa',
+    texte: ['Vous achetez du pain, et le vendeur en glisse un de plus dans le sac. Ce petit cadeau s\'appelle la ñapa. Les bons clients osent même la demander, avec un sourire.',
+      'Compras pan y el vendedor echa uno más en la bolsa. Ese regalito se llama la ñapa. Los buenos clientes hasta se atreven a pedirla, con una sonrisa.'],
+    q: '¿Cuánto cuesta la ñapa?', o: ['nada', 'el doble', 'la mitad'],
+    why: ['Le mot vient du quechua « yapa », qui veut dire « ajout ».',
+      'La palabra viene del quechua «yapa», que quiere decir «añadidura».']},
   // 8
   {titre: 'El Carnaval de Barranquilla',
     texte: ['Les quatre jours qui précèdent le mercredi des Cendres, Barranquilla ne dort plus. Dans les défilés danse el torito, avec son masque de taureau aux couleurs vives et une étoile sur le front. La devise du carnaval est « Quien lo vive es quien lo goza », c\'est-à-dire que seul celui qui le vit en profite vraiment.',
