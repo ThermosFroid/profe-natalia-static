@@ -1,15 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Semaine 40 : El tejo -->
+  <!-- Semaine 40 : El tejo (d'après des photos : caisse d'argile creusée, anneau à moitié enfoui, mechas en papier, tejo planté dans l'argile) -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <path d="M10 24h40l7 34H5z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14.5 28.5h31l5 25H10.5z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <ellipse cx="29.5" cy="42.5" rx="11" ry="7.5" fill="none" stroke="#22304A" stroke-width="5.5"/>
-  <ellipse cx="29.5" cy="42.5" rx="11" ry="7.5" fill="none" stroke="#fff" stroke-width="2.2"/>
-  <path d="M19 37.5l4 7h-8z" fill="#FFD428" stroke="#22304A" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M30 44.5l4 7h-8z" fill="#FFD428" stroke="#22304A" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M57.7 32.4L48.9 34.3L50.4 43.2L42.8 38.3L37.6 45.7L35.7 36.9L26.8 38.4L31.7 30.8L24.3 25.6L33.1 23.7L31.6 14.8L39.2 19.7L44.4 12.3L46.3 21.1L55.2 19.6L50.3 27.2z" fill="#FFD428" stroke="#22304A" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M52.8 31.4L46.4 32.6L47.6 39.0L42.2 35.4L38.6 40.8L37.4 34.4L31.0 35.6L34.6 30.2L29.2 26.6L35.6 25.4L34.4 19.0L39.8 22.6L43.4 17.2L44.6 23.6L51.0 22.4L47.4 27.8z" fill="#BF2E00"/>
-  <g transform="translate(42 26) rotate(-35)"><path d="M-8 0v4.5q8 5 16 0V0z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <ellipse cx="0" cy="0" rx="8" ry="3.4" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><path d="M52.5 11l3-4M56.5 16l4-2.7M47.5 8l1-4" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 4h40v18H12z" fill="#C98F5E" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 5v13M32 5v13M42 5v13" fill="none" stroke="#9A5F38" stroke-width="1.6"/>
+  <path d="M11 19h42l8 33v5H3v-5z" fill="#9A5F38" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M11 19h42l8 33H3z" fill="#D9A066" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 21.5q4-2.2 8-.6t9-.6 10 .5 9 .8q1.2 6 3 12t3.5 14.5q-6 2.3-12 .8t-12.5.8-12-.6-12.5-.8q1-7 3-13.5T14 21.5z" fill="#B58C5C" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M17 25.5q4-2.3 8 0t8-.7M39 24.5q4.5-1.8 9 .8M13.5 32q3-2 6.5-.3M45.5 31q3-1.6 6.5.4M11.5 39.5q4-2.3 8.5 0M44 38.5q4.5-2 9.5.6M10.5 45q5-2.2 9.5 0t9.5-.4 8.5.3" stroke="#80623F" stroke-width="1.7"/>
+    <path d="M18 27.7q3-1.5 6-.1M41 26.5q3-1 6 .5M13 41.7q3-1.3 6 0M46 40.7q3-1 6 .4M22.5 46.8q3 .9 6-.2" stroke="#D3B183" stroke-width="1.5"/>
+  </g>
+  <ellipse cx="32" cy="35" rx="9.5" ry="6" fill="#80623F" stroke="#22304A" stroke-width="4.6"/>
+  <ellipse cx="32" cy="35" rx="9.5" ry="6" fill="none" stroke="#DCE7EC" stroke-width="2"/>
+  <path d="M20 36.5q2.5-.8 4 1.3 2.5 3.2 8 3.2t8-3.2q1.5-2.1 4-1.3-.5 7.3-12 7.3t-12-7.3z" fill="#B58C5C"/>
+  <path d="M23.5 37.5q2.5 3.7 8.5 3.7t8.5-3.7" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round"/>
+  <g transform="translate(32 28.8) rotate(4)"><path d="M-5-3H5L0 4.8z" fill="#F58FA0" stroke="#22304A" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2.8-1.6L0 .6l2.8-2.2" fill="none" stroke="#BF5468" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="translate(25 39.8) rotate(-14)"><path d="M-5-3H5L0 4.8z" fill="#fff" stroke="#22304A" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2.8-1.6L0 .6l2.8-2.2" fill="none" stroke="#AEBFCB" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M39.5 45.8q1-2.5 4-3h8q2.5.8 2.6 3-2.6 2-7.3 2t-7.3-2z" fill="#80623F"/>
+  <g transform="translate(47.3 41.3) rotate(-20) scale(.74)">
+    <path d="M-11-2.5l2.8 9q8.2 4.5 16.4 0l2.8-9z" fill="#7F92A3" stroke="#22304A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-7 3.3l.9 2.7M-3.5 4.8l.4 2" fill="none" stroke="#DCE7EC" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-2.5" rx="11" ry="5.2" fill="#DCE7EC" stroke="#22304A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-2.3" rx="6.8" ry="2.9" fill="#AEBFCB"/>
+    <path d="M-5.5-3.3q2-1.7 5.5-1.7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <path d="M42 46.6q2.5-.2 4.5.6t5.5-.9" fill="none" stroke="#B58C5C" stroke-width="2" stroke-linecap="round"/>
 </svg>
