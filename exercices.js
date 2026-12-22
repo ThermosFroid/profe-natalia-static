@@ -1,6 +1,7 @@
 // Moteur d'exercices : QCM et texte à trous, sans dépendance.
 // Les questions (EXOS) ne sont pas dans ce fichier : elles sont dans _prive/contenu/exos.js et arrivent de Firebase
 // une fois l'élève connectée (espace.js lance alors ce moteur avec le contenu C de la page).
+// accueil-espace.js le lance aussi, dans une fenêtre, pour le repaso et le défi du jour (questions choisies, window.suivi remplacé).
 // Pour ajouter un exercice : une entrée dans _prive/contenu/exos.js, et un <div class="card ex" data-exo="cle"> dans la page.
 // Champs d'aide d'une question : fr, la traduction française, masquée derrière une pastille « FR »
 // (sauf avec data-trad="visible" sur ce div) ; ind, un indice toujours visible (« Comptez les coups de voix. »).

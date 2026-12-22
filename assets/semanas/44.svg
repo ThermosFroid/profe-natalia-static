@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 44 : Triqui triqui -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M5.5 45q3.5-6 3.5-16 0-9 10-9t10 9q0 10 3.5 16-13.5 5-27 0z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M6 58q0-17 13-18 13 1 13 18z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="19" cy="31" r="8" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="15.8" cy="30.5" r="1.2" fill="#22304A"/>
+  <circle cx="22.2" cy="30.5" r="1.2" fill="#22304A"/>
+  <path d="M15.5 33.5h7q-.5 4-3.5 4t-3.5-4z" fill="#22304A"/>
+  <path d="M10 22.5L20 3l3.5 8.5 4.5 11z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.2 18.3h14l1.7 4.2H10z" fill="#FFD428"/>
+  <path d="M5 23.5q14 4 28 0" fill="none" stroke="#22304A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 58V32q0-13 12-13t12 13v26l-4-3-4 3-4-3-4 3-4-3z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="42" cy="32" rx="1.9" ry="2.6" fill="#22304A"/>
+  <ellipse cx="50" cy="32" rx="1.9" ry="2.6" fill="#22304A"/>
+  <ellipse cx="46" cy="39" rx="2.2" ry="2.6" fill="#22304A"/>
+  <circle cx="39.5" cy="37.5" r="1.4" fill="#BF2E00"/>
+  <circle cx="52.5" cy="37.5" r="1.4" fill="#BF2E00"/>
+  <path d="M23.5 47q8.5-12 17 0" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 47q9-4 18 0 3.5 6-1.5 12.5-7.5 2-15 0Q19.5 53 23 47z" fill="#F57C00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26 51.5l2.3-2.5 2.2 2.8zM38 51.5l-2.3-2.5-2.2 2.8zM26.5 54q5.5 2 11 0-1 4-5.5 4t-5.5-4z" fill="#22304A"/>
+  <path d="M35.5 14V7l5-1.5v6.5" fill="none" stroke="#22304A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34.3" cy="14" r="1.7" fill="#22304A"/>
+  <circle cx="39.3" cy="12.5" r="1.7" fill="#22304A"/>
+</svg>

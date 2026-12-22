@@ -34,7 +34,7 @@
 // Seulement si la case « Prévenir … par e-mail » de la fenêtre est cochée (d'office selon le champ avis de l'élève, caseAvis) ;
 // Accepter / Refuser, sans fenêtre, suivent ce réglage.
 // Les heures sont toujours celles de Paris, même pour un élève connecté depuis un autre pays.
-import { quandPret } from './espace.js?v=2c978855';
+import { quandPret } from './espace.js?v=24088680';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, serverTimestamp, writeBatch,
   Timestamp, NOTIFICATION, TARIF, montant, prevenirEleve, avisEleve, caseAvis, sansEmail

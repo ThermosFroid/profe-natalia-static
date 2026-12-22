@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 32 : Rolos, paisas y costeños -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M32 8v50" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 9v48" fill="none" stroke="#E4DFD2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 11h26l6 5-6 5H18z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46 25H20l-6 5 6 5h26z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18 39h26l6 5-6 5H18z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M23 16h16" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 30h16M23 44h16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 58h20" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

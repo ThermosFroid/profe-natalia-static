@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 34 : El sombrero vueltiao -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <ellipse cx="32" cy="43" rx="30" ry="13" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="32" cy="42.5" rx="27" ry="11.3" fill="none" stroke="#22304A" stroke-width="1.6"/>
+  <ellipse cx="32" cy="42.5" rx="22.8" ry="9.2" fill="none" stroke="#22304A" stroke-width="3" stroke-dasharray="2.2 2"/>
+  <ellipse cx="32" cy="42.5" rx="18.8" ry="7.3" fill="none" stroke="#22304A" stroke-width="2"/>
+  <path d="M15.5 41.5Q16 29 19 21.5 21.5 15 28 17q4 1.5 8 0 6.5-2 9 4.5Q48 29 48.5 41.5 32 48.5 15.5 41.5z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.2 37.5q15.8 6.3 31.6 0l.4 4Q32 48 15.8 41.5z" fill="#22304A"/>
+  <path d="M17.2 27.5q14.8 5.8 29.8 0l1 6q-16 5.8-31.8 0z" fill="#22304A"/>
+  <path d="M18.6 21.2q13.4 4.2 26.8 0l.8 2.4q-14.2 4.3-28.4 0z" fill="#22304A"/>
+  <path d="M22 29.52l1.9 2.3-1.9 2.3-1.9-2.3zM27 30.56l1.9 2.3-1.9 2.3-1.9-2.3zM32 30.9l1.9 2.3-1.9 2.3-1.9-2.3zM37 30.56l1.9 2.3-1.9 2.3-1.9-2.3zM42 29.52l1.9 2.3-1.9 2.3-1.9-2.3z" fill="#E4DFD2"/>
+  <path d="M20.5 40.6l2 .7M25.5 42.2l2.2.5M30.9 43h2.2M36.3 42.7l2.2-.5M41.5 41.3l2-.7" fill="none" stroke="#E4DFD2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

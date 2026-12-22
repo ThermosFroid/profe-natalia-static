@@ -9,6 +9,8 @@
 //   exercices/{cle}     le contenu d'un exercice (clé du catalogue : presente:tener, numeros…), envoyé par
 //                       _outils/publier-exercices.html ; un élève ne lit que ceux qui sont ouverts dans sa fiche
 //   resultats/{id}      un document par exercice terminé : élève, score, erreurs
+//   repasos/{email}     repaso de l'accueil de l'espace : les phrases revues par l'élève (réussites de suite, date) et le jour
+//                       de son dernier défi ; lu et écrit par l'élève lui-même
 //   livres/{id}         la bibliothèque (page Bibliothèque) : un document par livre, avec sa miniature,
 //                       le nombre d'exemplaires disponibles et la date du prochain retour (sans nom d'élève)
 //   couvertures/{id}    la grande image de couverture d'un livre (même identifiant que le livre)
@@ -330,6 +332,19 @@ service cloud.firestore {
         && request.resource.data.erreurs is list && request.resource.data.erreurs.size() <= 50;
       allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
       allow delete: if admin();
+    }
+
+    // Repaso d'un élève (accueil-espace.js) : phrases {identifiant: {n, le, ex, q}}, reto (« 2026-12-22 »), maj.
+    // Une phrase ajoutée à la main ne montre rien de plus : son exercice doit être ouvert pour être lu.
+    match /repasos/{mail} {
+      allow get: if admin() || (eleve() && email() == mail);
+      allow list, delete: if admin();
+      allow create, update: if (eleve() || admin()) && email() == mail
+        && request.resource.data.keys().hasOnly(['phrases', 'reto', 'maj'])
+        // Un défi sans faute n'envoie pas « phrases »
+        && (!('phrases' in request.resource.data) || (request.resource.data.phrases is map && request.resource.data.phrases.size() <= 2000))
+        && texte(request.resource.data, 'reto', 10)
+        && request.resource.data.maj == request.time;
     }
   }
 }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 50 : Los alumbrados -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M12 56V32l20-16 20 16v24z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="27" y="42" width="10" height="14" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="17" y="36" width="7" height="7" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="40" y="36" width="7" height="7" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 3l2.5 5 5.5.8-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-.8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8 32q5 6 11-3t13-9 13 9 11 3" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="34.5" r="2.3" fill="#BF2E00"/>
+  <circle cx="17" cy="32.5" r="2.3" fill="#FFD428"/>
+  <circle cx="24" cy="25" r="2.3" fill="#fff"/>
+  <circle cx="32" cy="21.5" r="2.3" fill="#BF2E00"/>
+  <circle cx="40" cy="25" r="2.3" fill="#FFD428"/>
+  <circle cx="47" cy="32.5" r="2.3" fill="#fff"/>
+  <circle cx="54" cy="34.5" r="2.3" fill="#BF2E00"/>
+</svg>

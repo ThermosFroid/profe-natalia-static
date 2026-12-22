@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 17 : El vallenato -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M18.5,16.5L25.3,12L27.8,54L23.5,50.5z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25.3,12L32.0,16.5L32.0,50.5L27.8,54z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32.0,16.5L38.8,12L36.3,54L32.0,50.5z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38.8,12L45.5,16.5L40.5,50.5L36.3,54z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="rotate(-9 14 33)"><rect x="7" y="14" width="14" height="38" rx="3" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="14" cy="22" r="2.1" fill="#fff"/>
+  <circle cx="14" cy="29.3" r="2.1" fill="#fff"/>
+  <circle cx="14" cy="36.7" r="2.1" fill="#fff"/>
+  <circle cx="14" cy="44" r="2.1" fill="#fff"/>
+  </g><g transform="rotate(9 50 33)"><rect x="43" y="14" width="14" height="38" rx="3" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="47.3" cy="20.5" r="1.9" fill="#fff"/>
+  <circle cx="52.7" cy="20.5" r="1.9" fill="#fff"/>
+  <circle cx="47.3" cy="28.8" r="1.9" fill="#fff"/>
+  <circle cx="52.7" cy="28.8" r="1.9" fill="#fff"/>
+  <circle cx="47.3" cy="37.2" r="1.9" fill="#fff"/>
+  <circle cx="52.7" cy="37.2" r="1.9" fill="#fff"/>
+  <circle cx="47.3" cy="45.5" r="1.9" fill="#fff"/>
+  <circle cx="52.7" cy="45.5" r="1.9" fill="#fff"/>
+  </g>
+</svg>

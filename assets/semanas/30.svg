@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 30 : La bandera -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M15 15q10.5-7 21 0t21 0v14.5q-10.5 7-21 0t-21 0z" fill="#FFD428"/>
+  <path d="M15 29q10.5-7 21 0t21 0v7.5q-10.5 7-21 0t-21 0z" fill="#3465A4"/>
+  <path d="M15 36q10.5-7 21 0t21 0v7q-10.5 7-21 0t-21 0z" fill="#BF2E00"/>
+  <path d="M15 15q10.5-7 21 0t21 0v28q-10.5 7-21 0t-21 0z" fill="none" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13.5 11v48" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.5 11v48" fill="none" stroke="#E4DFD2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="13.5" cy="8" r="3.2" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

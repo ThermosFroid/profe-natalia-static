@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 7 : El 14 de febrero -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <rect x="12" y="14" width="40" height="40" rx="4" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 24V18a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 10v7M42 10v7" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 33l4-3v17" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 47V30l-7 11h10" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

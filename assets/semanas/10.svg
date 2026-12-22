@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 10 : Gabo -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <g transform="translate(32 21)"><path d="M1-1Q4-14 15-13 18-4 10 0 15 4 11 10 4 11 1 4z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-1-1Q-4-14-15-13-18-4-10 0-15 4-11 10-4 11-1 4z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="10" cy="-8" r="1.8" fill="#BF2E00"/>
+  <circle cx="-10" cy="-8" r="1.8" fill="#BF2E00"/>
+  <circle cx="7.5" cy="5.5" r="1.4" fill="#fff"/>
+  <circle cx="-7.5" cy="5.5" r="1.4" fill="#fff"/>
+  <path d="M0-4V7" fill="none" stroke="#22304A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0-4Q-1-10-4-12M0-4Q1-10 4-12" fill="none" stroke="#22304A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(9 27) rotate(-22) scale(.36)"><path d="M1-1Q4-14 15-13 18-4 10 0 15 4 11 10 4 11 1 4z" fill="#FFD428" stroke="#22304A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-1-1Q-4-14-15-13-18-4-10 0-15 4-11 10-4 11-1 4z" fill="#FFD428" stroke="#22304A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0-4V7" fill="none" stroke="#22304A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0-4Q-1-10-4-12M0-4Q1-10 4-12" fill="none" stroke="#22304A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><g transform="translate(55.5 22) rotate(24) scale(.36)"><path d="M1-1Q4-14 15-13 18-4 10 0 15 4 11 10 4 11 1 4z" fill="#FFD428" stroke="#22304A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-1-1Q-4-14-15-13-18-4-10 0-15 4-11 10-4 11-1 4z" fill="#FFD428" stroke="#22304A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M0-4V7" fill="none" stroke="#22304A" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0-4Q-1-10-4-12M0-4Q1-10 4-12" fill="none" stroke="#22304A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g><path d="M5 38h54v19H36q-4 3-8 0H5z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 55q-10-6-23-3V35q13-3 23 3 10-6 23-3v17q-13-3-23 3z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 38v17" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 40.5q7-.8 13 2M14 46q7-.8 13 2M50 40.5q-7-.8-13 2M50 46q-7-.8-13 2" fill="none" stroke="#22304A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

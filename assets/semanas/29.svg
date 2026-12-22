@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 29 : El 20 de julio -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <g transform="translate(32 33) scale(.76) translate(-32 -31.5)"><path d="M7 14v34M57 14v34" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 50V48q0-9 8-9h6q8 0 8 9v2z" fill="#22304A" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M16.5 38.5h7L20 45z" fill="#fff" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="20" cy="30" r="7.5" fill="#FFD428" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 29Q12 21.5 20 21.5T27.5 29q-1.5-2-3-2.5-4.5 1-9 0-1.5.5-3 2.5z" fill="#22304A" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15 29.3l3.3.9M25 29.3l-3.3.9" fill="none" stroke="#22304A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="17.2" cy="31.5" r="1" fill="#22304A"/>
+  <circle cx="22.8" cy="31.5" r="1" fill="#22304A"/>
+  <path d="M20 33.3q-2-.8-4 1.7 2.5.8 4-.4 1.5 1.2 4 .4-2-2.5-4-1.7z" fill="#22304A"/>
+  <path d="M33 50V48q0-9 8-9h6q8 0 8 9v2z" fill="#BF2E00" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M44 39.5v9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="44" cy="30" r="7.5" fill="#FFD428" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M36.5 29.5Q36 21.5 44 21.5T51.5 29.5q-5-.3-7.5-3.3-2 3-7.5 3.3z" fill="#22304A" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.5 29.6l3 .9M48.5 29.6l-3 .9" fill="none" stroke="#22304A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="41.2" cy="31.8" r="1" fill="#22304A"/>
+  <circle cx="46.8" cy="31.8" r="1" fill="#22304A"/>
+  <ellipse cx="44" cy="34.7" rx="2" ry="1.4" fill="#22304A"/>
+  <rect x="4" y="48" width="56" height="11" rx="1" fill="#E4DFD2" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="2" y="46" width="60" height="4.5" rx="1.5" fill="#FFD428" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M18 53v4M32 53v4M46 53v4" fill="none" stroke="#22304A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 43.5l12 1.5M27 43l-12 2.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33.8 20.5l-5 8.5h3l-2 8.5 6-10.5h-3.2l2.7-6.5z" fill="#BF2E00"/>
+  <path d="M7 4h50l4 9H3z" fill="#fff" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M8 4.8h8l-1.7 8.2H4.5zM24.5 4.8h7.5V13h-9zM40 4.8h8l2 8.2h-9z" fill="#BF2E00"/>
+  <path d="M3 13h58q0 5-4.8 5t-4.9-5q0 5-4.8 5t-4.8-5q0 5-4.9 5T32 13q0 5-4.8 5t-4.9-5q0 5-4.8 5t-4.8-5q0 5-4.9 5T3 13z" fill="#fff" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 4h50l4 9H3z" fill="none" stroke="#22304A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 5 : La arepa -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <ellipse cx="32" cy="36" rx="28" ry="21" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="32" cy="36" rx="22" ry="16" fill="#DCE7EC"/>
+  <path d="M14 34q0-15 18-15t18 15v4q0 14-18 14T14 38z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 34q0-15 18-15t18 15-18 14-18-14z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21 28l8 13M28 24l9 18M36 23l8 14" fill="none" stroke="#BF2E00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 26l10-3 4 7-9 5z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 12q-3-3 0-7M32 11q-3-3 0-7M42 12q-3-3 0-7" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

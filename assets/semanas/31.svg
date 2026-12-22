@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 31 : La Feria de las Flores -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <circle cx="32" cy="28" r="21" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="32.0" cy="24.0" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="35.8" cy="26.8" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="34.4" cy="31.2" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="29.6" cy="31.2" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="28.2" cy="26.8" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="32" cy="28" r="2.2" fill="#BF2E00"/>
+  <circle cx="32.0" cy="10.0" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="35.8" cy="12.8" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="34.4" cy="17.2" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="29.6" cy="17.2" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="28.2" cy="12.8" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="32" cy="14" r="2.2" fill="#FFD428"/>
+  <circle cx="44.0" cy="16.0" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="47.8" cy="18.8" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="46.4" cy="23.2" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="41.6" cy="23.2" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="40.2" cy="18.8" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="44" cy="20" r="2.2" fill="#FFD428"/>
+  <circle cx="45.0" cy="30.0" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="48.8" cy="32.8" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="47.4" cy="37.2" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="42.6" cy="37.2" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="41.2" cy="32.8" r="2.9" fill="#BF2E00" stroke="#22304A" stroke-width="1"/>
+  <circle cx="45" cy="34" r="2.2" fill="#FFD428"/>
+  <circle cx="32.0" cy="38.0" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="35.8" cy="40.8" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="34.4" cy="45.2" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="29.6" cy="45.2" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="28.2" cy="40.8" r="2.9" fill="#fff" stroke="#22304A" stroke-width="1"/>
+  <circle cx="32" cy="42" r="2.2" fill="#FFD428"/>
+  <circle cx="19.0" cy="30.0" r="2.9" fill="#3465A4" stroke="#22304A" stroke-width="1"/>
+  <circle cx="22.8" cy="32.8" r="2.9" fill="#3465A4" stroke="#22304A" stroke-width="1"/>
+  <circle cx="21.4" cy="37.2" r="2.9" fill="#3465A4" stroke="#22304A" stroke-width="1"/>
+  <circle cx="16.6" cy="37.2" r="2.9" fill="#3465A4" stroke="#22304A" stroke-width="1"/>
+  <circle cx="15.2" cy="32.8" r="2.9" fill="#3465A4" stroke="#22304A" stroke-width="1"/>
+  <circle cx="19" cy="34" r="2.2" fill="#FFD428"/>
+  <circle cx="20.0" cy="16.0" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="23.8" cy="18.8" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="22.4" cy="23.2" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="17.6" cy="23.2" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="16.2" cy="18.8" r="2.9" fill="#FFD428" stroke="#22304A" stroke-width="1"/>
+  <circle cx="20" cy="20" r="2.2" fill="#BF2E00"/>
+  <path d="M24 47l-5 12M40 47l5 12M22 53h20" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

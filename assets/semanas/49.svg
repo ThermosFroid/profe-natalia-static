@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 49 : El Día de las Velitas -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <circle cx="20" cy="7" r="3" fill="none" stroke="#22304A" stroke-width="2"/>
+  <path d="M20 10l13 9.5H7z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M5.5 19.5h29v4h-29z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7.5 23.5h25l-2.5 29H10z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13 26.5h14l-1.3 23H14.3z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="17.5" y="41" width="5" height="8.5" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 30q5 5 0 8-5-3 0-8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M10.2 32l1.3-2 1.2 2-1.2 2zM11 40l1.2-2 1.1 2-1.1 2zM27.3 32l1.2-2 1.3 2-1.3 2zM26.7 40l1.1-2 1.2 2-1.2 2z" fill="#fff"/>
+  <path d="M8 52.5h24V57H8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="37" y="42" width="6" height="15" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M40 31q5 5 0 8-5-3 0-8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="45.5" y="33" width="6" height="24" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48.5 22q5 5 0 8-5-3 0-8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="54" y="45" width="6" height="12" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M57 34q5 5 0 8-5-3 0-8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M3 58h58" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

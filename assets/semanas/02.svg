@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 2 : El puente -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M8 43h48a26 26 0 0 1-48 0z" fill="#3465A4"/>
+  <path d="M6 34q26-22 52 0v14h-7a9 9 0 0 0-18 0h-2a9 9 0 0 0-18 0H6z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M10 36q22-17 44 0" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47" cy="15" r="5" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M21 50h8M34 53h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

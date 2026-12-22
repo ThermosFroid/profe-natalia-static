@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 36 : No dar papaya -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <g transform="translate(32 33) scale(.6) translate(-49 -48)"><g transform="rotate(-18 36 46)"><path d="M36 14V9" fill="none" stroke="#22304A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 14c10 0 16 10 19 22 3 10 6 17 6 26 0 12-10 19-25 19S11 74 11 62c0-9 3-16 6-26 3-12 9-22 19-22z" fill="#9CCC65" stroke="#22304A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="26" cy="44" rx="4" ry="10" fill="#fff" opacity=".35"/>
+  </g><g transform="rotate(14 62 56)"><path d="M62 22c10 0 15 9 18 20 3 10 6 16 6 25 0 12-10 19-24 19S38 79 38 67c0-9 3-15 6-25 3-11 8-20 18-20z" fill="#7CB342" stroke="#22304A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 28c7 0 11 7 14 16 2 8 5 14 5 22 0 8-7 14-19 14S43 74 43 66c0-8 3-14 5-22 3-9 7-16 14-16z" fill="#F57C00"/>
+  <path d="M62 41c5 0 9 9 9 19 0 7-4 12-9 12s-9-5-9-12c0-10 4-19 9-19z" fill="#D8571A"/>
+  <g fill="#22304A"><circle cx="62" cy="47" r="2.5"/>
+  <circle cx="59" cy="54" r="2.5"/>
+  <circle cx="65" cy="54" r="2.5"/>
+  <circle cx="58" cy="61" r="2.5"/>
+  <circle cx="66" cy="61" r="2.5"/>
+  <circle cx="62" cy="66" r="2.5"/>
+  </g></g></g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 11 : La flor nacional -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <circle cx="32" cy="33" r="26" fill="#3465A4"/>
+  <path d="M32 60.5V46" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 60.5V46" fill="none" stroke="#127622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 60q-13 0-17-8 12-2 17 8z" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 25q-8-11 0-22 8 11 0 22zM29 29Q17 43 9 38q2-12 20-9zM35 29q12 14 20 9-2-12-20-9z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M31 27Q13 34 6 20q6-14 25 5zM33 27q18 7 25-7-6-14-25 5z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 23c-6 0-7 6-6 11-5 2-8 7-6 11q3 4 6 2 3 5 6 2 3 3 6-2 3 2 6-2c2-4-1-9-6-11 1-5 0-11-6-11z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27 34.5q5-2 10 0 3 1.5 4.5 4.5-9.5 5-19 0 1.5-3 4.5-4.5z" fill="#3465A4"/>
+  <path d="M32 24c-5 0-6 5.5-5 11q5 3.5 10 0c1-5.5 0-11-5-11z" fill="#FFD428"/>
+</svg>

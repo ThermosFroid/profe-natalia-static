@@ -1,6 +1,6 @@
 // Espace élève : connexion par e-mail et mot de passe, ouverture des exercices, suivi des résultats.
-// Chargé (type="module") sur toutes les pages d'exercices, sur espace.html et les pages
-// de l'espace (admin.html, bibliotheque.html, mes-cours.html, gestion-exercices.html, tableau-de-bord.html).
+// Chargé (type="module") sur toutes les pages d'exercices, sur espace.html (accueil de l'élève, avec accueil-espace.js) et les pages
+// de l'espace (mes-resultats.html, admin.html, bibliotheque.html, mes-cours.html, gestion-exercices.html, tableau-de-bord.html).
 //
 // Sur une page d'exercices, les moteurs (exercices.js, match.js…) se sont inscrits dans window.LANCEURS
 // sans démarrer. Une fois un compte d'élève connecté, ce script lit dans Firestore le contenu des exercices de la page que la prof
@@ -60,6 +60,7 @@ function intro(){
 }
 
 function formulaire(){
+  zone.hidden = false;  // cachée si une session était ouverte (barre)
   zone.classList.remove('connecte');
   const i = intro();
   box.innerHTML = `<div class="acces-grid">
@@ -108,7 +109,8 @@ function formulaire(){
 // Sur une page d'exercices, pas de bonjour : la zone reste cachée, sauf pour un message (probleme).
 function barre(){
   zone.classList.add('connecte');
-  if(EXOS){ box.innerHTML = ''; zone.hidden = true; return; }
+  // Pages d'exercices : rien ; accueil : le bonjour est dans l'en-tête de la page (accueil-espace.js)
+  if(EXOS || PAGE === 'espace'){ box.innerHTML = ''; zone.hidden = true; return; }
   // Petite touche d'espagnol, comme sur le reste du site : « ¡Hola, Maria! ».
   box.innerHTML = `<div class="acces-barre">
     <p class="salut">¡Hola${session.nom ? `, <b>${esc(session.nom)}</b>` : ''}!${session.nom ? '' : ` <span class="muted">${esc(session.email)}</span>`}</p>
@@ -116,6 +118,7 @@ function barre(){
 }
 
 function refus(){
+  zone.hidden = false;
   zone.classList.remove('connecte');
   box.innerHTML = `<div class="card acces-card">
     <div class="eyebrow">${T('Accès', 'Acceso')}</div>
@@ -189,7 +192,7 @@ async function ouvrir(){
     try { f(C); } catch(err){ console.error(err); }
   }
   // Lien vers un exercice précis (#serestar…) : on y va maintenant qu'il est affiché.
-  const cible = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const cible = location.hash && document.getElementById(location.hash.slice(1));
   if(cible) cible.scrollIntoView();
   sommaire();
 }
@@ -283,18 +286,16 @@ window.suivi = {
   }
 };
 
-// Page « Mon espace » : les résultats de l'élève.
+// Page « Mes résultats » (mes-resultats.html) : tous les résultats de l'élève.
 async function mesResultats(){
   const sec = document.getElementById('mes-resultats');
   if(!sec) return;
   sec.hidden = false;
-  // Lien « Mes résultats » du menu (espace.html#mes-resultats) : la section était cachée, on y descend maintenant.
-  if(location.hash === '#mes-resultats') sec.scrollIntoView();
   const liste = sec.querySelector('.liste');
   liste.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
   try {
     const snap = await getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid)));
-    const r = snap.docs.map(d => d.data()).sort((a, b) => (b.date?.toMillis() || 0) - (a.date?.toMillis() || 0));
+    const r = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.date?.toMillis() || 0) - (a.date?.toMillis() || 0));
     if(!r.length){
       liste.innerHTML = `<div class="card vide"><h3>${T('Pas encore d\'exercice terminé', 'Todavía no has terminado ningún ejercicio')}</h3>
         <p>${T('Chaque exercice que vous terminez apparaîtra ici, avec votre score.', 'Cada ejercicio que termines aparecerá aquí, con tu puntaje.')}</p>
@@ -309,8 +310,11 @@ async function mesResultats(){
         <div class="card"><small>${T('Sans faute', 'Sin errores')}</small><strong>${parfaits}</strong></div>
       </div>
       <div class="tab-wrap"><table class="tab"><thead><tr><th>${T('Date', 'Fecha')}</th><th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th></tr></thead><tbody>`
-      + r.map(x => `<tr><td class="date">${date(x.date)}</td><td><a href="${esc(x.page)}.html">${esc(x.titre)}</a><span class="page">${esc(nomPage(x.page))}</span></td><td>${pastille(x.score, x.total)}</td><td>${listeErreurs(x.erreurs)}</td></tr>`).join('')
+      + r.map(x => `<tr id="r-${esc(x.id)}"><td class="date">${date(x.date)}</td><td><a href="${esc(x.page)}.html">${esc(x.titre)}</a><span class="page">${esc(nomPage(x.page))}</span></td><td>${pastille(x.score, x.total)}</td><td>${listeErreurs(x.erreurs)}</td></tr>`).join('')
       + '</tbody></table></div>';
+    // Venu d'un des derniers résultats de l'accueil (#r-…) : on descend à sa ligne, avec le détail de ses erreurs ouvert
+    const ligne = location.hash.startsWith('#r-') && document.getElementById(location.hash.slice(1));
+    if(ligne){ const d = ligne.querySelector('details'); if(d) d.open = true; ligne.scrollIntoView({block: 'center'}); }
   } catch(err){ liste.innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; }
 }
 
@@ -338,8 +342,8 @@ if(sortie){
 }
 
 // Connexion par le formulaire de espace.html (page où mène « Espace élève » sans connexion) : la prof arrive
-// ensuite sur la page Élèves (admin.html) plutôt que sur « Mes résultats ». Ailleurs (page d'exercices, Agenda…),
-// ou en revenant sur espace.html déjà connectée (lien « Résultats »), elle reste sur la page.
+// ensuite sur la page Élèves (admin.html) plutôt que sur l'accueil des élèves. Ailleurs (page d'exercices, Agenda…),
+// ou en revenant sur espace.html déjà connectée, elle reste sur la page.
 let vientDeSeConnecter = false;
 
 onAuthStateChanged(auth, async user => {
@@ -356,6 +360,6 @@ onAuthStateChanged(auth, async user => {
   if(session.admin && vientDeSeConnecter && PAGE === 'espace'){ location.replace('admin.html'); return; }
   barre();
   if(EXOS) await ouvrir();
-  if(PAGE === 'espace') mesResultats();
+  if(PAGE === 'mes-resultats') mesResultats();
   pret(session);
 });

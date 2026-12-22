@@ -66,14 +66,17 @@ des exercices et les résultats sont dans Firebase (projet `profe-natalia`, form
 
 - `firebase.js` : la connexion au projet (configuration publique, pas un secret).
 - `espace.js` : formulaire de connexion, ouverture des exercices, enregistrement des résultats. Chargé sur
-  toutes les pages d'exercices, sur `espace.html` (« Mon espace ») et les pages de l'espace (`admin.html`, `bibliotheque.html`,
+  toutes les pages d'exercices, sur `espace.html` (l'accueil de l'élève), `mes-resultats.html` et les pages de l'espace (`admin.html`, `bibliotheque.html`,
   `mes-cours.html`, `gestion-exercices.html`, `tableau-de-bord.html`).
+- `accueil-espace.js` : l'accueil de l'élève (`espace.html`) : prochain cours, anecdote de la semaine (`semanas.js`, dessins
+  `assets/semanas/`), voyage en Colombie (`voyage.js`), progrès, et le repaso de ses erreurs ou un défi du jour, joués par
+  `exercices.js` dans une fenêtre (collection `repasos`, un document par élève).
 - `admin.js` : la page Administration (ajouter, suspendre, supprimer des élèves ; voir leurs résultats ; combien d'exercices
   sont ouverts à chacun, et le bouton « Gérer les exercices »).
 - `gestion-exercices.js` : la page Gestion des exercices (administratrices seulement, sans entrée dans le menu : on y arrive
   depuis le tableau de l'Administration) : ouvrir ou fermer les exercices d'un élève (fiche `eleves`, champ `ouverts`).
 - `catalogue-exercices.js` : **généré par `maj_site.py`** à partir de `exercices.html` et des pages d'exercices (FR et ES) :
-  catégories, cartes, étapes et exercices, avec leur niveau. Un exercice = un bloc `.exblock` (clé `page:ancre`,
+  catégories, cartes, étapes et exercices, avec leur niveau et la clé de leurs résultats (`res`). Un exercice = un bloc `.exblock` (clé `page:ancre`,
   `presente:tener`), ou une page sans bloc (clé `page`, `numeros`). Pour qu'un exercice puisse être ouvert, son bloc doit
   être montré par une carte de `exercices.html` et, sur une page de conjugaison, par une pastille du sommaire (le script
   le vérifie). Sur toute page à sommaire « Votre parcours », FR et ES, le script signale aussi un bloc sans pastille.
@@ -129,7 +132,7 @@ dans `situacion-<nom>.js`), son bloc dans la page (`data-exo`, `data-set`), puis
 
 Page `admin.html` (lien « Administration » une fois connecté) : ajouter une élève (nom, e-mail, langue de l'e-mail)
 crée son compte et lui envoie l'e-mail pour choisir son mot de passe. « Suspendre » coupe l'accès sans rien effacer ;
-« Supprimer » efface l'élève, ses résultats et l'historique de ses prêts de livres (refusé tant qu'elle a un livre chez elle ; son compte de connexion reste dans *Authentication*, à supprimer à la main).
+« Supprimer » efface l'élève, ses résultats, son repaso et l'historique de ses prêts de livres (refusé tant qu'elle a un livre chez elle ; son compte de connexion reste dans *Authentication*, à supprimer à la main).
 
 Page `bibliotheque.html` (« Bibliothèque » dans le menu de l'Espace prof) : les livres (ajout, fiche, modification, suppression)
 et les prêts (prêter, livre rendu, modifier la date de retour prévue, ou celle du rendu, et la note, supprimer). Le lien « Livres » de la page Administration ouvre les prêts d'une élève.

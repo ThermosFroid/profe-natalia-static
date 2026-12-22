@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 46 : Sumercé -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M3 58q3-16 13-18h12q10 2 13 18z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M5.7 50.5q16.3 4 32.6 0l1 3.5q-17.3 4-34.6 0z" fill="#FFD428"/>
+  <path d="M16 40l6 7 6-7z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="22" cy="29" r="9.5" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 29q0-9 9.5-9t9.5 9q-6-1-9.5-5-3.5 4-9.5 5z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12.5 29Q10 36 12 45M31.5 29Q34 36 32 45" fill="none" stroke="#22304A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 43v1.5M32 43v1.5" fill="none" stroke="#BF2E00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="18.5" cy="30" r="1.2" fill="#22304A"/>
+  <circle cx="25.5" cy="30" r="1.2" fill="#22304A"/>
+  <path d="M18 33.7q4 3.2 8 0" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 19.5q0-11 4-11.5 4 1.5 8 0 4 .5 4 11.5z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14.3 15.5h15.4l.3 4H14z" fill="#BF2E00"/>
+  <path d="M6.5 20.5q15.5 3.5 31 0" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 20.5q15 3.3 30 0" fill="none" stroke="#E4DFD2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43.5 13H56q4 0 4 4v10q0 4-4 4H45l-7.5 4.5 2-7.5V17q0-4 4-4z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M50 27.5q-6.5-4.3-6.5-7.5 0-3 3-3 2.3 0 3.5 2.3 1.2-2.3 3.5-2.3 3 0 3 3 0 3.2-6.5 7.5z" fill="#BF2E00"/>
+</svg>

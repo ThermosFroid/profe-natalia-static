@@ -8,7 +8,7 @@
 //   - chaque chiffre est comparé à la période précédente de même longueur.
 // Lit : cours, eleves, contacts, agenda/reglages, indispos, prets (tout, une fois), et resultats de la période choisie.
 // Les heures sont celles de Paris, comme dans l'agenda (mêmes fonctions de date que mes-cours.js).
-import { quandPret } from './espace.js?v=2c978855';
+import { quandPret } from './espace.js?v=24088680';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, collection, query, where, Timestamp, montant,
   nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE

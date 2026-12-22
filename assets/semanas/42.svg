@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Semaine 42 : El país de las aves -->
+  <circle cx="32" cy="33" r="26" fill="#fff"/>
+  <path d="M21 40L12 61l5 .5L29 44z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M25 42L18.5 62l4-.5L32 44z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M5 48.5q26-3 54-.5" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5 48.5q26-3 54-.5" fill="none" stroke="#9A5F38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 47q-1-9 9-10 1 9-9 10z" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M48 49.5q6 0 8 7.5-8 0-8-7.5z" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 43Q16 27 25 16 30 6 39 6q10 0 10.5 11 .3 6-3 11-2 13-13 18.5-9 2-13.5-3.5z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M39.5 12q6-1.5 9.5 1.5v7.5q-5 3-9.5-1-2-4.5 0-8z" fill="#fff"/>
+  <path d="M47.5 11.5q9 0 9.5 8 0 4-2.5 6-.5-4-4-4.5-3 0-3-4z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M47.5 21q3-.5 4.5 1.5-.5 4-4.5 3.5z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="43.5" cy="15.5" r="1.7" fill="#22304A"/>
+  <path d="M24.5 22q9-1 11 7 0 11-15 20-6-15 4-27z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M22 30.5q1-4.5 3.3-7.2 7.3-.3 8.9 5.2-1 4-3.2 6.5-4-1-9.8 1.5z" fill="#FFD428"/>
+  <path d="M21.5 36.5q6-2.5 10-1.5M22 42q3-1.5 5.5-1.5" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 45v4.5M36.5 44v5" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

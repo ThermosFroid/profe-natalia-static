@@ -83,6 +83,7 @@ TEXTES = {
                espace_agenda=('Mes cours et agenda', 'Demandes, agenda et disponibilités'),
                espace_biblio=('Bibliothèque', 'Livres et prêts'),
                espace_tdb=('Tableau de bord', 'Heures, recettes et élèves'),
+               espace_accueil=('Mon accueil', 'Prochain cours, repaso et voyage'),
                espace_ex=('Mes exercices', 'Conjugaison, grammaire, vocabulaire…'),
                espace_res=('Mes résultats', 'Vos scores et le détail de vos erreurs'),
                espace_cours=('Mes cours et agenda', 'Demander un cours et vos cours à venir'),
@@ -94,8 +95,9 @@ TEXTES = {
                       ('bibliotheque.html', 'Bibliothèque', 'Bibliothèque', 'si-admin'),
                       # « Dashboard » : exception voulue au site sans mot anglais (choix du 2026-12-20, DECISIONS.md)
                       ('tableau-de-bord.html', 'Dashboard', 'Tableau de bord', 'si-admin'),
+                      ('espace.html', 'Accueil', 'Mon accueil', 'si-eleve'),
                       ('exercices.html', 'Exercices', 'Mes exercices', ''),
-                      ('espace.html#mes-resultats', 'Résultats', 'Mes résultats', ''),
+                      ('mes-resultats.html', 'Résultats', 'Mes résultats', ''),
                       ('mes-cours.html', 'Agenda', 'Mon agenda', 'si-eleve'),
                       ('bibliotheque.html', 'Bibliothèque', 'Bibliothèque', 'si-eleve')],
                compte='Mon compte', accueil=('Accueil du site', 'Cours, tarifs, contact…'),
@@ -110,6 +112,7 @@ TEXTES = {
                espace_agenda=('Mis clases y agenda', 'Solicitudes, agenda y horarios'),
                espace_biblio=('Biblioteca', 'Libros y préstamos'),
                espace_tdb=('Panel de control', 'Horas, ingresos y estudiantes'),
+               espace_accueil=('Mi inicio', 'Próxima clase, repaso y viaje'),
                espace_ex=('Mis ejercicios', 'Conjugación, gramática, vocabulario…'),
                espace_res=('Mis resultados', 'Tus puntajes y el detalle de tus errores'),
                espace_cours=('Mis clases y agenda', 'Pide una clase y mira tus próximas clases'),
@@ -118,8 +121,9 @@ TEXTES = {
                       ('mes-cours.html', 'Agenda', 'Agenda', 'si-admin'),
                       ('bibliotheque.html', 'Biblioteca', 'Biblioteca', 'si-admin'),
                       ('tableau-de-bord.html', 'Dashboard', 'Panel de control', 'si-admin'),
+                      ('espace.html', 'Inicio', 'Mi inicio', 'si-eleve'),
                       ('exercices.html', 'Ejercicios', 'Mis ejercicios', ''),
-                      ('espace.html#mes-resultats', 'Resultados', 'Mis resultados', ''),
+                      ('mes-resultats.html', 'Resultados', 'Mis resultados', ''),
                       ('mes-cours.html', 'Agenda', 'Mi agenda', 'si-eleve'),
                       ('bibliotheque.html', 'Biblioteca', 'Biblioteca', 'si-eleve')],
                compte='Mi cuenta', accueil=('Inicio del sitio', 'Clases, tarifas, contacto…'),
@@ -196,7 +200,7 @@ def rubrique(page):
 
 def ligne_espace(page):
     """La ligne du sous-menu de l'espace à marquer comme active pour cette page."""
-    if page in ('admin.html', 'bibliotheque.html', 'mes-cours.html', 'tableau-de-bord.html'):
+    if page in ('espace.html', 'mes-resultats.html', 'admin.html', 'bibliotheque.html', 'mes-cours.html', 'tableau-de-bord.html'):
         return page
     if page == 'gestion-exercices.html':
         return 'admin.html'  # sans ligne à elle dans le menu : on y arrive depuis le tableau des élèves de l'Administration
@@ -214,7 +218,7 @@ def entete(chemin, espace=False):
     # Rubrique active : « page » si c'est la page elle-même ; « true » si la page est une ligne du sous-menu
     # (exercices, administration), pour qu'une seule ligne soit annoncée comme la page en cours.
     cur = lambda href: (f' aria-current="{"page" if href == page else "true"}"' if href == actif else '')
-    # Sous-menu de l'espace : Administration, Mes cours et agenda, Bibliothèque et Tableau de bord (administratrices seulement, classe si-admin), exercices,
+    # Sous-menu de l'espace : Administration, Mes cours et agenda, Bibliothèque et Tableau de bord (administratrices seulement, classe si-admin), accueil de l'élève (si-eleve), exercices,
     # résultats, Mes cours et agenda et Bibliothèque pour les élèves (même page, autre description, classe si-eleve), déconnexion. Le lien espace.html?sortir déconnecte (espace.js), depuis n'importe quelle page.
     ligne = ligne_espace(page)
     def entree(href, texte, classe=''):
@@ -226,8 +230,9 @@ def entete(chemin, espace=False):
             + entree('mes-cours.html', t['espace_agenda'], 'si-admin')
             + entree('bibliotheque.html', t['espace_biblio'], 'si-admin')
             + entree('tableau-de-bord.html', t['espace_tdb'], 'si-admin')
+            + entree('espace.html', t['espace_accueil'], 'si-eleve')
             + entree('exercices.html', t['espace_ex'])
-            + entree('espace.html#mes-resultats', t['espace_res'])
+            + entree('mes-resultats.html', t['espace_res'])
             + entree('mes-cours.html', t['espace_cours'], 'si-eleve')
             + entree('bibliotheque.html', t['espace_livres'], 'si-eleve')
             + '<a class="sortir" href="espace.html?sortir"><svg viewBox="0 0 24 24" aria-hidden="true">'
@@ -274,10 +279,10 @@ def entete(chemin, espace=False):
         icone = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
         maison = icone('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>')
         porte = icone('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>')
-        for c, href, lib in (('si-eleve', 'exercices.html', MENU[lang][-1][1]), ('si-admin', 'admin.html', t['prof'])):
+        for c, href, lib in (('si-eleve', 'espace.html', MENU[lang][-1][1]), ('si-admin', 'admin.html', t['prof'])):
             logo += (f'<a class="logo esp-seul {c}" href="{href}"><img src="{pre}assets/logo.svg" width="40" height="40" alt="">'
                      f'<span class="nom">Profe Natalia<span class="etiq-espace">{lib}</span></span></a>\n')
-        ici = 'espace.html#mes-resultats' if page == 'espace.html' else ligne_espace(page)
+        ici = ligne_espace(page)
         for href, court, long, c in t['barre']:
             ac = ' aria-current="page"' if href == ici else ''
             classes = ' '.join(filter(None, ('esp-seul lien-esp', c)))
@@ -433,6 +438,17 @@ def cartes_exercices(lang):
     return groupes
 
 
+# Clé de chaque bloc dans les résultats des élèves (« presente:tener » → « pres_tener »), remplie par exercices_page()
+CLES_RESULTAT = {}
+
+
+def cle_resultat(corps):
+    """La clé que le moteur donne à suivi.fin pour cet exercice : data-cle de la carte (situations), data-exo,
+    ou « images » pour un plateau de vocabulaire (match.js)."""
+    m = re.search(r'data-cle="(\w+)"', corps) or re.search(r'data-exo="(\w+)"', corps)
+    return m[1] if m else 'images' if 'id="board"' in corps else ''
+
+
 def exercices_page(chemin):
     """Les exercices d'une page : [(ancre, titre h2, niveau de la pastille ou '')], et les étapes de son sommaire :
     [(titre, [(ancre, nom, sous-titre)])]. Sommaire sans étapes (situations) : une seule étape, de titre vide."""
@@ -444,6 +460,7 @@ def exercices_page(chemin):
         pill = re.search(r'<span class="pill[^"]*">([^<]*)</span>', corps)
         niveau = re.search(NIVEAU, pill[1]) if pill else None
         blocs.append((ancre, texte_seul(titre[1]) if titre else ancre, niveau[1] if niveau else ''))
+        CLES_RESULTAT[os.path.basename(chemin)[:-5] + ':' + ancre] = cle_resultat(corps)
     def puces(zone):
         ps = []
         for a in re.finditer(r'<a class="puce-exo[^"]*" href="#([^"]+)">(.*?)</a>', zone, re.S):
@@ -481,7 +498,11 @@ def catalogue(signale):
             def exo(a, nom, sous, n):
                 cle = page + ':' + a if a else page
                 vues.add(cle)
-                return {'cle': cle, 'nom': nom, 'sous': sous, 'niveau': n or niv}
+                # Page d'un seul exercice sans bloc : un plateau (images), ou un moteur qui porte le nom de la page (numeros, saludos)
+                res = CLES_RESULTAT.get(cle) if a else cle_resultat(contenu_principal(open(fichier, encoding='utf-8').read())) or page
+                if not res:
+                    signale(fichier, f'exercice {cle} : clé des résultats introuvable (data-exo ou data-cle)')
+                return {'cle': cle, 'res': res, 'nom': nom, 'sous': sous, 'niveau': n or niv}
             if not blocs:
                 etapes = [{'titre': ['', ''], 'ex': [exo('', [tfr, tes], ['', ''], niv)]}]
             elif etapes_fr and not ancre and all(t for t, _ in etapes_fr) and any(len(ps) > 1 for _, ps in etapes_fr):
@@ -519,9 +540,9 @@ def catalogue(signale):
     lignes = ',\n'.join('  ' + json.dumps(g, ensure_ascii=False, separators=(',', ':')) for g in groupes)
     texte = ('// Fichier généré par _outils/maj_site.py à partir de exercices.html et des pages d\'exercices (FR et ES) :\n'
              '// ne pas le modifier à la main. Chaque catégorie de exercices.html, ses cartes, leurs étapes et leurs exercices.\n'
-             '// Exercice : cle (« page:ancre », ou « page » pour une page d\'un seul exercice sans bloc), nom et sous-titre\n'
-             '// [français, espagnol], niveau (« A1–A2 ») et niv (le plus bas : « A1 »). Lu par gestion-exercices.js, admin.js\n'
-             '// et cartes-exercices.js.\n'
+             '// Exercice : cle (« page:ancre », ou « page » pour une page d\'un seul exercice sans bloc), res (clé de ses\n'
+             '// résultats, avec la page), nom et sous-titre [français, espagnol], niveau (« A1–A2 ») et niv (le plus bas : « A1 »). Lu par gestion-exercices.js, admin.js,\n'
+             '// cartes-exercices.js et accueil-espace.js.\n'
              'export const CATALOGUE = [\n' + lignes + '\n];\n')
     if not os.path.exists(CATALOGUE) or open(CATALOGUE, encoding='utf-8').read() != texte:
         ecrit(CATALOGUE, texte)
