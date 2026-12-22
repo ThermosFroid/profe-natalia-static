@@ -13,7 +13,7 @@ import {
 import { quandPret } from './espace.js?v=24088680';
 import { CATALOGUE } from './catalogue-exercices.js?v=de6468a8';
 import { VILLES, SCENES, COTE, PAS, xy } from './voyage.js?v=fc592077';
-import { SEMANAS } from './semanas.js?v=1634fb4c';
+import { SEMANAS } from './semanas.js?v=b739fd55';
 
 const ES = document.documentElement.lang === 'es', LOC = ES ? 'es-CO' : 'fr-FR', L = ES ? 1 : 0;
 const JOUR = 24 * 3600e3, SEMAINE = 7 * JOUR, REUSSI = .75;

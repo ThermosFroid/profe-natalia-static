@@ -204,8 +204,8 @@ export const SEMANAS = [
       'Sin guascas, dicen los bogotanos, eso no es ajiaco.']},
   // 29
   {titre: 'El 20 de julio',
-    texte: ['L\'indépendance a commencé par une dispute. Le 20 juillet 1810, jour de marché à Bogotá, on demande à un commerçant espagnol, Llorente, de prêter un objet. Il refuse, le ton monte et la foule se soulève. Il faudra encore neuf ans de lutte pour gagner vraiment l\'indépendance, en 1819.',
-      'La independencia empezó con una pelea. El 20 de julio de 1810, día de mercado en Bogotá, le piden prestado un objeto a un comerciante español, Llorente. Él se niega, los ánimos se calientan y la gente se levanta. Harán falta nueve años más de lucha para ganar de verdad la independencia, en 1819.'],
+    texte: ['L\'indépendance a commencé par une dispute. Le 20 juillet 1810, jour de marché à Bogotá, on demande à un commerçant espagnol, Llorente, de prêter un objet. Il refuse, le ton monte et la foule se soulève. Il faudra encore neuf ans de lutte pour gagner vraiment l\'indépendance, en 1819. Aujourd\'hui, chaque 20 juillet, on fête ce jour avec de grands défilés militaires.',
+      'La independencia empezó con una pelea. El 20 de julio de 1810, día de mercado en Bogotá, le piden prestado un objeto a un comerciante español, Llorente. Él se niega, los ánimos se calientan y la gente se levanta. Harán falta nueve años más de lucha para ganar de verdad la independencia, en 1819. Hoy, cada 20 de julio, se celebra ese día con grandes desfiles militares.'],
     q: '¿Qué objeto no quiso prestar Llorente?', o: ['un florero', 'un caballo', 'un sombrero'],
     why: ['Un vase ! La maison où il tenait sa boutique est aujourd\'hui un musée.',
       '¡Un florero! La casa donde tenía su tienda es hoy un museo.']},
