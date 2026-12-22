@@ -1,14 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Semaine 34 : El sombrero vueltiao -->
+  <!-- Semaine 34 : El sombrero vueltiao (d'après des photos : bords relevés et rayés, dessus rond à cercles, panneaux de motifs sur le tour) -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <ellipse cx="32" cy="43" rx="30" ry="13" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <ellipse cx="32" cy="42.5" rx="27" ry="11.3" fill="none" stroke="#22304A" stroke-width="1.6"/>
-  <ellipse cx="32" cy="42.5" rx="22.8" ry="9.2" fill="none" stroke="#22304A" stroke-width="3" stroke-dasharray="2.2 2"/>
-  <ellipse cx="32" cy="42.5" rx="18.8" ry="7.3" fill="none" stroke="#22304A" stroke-width="2"/>
-  <path d="M15.5 41.5Q16 29 19 21.5 21.5 15 28 17q4 1.5 8 0 6.5-2 9 4.5Q48 29 48.5 41.5 32 48.5 15.5 41.5z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M16.2 37.5q15.8 6.3 31.6 0l.4 4Q32 48 15.8 41.5z" fill="#22304A"/>
-  <path d="M17.2 27.5q14.8 5.8 29.8 0l1 6q-16 5.8-31.8 0z" fill="#22304A"/>
-  <path d="M18.6 21.2q13.4 4.2 26.8 0l.8 2.4q-14.2 4.3-28.4 0z" fill="#22304A"/>
-  <path d="M22 29.52l1.9 2.3-1.9 2.3-1.9-2.3zM27 30.56l1.9 2.3-1.9 2.3-1.9-2.3zM32 30.9l1.9 2.3-1.9 2.3-1.9-2.3zM37 30.56l1.9 2.3-1.9 2.3-1.9-2.3zM42 29.52l1.9 2.3-1.9 2.3-1.9-2.3z" fill="#E4DFD2"/>
-  <path d="M20.5 40.6l2 .7M25.5 42.2l2.2.5M30.9 43h2.2M36.3 42.7l2.2-.5M41.5 41.3l2-.7" fill="none" stroke="#E4DFD2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(0 -3) rotate(-5 32 34)">
+  <g transform="translate(32 43)">
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -0.6) scale(0.93)" fill="#F3E9D2"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -1.1) scale(0.86)" fill="#22304A"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -1.7) scale(0.79)" fill="#F3E9D2"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -2.3) scale(0.71)" fill="#22304A"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -3.0) scale(0.63)" fill="#F3E9D2"/>
+    <path d="M-30-6C-29-13-20-11-13-8H13C20-11 29-14 30-8 31 5 16 14 0 14S-31 5-30-6z" transform="translate(0 -3.7) scale(0.54)" fill="#22304A"/>
+  </g>
+  <g transform="translate(32 41) scale(1.06 .8) translate(-32 -41)">
+  <clipPath id="v"><path d="M18.5 17C18 25 16.5 33 16 40Q32 48.5 48 40C47.5 33 46 25 45.5 17z"/></clipPath>
+  <path d="M18.5 17C18 25 16.5 33 16 40Q32 48.5 48 40C47.5 33 46 25 45.5 17z" fill="#F3E9D2"/>
+  <g clip-path="url(#v)">
+    <path d="M27 20h10l.8 18h-11.6zM17 18l5 2.5-1.5 17-5.5-2zM47 18l-5 2.5 1.5 17 5.5-2z" fill="#22304A"/>
+    <path d="M32 24.6l2.3 2.9-2.3 2.9-2.3-2.9zM32 31.4l2.4 2.9-2.4 2.9-2.4-2.9zM19.5 22.5l1.3 2.7-1.5 2.5-1.2-3zM18.8 30l1.3 2.7-1.5 2.5-1.2-3zM44.5 22.5l-1.3 2.7 1.5 2.5 1.2-3zM45.2 30l-1.3 2.7 1.5 2.5 1.2-3z" fill="#F3E9D2"/>
+    <path d="M24.3 22.5l-.7 14M39.7 22.5l.7 14" fill="none" stroke="#22304A" stroke-width="1.2" stroke-dasharray="2 1.6"/>
+    <path d="M15 34.5q17 8.5 34 0V48H15z" fill="#22304A"/>
+    <path d="M17.3 39.7l2.5-.7 2 2.6 2.7-1.5 2.3 2.5 2.7-1.9 2.5 2.1 2.5-2.1 2.7 1.9 2.3-2.5 2.7 1.5 2-2.6 2.5.7" fill="none" stroke="#F3E9D2" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <path d="M18.5 17C18 25 16.5 33 16 40Q32 48.5 48 40C47.5 33 46 25 45.5 17z" fill="none" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="32" cy="16.5" rx="13.5" ry="6.8" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="32" cy="16.2" rx="11" ry="5.2" fill="#F3E9D2"/>
+  <ellipse cx="32" cy="16" rx="7.8" ry="3.5" fill="#22304A"/>
+  <ellipse cx="32" cy="15.9" rx="4.2" ry="1.7" fill="#F3E9D2"/>
+  </g>
+  </g>
 </svg>
