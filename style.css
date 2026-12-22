@@ -1511,6 +1511,8 @@ header.esp .menu-site{align-items:center;gap:10px;font-weight:400}
 /* « Esta semana » : l'anecdote à gauche, sa petite question à droite */
 .anecdote{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 56px;align-items:center}
 .anecdote h2{font-size:clamp(26px,3vw,32px)}
+/* Dates de la semaine, à côté du sur-titre */
+.anecdote .dates{font-weight:400;font-size:14px;letter-spacing:0;text-transform:none;color:var(--grey)}
 .recit{display:grid;grid-template-columns:170px minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
 .recit img{display:block;width:100%;height:auto}
 .petite-q{padding:22px 24px;box-shadow:var(--ombre)}

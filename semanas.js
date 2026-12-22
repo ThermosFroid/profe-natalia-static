@@ -1,10 +1,10 @@
-// « Esta semana » : 52 anecdotes sur la Colombie, une par semaine de l'année, pour l'accueil de l'espace élève (accueil-espace.js).
-// Semaine 1 = du 1er au 7 janvier, et ainsi de suite ; la 52e va du 24 au 31 décembre. Les fêtes à date fixe tombent donc toujours
-// la bonne semaine ; celles qui bougent (carnaval, Semaine sainte) sont écrites sans date.
+// « Esta semana » : 53 anecdotes sur la Colombie, une par semaine de l'année (la 53e ne sert que les années de 53 semaines), pour l'accueil de l'espace élève (accueil-espace.js).
+// Une semaine va du lundi au dimanche. L'ordre ci-dessous est celui de l'année ; les fêtes sont posées chaque année sur leur vraie semaine
+// (ordreSemanas, en bas du fichier), les autres anecdotes gardent leur ordre dans les semaines qui restent.
 // titre et q (la petite question) en espagnol dans les deux langues ; o : la bonne réponse en premier (l'ordre change à l'affichage) ;
 // texte et why (l'explication) : [français, espagnol]. Le texte peut donner la réponse (la question vérifie qu'on l'a compris) ; le dessin ne la montre
 // que si le texte la donne.
-// Dessin de la semaine : assets/semanas/01.svg à 52.svg.
+// Dessin de la semaine : assets/semanas/01.svg à 53.svg.
 export const SEMANAS = [
   // 1
   {titre: 'Carnaval de Negros y Blancos',
@@ -369,5 +369,47 @@ export const SEMANAS = [
       'El 31 de diciembre, a medianoche, se comen doce uvas, una por cada deseo. Después, algunos salen corriendo a darle la vuelta a la manzana con una maleta en la mano.'],
     q: '¿Por qué salen con una maleta?', o: ['para viajar en el año nuevo', 'para buscar trabajo', 'para vender ropa'],
     why: ['Et l\'on porte quelque chose de jaune, pour la chance. ¡Feliz año!',
-      'Y se lleva puesto algo amarillo, para la buena suerte. ¡Feliz año!']}
+      'Y se lleva puesto algo amarillo, para la buena suerte. ¡Feliz año!']},
+  // 53 : seulement les années de 53 semaines (2029, 2035…)
+  {titre: '¿Y vos?',
+    texte: ['À Medellín et à Cali, on entend souvent « vos » à la place de « tú ». Le verbe change un peu, car on dit « vos sos » au lieu de « tú eres » et « vos tenés » au lieu de « tú tienes ». On l\'emploie entre amis ou en famille, et beaucoup de gens y sont très attachés, car il fait partie de l\'identité de leur région.',
+      'En Medellín y en Cali se oye mucho «vos» en lugar de «tú». El verbo cambia un poco, pues se dice «vos sos» en vez de «tú eres» y «vos tenés» en vez de «tú tienes». Se usa entre amigos o en familia, y mucha gente le tiene un gran cariño, porque es parte de la identidad de su región.'],
+    q: '¿Cómo se dice «tú quieres» con «vos»?', o: ['vos querés', 'vos quiere', 'vos quiero'],
+    why: ['L\'accent tombe sur la fin, comme dans « vos hablás » ou « vos vivís ». Les Argentins parlent ainsi, eux aussi.',
+      'El acento va al final, como en «vos hablás» o «vos vivís». Los argentinos también hablan así.']}
 ];
+
+// --- La semaine de chaque anecdote ---
+const JOUR = 24 * 3600e3;
+const jour = (a, m, j) => Date.UTC(a, m - 1, j);
+// Le n-ième jour de la semaine d'un mois (0 : dimanche, 6 : samedi)
+const nieme = (a, m, n, j) => jour(a, m, 1 + (j - new Date(jour(a, m, 1)).getUTCDay() + 7) % 7 + 7 * (n - 1));
+// Dimanche de Pâques (calcul grégorien de Meeus)
+function paques(a){
+  const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((8 * c + 13) / 25);
+  const h = (19 * b + c - e - g + 15) % 30, i = Math.floor(d / 4), k = d % 4, l = (32 + 2 * f + 2 * i - h - k) % 7, m = Math.floor((b + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return jour(a, Math.floor(n / 31), n % 31 + 1);
+}
+// Numéro de l'anecdote et son jour dans l'année. En cas de rencontre, la première de la liste garde sa semaine, l'autre prend la plus proche
+const FETES = [
+  [52, a => jour(a, 12, 31)], [51, a => jour(a, 12, 22)], [49, a => jour(a, 12, 7)], [45, a => jour(a, 11, 11)], [44, a => jour(a, 10, 31)],
+  [38, a => nieme(a, 9, 3, 6)], [29, a => jour(a, 7, 20)], [19, a => nieme(a, 5, 2, 0)], [10, a => jour(a, 3, 6)], [1, a => jour(a, 1, 6)],
+  [13, a => paques(a) - 2 * JOUR], [14, a => paques(a) - 9 * JOUR], [8, a => paques(a) - 50 * JOUR],
+  [17, a => jour(a, 4, 29)], [16, a => jour(a, 4, 22)], [26, a => jour(a, 6, 29)], [31, a => jour(a, 8, 5)], [33, a => jour(a, 8, 17)], [50, a => jour(a, 12, 14)]
+];
+// Semaines de l'année a : celles dont le lundi est dans l'année (52, ou 53 certaines années). Renvoie le premier lundi et le numéro de l'anecdote de chaque semaine
+export function ordreSemanas(a){
+  const lundi = nieme(a, 1, 1, 1), n = Math.floor((jour(a, 12, 31) - lundi) / (7 * JOUR)) + 1, ordre = Array(n).fill(0);
+  for(const [num, quand] of FETES){
+    const s = Math.floor((quand(a) - lundi) / (7 * JOUR));
+    for(let d = 0; d < n; d++){
+      const libre = [s + d, s - d].find(x => ordre[x] === 0);
+      if(libre !== undefined){ ordre[libre] = num; break; }
+    }
+  }
+  const reste = SEMANAS.slice(0, 52).map((_, i) => i + 1).filter(x => !ordre.includes(x));
+  // Une 53e semaine : l'anecdote en plus, en novembre
+  if(n === 53) reste.splice(-3, 0, 53);
+  return {lundi, ordre: ordre.map(x => x || reste.shift())};
+}

@@ -13,7 +13,7 @@ import {
 import { quandPret } from './espace.js?v=24088680';
 import { CATALOGUE } from './catalogue-exercices.js?v=de6468a8';
 import { VILLES, SCENES, COTE, PAS, xy } from './voyage.js?v=fc592077';
-import { SEMANAS } from './semanas.js?v=b739fd55';
+import { SEMANAS, ordreSemanas } from './semanas.js?v=8bbc93ba';
 
 const ES = document.documentElement.lang === 'es', LOC = ES ? 'es-CO' : 'fr-FR', L = ES ? 1 : 0;
 const JOUR = 24 * 3600e3, SEMAINE = 7 * JOUR, REUSSI = .75;
@@ -123,9 +123,18 @@ function billet(cours, prets){
 }
 
 // --- Esta semana ---
+// « du 21 au 27 décembre », « du 28 décembre au 3 janvier » : du lundi au dimanche
+function datesSemaine(debut){
+  const fin = debut + 6 * JOUR;
+  const [d, f] = [debut, fin].map(x => ecrire(new Date(x).toISOString().slice(0, 10), {day: 'numeric', month: 'long'}));
+  const memeMois = new Date(debut).getUTCMonth() === new Date(fin).getUTCMonth();
+  return `${T('du', 'del')} ${memeMois ? d.split(' ')[0] : d} ${T('au', 'al')} ${f}`;
+}
 function semaine(){
-  const [a] = AUJ.split('-').map(Number), i = Math.min(51, Math.floor((jourUTC(AUJ) - Date.UTC(a, 0, 1)) / SEMAINE)), s = SEMANAS[i];
+  const auj = +jourUTC(AUJ), debut = auj - (new Date(auj).getUTCDay() + 6) % 7 * JOUR;
+  const {lundi, ordre} = ordreSemanas(new Date(debut).getUTCFullYear()), i = ordre[(debut - lundi) / SEMAINE] - 1, s = SEMANAS[i];
   $('s-dessin').src = `${ES ? '../' : ''}assets/semanas/${String(i + 1).padStart(2, '0')}.svg`;
+  $('s-dates').textContent = datesSemaine(debut);
   $('s-titre').textContent = s.titre;
   $('s-texte').textContent = nb(s.texte[L]);
   $('s-q').textContent = s.q;
