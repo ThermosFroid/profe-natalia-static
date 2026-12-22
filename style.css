@@ -554,12 +554,11 @@ html[lang="es"] .line.empty::before{content:"Tu frase aparecerá aquí"}
    Texte bleu marine sur le vert, pour un contraste suffisant. */
 .btn.wa{gap:10px;background:#25D366;color:var(--navy)}
 .btn.wa::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:url(assets/whatsapp.svg) center/contain no-repeat;mask:url(assets/whatsapp.svg) center/contain no-repeat}
-/* Boutons de réservation par le formulaire (bulle), par e-mail (enveloppe) et par téléphone (combiné, numéro écrit dans le bouton) */
-.btn.formulaire,.btn.courriel,.btn.tel{gap:10px}
-.btn.formulaire::before,.btn.courriel::before,.btn.tel::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--icone) center/contain no-repeat;mask:var(--icone) center/contain no-repeat}
+/* Boutons de réservation par le formulaire (bulle) et par e-mail (enveloppe) */
+.btn.formulaire,.btn.courriel{gap:10px}
+.btn.formulaire::before,.btn.courriel::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--icone) center/contain no-repeat;mask:var(--icone) center/contain no-repeat}
 .btn.formulaire{--icone:url(assets/message.svg)}
 .btn.courriel{--icone:url(assets/email.svg)}
-.btn.tel{--icone:url(assets/telephone.svg)}
 /* Texte des boutons de réservation sur une seule ligne */
 .plats .direct{white-space:nowrap}
 /* Sauf l'adresse e-mail et le bouton du formulaire, plus longs : sur un écran très étroit, ils passent à la ligne au lieu de déborder */
