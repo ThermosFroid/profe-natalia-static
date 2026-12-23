@@ -35,11 +35,17 @@ const ordre = o => o.length < 3 || o.every(x => /^\d+$/.test(x)) ? o : melange(o
 
 function mount(box, Q0){
   // En espagnol, les champs de es:{…} remplacent ceux de la question.
-  const Q = Q0.map(q => ES && q.es ? {...q, ...q.es, frHint: !q.es.fr} : {...q, frHint: ES});
-  let i = 0, score = 0, answered = false, errs = [];
+  const TOUT = Q0.map(q => ES && q.es ? {...q, ...q.es, frHint: !q.es.fr} : {...q, frHint: ES});
+  // Q : la série en cours, toutes les questions ou seulement celles manquées (« Refaire mes erreurs », reprise = true).
+  let Q = TOUT, reprise = false;
+  let i = 0, score = 0, answered = false, errs = [], ratees = [];
+  const lancer = (serie, r) => { Q = serie; reprise = r; i = 0; score = 0; errs = []; ratees = []; render(); };
   // Pour le suivi : la question sans balises, et la réponse donnée.
   const txt = h => h.replace(/<[^>]+>/g, '');
-  const note = (rep, accent) => errs.push({q: txt(Q[i].q), rep, ok: Q[i].a, ...(accent ? {accent: true} : {})});
+  const note = (rep, accent) => {
+    errs.push({q: txt(Q[i].q), rep, ok: Q[i].a, ...(accent ? {accent: true} : {})});
+    if(!accent) ratees.push(Q[i]);  // un accent oublié n'est pas compté faux : rien à refaire
+  };
 
   function render(){
     answered = false;
@@ -58,7 +64,7 @@ function mount(box, Q0){
     // Une traduction (pas de es.fr) est masquée : la pastille « FR » l'affiche pour cette question seulement.
     // Un texte de es.fr (une consigne en espagnol) reste visible, comme la traduction quand elle sert à trouver
     // la réponse : data-trad="visible" sur l'exercice (R ou RR : « pe_o » est perro ou pero selon le sens).
-    const isTr = q.fr && !(Q0[i].es && Q0[i].es.fr) && box.dataset.trad !== 'visible';
+    const isTr = q.fr && !(q.es && q.es.fr) && box.dataset.trad !== 'visible';
     const trId = `tr-${box.dataset.exo}-${i}`;
     const pill = isTr ? `<button type="button" class="tr-btn" lang="fr" aria-expanded="false" aria-controls="${trId}" aria-label="${T('Voir la traduction', 'Ver la traducción')}">FR</button>` : '';
     box.innerHTML = `
@@ -141,16 +147,22 @@ function mount(box, Q0){
 
   function end(){
     const n = Q.length;
-    if(window.suivi) suivi.fin({cle: box.dataset.exo, el: box, score, total: n, erreurs: errs});
-    const msg = score === n ? T('¡Excelente! Tout est juste.', '¡Excelente! Todo correcto.') : score >= n - 2 ? T('¡Muy bien! Encore un petit effort.', '¡Muy bien! Un pequeño esfuerzo más.') : T('Un bon début : ça se travaille vite en cours.', 'Un buen comienzo: en clase se mejora rápido.');
+    // Une reprise des erreurs n'est pas enregistrée : un 2/2 sur deux questions passerait pour le meilleur score de l'exercice.
+    if(window.suivi && !reprise) suivi.fin({cle: box.dataset.exo, el: box, score, total: n, erreurs: errs});
+    const k = ratees.length;
+    const msg = reprise ? (k ? T('Encore un petit effort.', 'Un pequeño esfuerzo más.') : T('¡Eso es! Vous avez corrigé vos erreurs.', '¡Eso es! Corregiste tus errores.'))
+      : score === n ? T('¡Excelente! Tout est juste.', '¡Excelente! Todo correcto.') : score >= n - 2 ? T('¡Muy bien! Encore un petit effort.', '¡Muy bien! Un pequeño esfuerzo más.') : T('Un bon début : ça se travaille vite en cours.', 'Un buen comienzo: en clase se mejora rápido.');
     box.innerHTML = `<div class="end">
       <span class="score">${score}/${n}</span>
       <p class="q" style="font-size:24px">${msg}</p>
+      ${reprise && window.suivi ? `<p class="muted">${T('Ce nouvel essai ne change pas votre score.', 'Este nuevo intento no cambia tu puntaje.')}</p>` : ''}
       <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
-        <button class="btn b again">${T('Recommencer', 'Volver a empezar')}</button>
+        ${k ? `<button class="btn b erreurs-seules" type="button">${k > 1 ? T(`Refaire mes ${k} erreurs`, `Repetir mis ${k} errores`) : T('Refaire mon erreur', 'Repetir mi error')}</button>` : ''}
+        <button class="btn ${k ? 'o clair' : 'b'} again" type="button">${T('Recommencer', 'Volver a empezar')}</button>
         ${nextLink()}
       </div></div>`;
-    box.querySelector('.again').addEventListener('click', () => { i = 0; score = 0; errs = []; render(); });
+    box.querySelector('.again').addEventListener('click', () => lancer(TOUT, false));
+    if(k) box.querySelector('.erreurs-seules').addEventListener('click', () => lancer(ratees, true));
   }
 
   render();

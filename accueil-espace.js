@@ -10,7 +10,7 @@
 import {
   db, T, esc, erreur, nomPage, pastille, doc, getDoc, getDocs, setDoc, collection, query, where, serverTimestamp, Timestamp
 } from './firebase.js?v=9c21b272';
-import { quandPret } from './espace.js?v=6ad7a9c5';
+import { quandPret } from './espace.js?v=c966cd8e';
 import { CATALOGUE } from './catalogue-exercices.js?v=ad8df6f0';
 import { VILLES, SCENES, COTE, PAS, xy } from './voyage.js?v=fc592077';
 import { SEMANAS, ordreSemanas } from './semanas.js?v=8bbc93ba';
@@ -371,7 +371,7 @@ async function jouer(l, defi){
   enCours = r => terminer(l, defi, r);
   fenetre.showModal();
   try {
-    await import('./exercices.js?v=ffcec069');
+    await import('./exercices.js?v=b8d0d30b');
     window.LANCEURS.forEach(f => f({exos: {repaso: l.map(p => p.question)}}));
   } catch(err){ fenetre.querySelector('.ex').innerHTML = `<p class="acces-msg non">${esc(erreur(err))}</p>`; }
 }

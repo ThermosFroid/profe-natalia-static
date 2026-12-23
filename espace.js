@@ -287,6 +287,30 @@ window.suivi = {
 };
 
 // Page « Mes résultats » (mes-resultats.html) : tous les résultats de l'élève.
+// Le nom d'un exercice mène à son bloc (presente.html#tener), retrouvé dans le catalogue par la page et la clé du résultat ;
+// un exercice qui n'y est plus mène au haut de sa page, ou reste sans lien si la page n'existe plus.
+// Le catalogue n'est chargé que sur cette page ; s'il manque, le lien mène à la page.
+// Anciennes pages supprimées : la page actuelle de chacun de leurs exercices (clé du résultat → page). En grammaire, c'est le même
+// exercice sur la page de son niveau ; en conjugaison, l'exercice est devenu toute une page. Seuls le lien et le nom de la page
+// changent : le résultat enregistré garde son ancienne page et ne compte pas pour la nouvelle.
+const DEPLACES = {
+  gramatica: {gustar: 'gramatica-a1', hayestar: 'gramatica-a1', articulos: 'gramatica-a1', posesivos: 'gramatica-a1', serestar: 'gramatica-a2', porpara: 'gramatica-b1', pronombres: 'gramatica-b1'},
+  'gramatica-avanzada': {indsubj: 'gramatica-b2', si: 'gramatica-b2', conectores: 'gramatica-c1', indirecto: 'gramatica-c1'},
+  conjugacion: {present: 'presente', perfecto: 'preterito-perfecto', indefinido: 'indefinido', imperfecto: 'imperfecto', futuro: 'futuro'},
+  'conjugacion-avanzada': {condicional: 'condicional', subjpres: 'subjuntivo-presente', subjimp: 'subjuntivo-imperfecto', compuestos: 'tiempos-compuestos'}
+};
+const pageActuelle = r => DEPLACES[r.page]?.[r.cle] || r.page;
+async function liens(){
+  try {
+    const {CATALOGUE} = await import('./catalogue-exercices.js?v=ad8df6f0');
+    const pages = new Set(), ancre = new Map(CATALOGUE.flatMap(g => g.cartes.flatMap(c => c.etapes.flatMap(e => e.ex.map(x => {
+      const [page, bloc] = x.cle.split(':');
+      pages.add(page);
+      return [page + '/' + x.res, bloc ? '#' + bloc : ''];
+    })))));
+    return r => { const p = pageActuelle(r); return pages.has(p) ? p + '.html' + (ancre.get(p + '/' + r.cle) || '') : ''; };
+  } catch(err){ console.error('Catalogue non chargé', err); return r => pageActuelle(r) + '.html'; }
+}
 async function mesResultats(){
   const sec = document.getElementById('mes-resultats');
   if(!sec) return;
@@ -294,7 +318,7 @@ async function mesResultats(){
   const liste = sec.querySelector('.liste');
   liste.innerHTML = `<p class="muted">${T('Chargement…', 'Cargando…')}</p>`;
   try {
-    const snap = await getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid)));
+    const [snap, lien] = await Promise.all([getDocs(query(collection(db, 'resultats'), where('uid', '==', session.user.uid))), liens()]);
     const r = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.date?.toMillis() || 0) - (a.date?.toMillis() || 0));
     if(!r.length){
       liste.innerHTML = `<div class="card vide"><h3>${T('Pas encore d\'exercice terminé', 'Todavía no has terminado ningún ejercicio')}</h3>
@@ -310,7 +334,7 @@ async function mesResultats(){
         <div class="card"><small>${T('Sans faute', 'Sin errores')}</small><strong>${parfaits}</strong></div>
       </div>
       <div class="tab-wrap"><table class="tab"><thead><tr><th>${T('Date', 'Fecha')}</th><th>${T('Exercice', 'Ejercicio')}</th><th>${T('Score', 'Puntaje')}</th><th>${T('Erreurs', 'Errores')}</th></tr></thead><tbody>`
-      + r.map(x => `<tr id="r-${esc(x.id)}"><td class="date">${date(x.date)}</td><td><a href="${esc(x.page)}.html">${esc(x.titre)}</a><span class="page">${esc(nomPage(x.page))}</span></td><td>${pastille(x.score, x.total)}</td><td>${listeErreurs(x.erreurs)}</td></tr>`).join('')
+      + r.map(x => `<tr id="r-${esc(x.id)}"><td class="date">${date(x.date)}</td><td>${lien(x) ? `<a href="${esc(lien(x))}">${esc(x.titre)}</a>` : esc(x.titre)}<span class="page">${esc(nomPage(pageActuelle(x)))}</span></td><td>${pastille(x.score, x.total)}</td><td>${listeErreurs(x.erreurs)}</td></tr>`).join('')
       + '</tbody></table></div>';
     // Venu d'un des derniers résultats de l'accueil (#r-…) : on descend à sa ligne, avec le détail de ses erreurs ouvert
     const ligne = location.hash.startsWith('#r-') && document.getElementById(location.hash.slice(1));

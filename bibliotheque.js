@@ -26,7 +26,7 @@
 //
 // Une section de bibliotheque.html : #biblio. Les deux onglets (Livres, Prêts) et les fenêtres
 // (fiche, ajout / modification, prêt) sont construits ici.
-import { quandPret } from './espace.js?v=6ad7a9c5';
+import { quandPret } from './espace.js?v=c966cd8e';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, serverTimestamp,
   query, where, NOTIFICATION, prevenirEleve, avisEleve, caseAvis, sansEmail, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
