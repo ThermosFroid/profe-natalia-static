@@ -634,7 +634,14 @@ def coherence(pages, signale, surveille):
         for bloc in re.split(r'(?=<div class="exblock")', lus[page])[1:]:
             ancre = re.search(r'\bid="([^"]+)"', bloc)[1]
             if 'data-exo=' in bloc and 'class="aide-conj"' not in bloc and ancre not in BLOCS_SANS_AIDE:
-                signale(page, f'exercice #{ancre} sans aide-mémoire (details.aide-conj sous la consigne)')
+                signale(page, f'exercice #{ancre} sans aide-mémoire (details.aide-conj entre .ex-side et la carte)')
+            if re.search(r'</details>\s*</div>\s*<div class="card ex', bloc):
+                signale(page, f'exercice #{ancre} : aide-mémoire dans .ex-side, à mettre juste après (sinon il reste étroit sur grand écran)')
+            for t in re.findall(r'<table.*?</table>', bloc, re.S):
+                if 'aide-conj' in bloc and '<caption' not in t and '<th' not in t:
+                    signale(page, f'exercice #{ancre} : tableau de l\'aide-mémoire sans ligne de titre (caption)')
+            if re.search(r'<details class="aide-conj">(?:(?!</details>).)*</table>\s*<p\b', bloc, re.S):
+                signale(page, f'exercice #{ancre} : remarques de l\'aide-mémoire sans titre (div.a-savoir, « À savoir » / « Ten en cuenta »)')
 
     # Titres et descriptions : présents, et uniques dans chaque langue.
     for l in LANGUES:

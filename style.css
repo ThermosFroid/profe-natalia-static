@@ -295,23 +295,27 @@ nav a[aria-current],header .esp-btn[aria-current]{opacity:1;color:#fff;box-shado
 .legende-som i.regulier-ici{width:32px;height:20px;border-radius:999px;background:var(--surface)}
 .legende-som i .ico{width:13px;height:13px}
 .sommaire-conj + .exlist{margin-top:48px}
-/* Page de conjugaison, un exercice en grille : le titre (.ex-tete) en haut à gauche ; dessous, la consigne et l'aide-mémoire (.ex-side)
-   à gauche et la carte de l'exercice à droite, qui garde sa hauteur quand on ouvre l'aide-mémoire ;
-   le lien de retour sous le tout. Sur téléphone, une seule colonne dans le même ordre. */
+/* Un exercice en grille : le titre d'une page de conjugaison (.ex-tete) en haut à gauche ; dessous, la consigne (.ex-side) à gauche,
+   la carte de l'exercice à droite et l'aide-mémoire (.aide-conj) sous la carte, dans la même colonne large ;
+   le lien de retour sous le tout. Sur petit écran, une seule colonne : consigne, aide-mémoire, exercice (l'ordre du HTML). */
 .sommaire-conj + .exlist .exblock{scroll-margin-top:20px}
-.sommaire-conj + .exlist .exblock:has(> .ex-tete){display:grid;grid-template-columns:minmax(0,1fr);gap:14px 32px;align-items:start}
+.sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj){display:grid;grid-template-columns:minmax(0,1fr);gap:14px 32px;align-items:start}
 .ex-tete{display:flex;flex-direction:column;gap:14px}
 .ex-tete .eyebrow,.ex-tete h2{margin:0}
-.sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex{margin-top:10px}
+.sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj) > .ex{margin-top:10px}
 @media(min-width:820px){
-  .sommaire-conj + .exlist .exblock:has(> .ex-tete){grid-template-columns:minmax(240px,1fr) minmax(0,2fr);grid-template-areas:"tete ." "side carte" "retour retour"}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj){grid-template-columns:minmax(240px,1fr) minmax(0,2fr);grid-template-areas:"tete ." "side carte" "retour retour"}
+  /* La ligne de l'aide-mémoire prend la hauteur en trop d'une longue consigne : il reste collé sous la carte */
+  .sommaire-conj + .exlist .exblock:has(> .aide-conj){grid-template-areas:"side carte" "side regle" "retour retour";grid-template-rows:auto 1fr auto}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete):has(> .aide-conj){grid-template-areas:"tete ." "side carte" "side regle" "retour retour";grid-template-rows:auto auto 1fr auto}
   .sommaire-conj + .exlist .ex-tete{grid-area:tete}
-  .sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex-side{grid-area:side}
-  .sommaire-conj + .exlist .exblock:has(> .ex-tete) > .ex{grid-area:carte;margin-top:0}
-  .sommaire-conj + .exlist .retour-som{grid-area:retour}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj) > .ex-side{grid-area:side}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj) > .ex{grid-area:carte;margin-top:0}
+  .sommaire-conj + .exlist .exblock > .aide-conj{grid-area:regle}
+  .sommaire-conj + .exlist .exblock:has(> .ex-tete,> .aide-conj) > .retour-som{grid-area:retour}
 }
-/* Autres pages à sommaire (grammaire, situations…) : les blocs gardent leur mise en page ; le lien de retour passe dessous */
-.exblock:not(:has(> .ex-tete)) > .retour-som{flex-basis:100%;margin-top:-12px}
+/* Blocs sans aide-mémoire (situations, expressions) : consigne et carte côte à côte ; le lien de retour passe dessous */
+.exblock:not(:has(> .ex-tete,> .aide-conj)) > .retour-som{flex-basis:100%;margin-top:-12px}
 .nowrap{white-space:nowrap}  /* terminaisons (-amos) jamais coupées après le tiret */
 /* Aide-mémoire « Revoir la conjugaison » / « Revoir la règle » (conjugaison, grammaire, prononciation), fermé par défaut :
    partie irrégulière ou piège en rouge, terminaison régulière ou forme à retenir en bleu */
@@ -323,18 +327,43 @@ nav a[aria-current],header .esp-btn[aria-current]{opacity:1;color:#fff;box-shado
 .aide-conj[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 .aide-conj summary:hover{background:var(--surface)}
 .aide-conj[open] summary{border-radius:12px 12px 0 0}
-.aide-conj[open] > :not(summary){margin-inline:16px}
-.aide-conj[open] > :last-child{margin-bottom:14px}
-.aide-conj table{border-collapse:collapse;margin-top:4px}
-.aide-conj caption{text-align:left;font-weight:700;color:var(--navy)}
-.aide-conj td,.aide-conj th{padding:3px 14px 3px 0;vertical-align:top}
-.aide-conj th{text-align:left;font-size:15px;color:var(--grey)}  /* en-tête de colonne (possessifs, ser / estar) */
-.aide-conj table:has(th){font-size:15px}  /* tableau à trois colonnes : un peu plus petit pour tenir dans la colonne */
-.aide-conj table + table{margin-top:12px}  /* deux tableaux à la suite (por / para, indicatif / subjonctif) */
+/* Contenu : une seule taille de texte partout ; les tableaux comme ceux du site (.tab : en-tête bleu marine,
+   avec en plus un bord autour, seulement ici), puis les remarques sous leur titre « À savoir » (.a-savoir), avec une puce */
+.aide-conj[open]{font-size:16px;overflow:clip}
+.aide-conj[open] summary{font-size:17px}
+.aide-conj table{border-collapse:separate;border-spacing:0;width:calc(100% - 32px);margin:4px 16px 12px;font-size:inherit}
+.aide-conj table + table{margin-top:18px}  /* deux tableaux à la suite (por / para, indicatif / subjonctif) */
+/* Titre d'un tableau et en-têtes de colonnes : la bande bleu marine des tableaux du site */
+.aide-conj caption,.aide-conj th{background:var(--navy);color:#fff;font-weight:700;text-align:left}
+.aide-conj :is(caption,th) :is(b,strong){color:inherit}
+.aide-conj caption{padding:7px 12px;border-radius:8px 8px 0 0}
+.aide-conj td,.aide-conj th{padding:7px 12px;vertical-align:top}
+/* Bord porté par les cellules : le titre (caption) est hors du cadre du tableau, et les coins restent arrondis */
+.aide-conj td{border-bottom:1px solid var(--sky)}
+.aide-conj td:first-child{border-left:2px solid var(--sky)}
+.aide-conj td:last-child{border-right:2px solid var(--sky)}
+.aide-conj tr:last-child td{border-bottom-width:2px}
+.aide-conj tr:last-child td:first-child{border-bottom-left-radius:8px}
+.aide-conj tr:last-child td:last-child{border-bottom-right-radius:8px}
+.aide-conj th:first-child{border-radius:8px 0 0 0}
+.aide-conj th:last-child{border-radius:0 8px 0 0}
 .aide-conj td:first-child{color:var(--grey)}
+@media(min-width:820px){.aide-conj table:not(:has(th)) td:first-child{width:32%}}  /* deux tableaux d'une même règle ont leurs colonnes alignées */
 .aide-conj b{color:var(--red)}
 .aide-conj strong{color:var(--blue)}
-.aide-conj p{margin:8px 0 0;font-size:15px}
+.aide-conj .a-savoir{padding:2px 28px;font-weight:700;color:var(--navy)}
+.aide-conj p{margin:0;padding:5px 28px 5px 44px}
+.aide-conj p::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 10px 0 -16px;vertical-align:middle}
+.aide-conj .a-savoir + p:not(:has(+ p)){padding-left:28px}  /* une seule remarque : pas de puce */
+.aide-conj .a-savoir + p:not(:has(+ p))::before{content:none}
+.aide-conj p:last-child,.aide-conj p:has(+ table){padding-bottom:14px}
+.aide-conj p + table{margin-top:4px}
+@media(max-width:560px){  /* téléphone : marges réduites, pour laisser la place aux exemples */
+  .aide-conj table{width:calc(100% - 16px);margin-inline:8px}
+  .aide-conj td,.aide-conj th,.aide-conj caption{padding-inline:8px}
+  .aide-conj p{padding-inline:32px 16px}
+  .aide-conj .a-savoir,.aide-conj .a-savoir + p:not(:has(+ p)){padding-inline:16px}
+}
 .retour-som{display:inline-block;padding:9px 0;font-size:15px}  /* cible de 40 px */
 @media(max-width:560px){
   .sommaire-conj{padding:20px 16px}
