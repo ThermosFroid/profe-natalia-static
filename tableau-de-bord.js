@@ -8,11 +8,11 @@
 //   - chaque chiffre est comparé à la période précédente de même longueur.
 // Lit : cours, eleves, contacts, agenda/reglages, indispos, prets (tout, une fois), et resultats de la période choisie.
 // Les heures sont celles de Paris, comme dans l'agenda (mêmes fonctions de date que mes-cours.js).
-import { quandPret } from './espace.js?v=24088680';
+import { quandPret } from './espace.js?v=6ad7a9c5';
 import {
   db, T, ES, esc, erreur, doc, getDoc, getDocs, collection, query, where, Timestamp, montant,
   nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE
-} from './firebase.js?v=71f226f9';
+} from './firebase.js?v=9c21b272';
 
 const sec = document.getElementById('tableau');
 const TRAJET = 30;   // trajet par défaut avant et après un cours en présentiel (comme mes-cours.js)

@@ -11,7 +11,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=71f226f9';
+} from './firebase.js?v=9c21b272';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -51,7 +51,7 @@ function intro(){
     titre: EXOS ? T('Exercices réservés aux élèves', 'Ejercicios reservados a los alumnos') : T('Connectez-vous à votre espace', 'Entra en tu espacio'),
     texte: T('Les exercices sont compris dans vos cours avec Profe Natalia. Connectez-vous avec l\'adresse e-mail que vous lui avez donnée.', 'Los ejercicios están incluidos en tus clases con Profe Natalia. Entra con el correo que le diste.'),
     liste: [
-      T('Des exercices courts, corrigés tout de suite, du niveau A1 au C1', 'Ejercicios cortos, corregidos al instante, del nivel A1 al C1'),
+      T('Des exercices courts, corrigés tout de suite, du niveau A1 au C2', 'Ejercicios cortos, corregidos al instante, del nivel A1 al C2'),
       T('Vos résultats gardés dans votre espace, pour suivre vos progrès', 'Tus resultados guardados en tu espacio, para seguir tu progreso'),
       T('Des cours qui partent de vos erreurs : Profe Natalia voit ce qui vous résiste', 'Clases que parten de tus errores: Profe Natalia ve lo que más te cuesta')
     ],

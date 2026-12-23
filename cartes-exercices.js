@@ -7,13 +7,13 @@
 // posée par l'en-tête). La page reste indexée : elle ne charge pas espace.js.
 const html = document.documentElement;
 if(html.classList.contains('connecte')){
-  const [{CATALOGUE}, fb] = await Promise.all([import('./catalogue-exercices.js?v=de6468a8'), import('./firebase.js?v=71f226f9')]);
+  const [{CATALOGUE}, fb] = await Promise.all([import('./catalogue-exercices.js?v=6f70c42a'), import('./firebase.js?v=9c21b272')]);
   const {auth, db, T, esc, onAuthStateChanged, doc, getDoc} = fb;
   const SEMAINE = 7 * 24 * 3600e3;
   const L = T(0, 1);  // indice de la langue dans le catalogue : [français, espagnol]
   const CADENAS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
-  // Les cartes du catalogue, retrouvées par leur lien (presente.html, gramatica.html#gustar)
+  // Les cartes du catalogue, retrouvées par leur lien (presente.html, gramatica-a1.html#gustar)
   const cartes = new Map();
   CATALOGUE.forEach(g => g.cartes.forEach(c => cartes.set(c.page + '.html' + (c.ancre ? '#' + c.ancre : ''), c)));
   const exosDe = c => c.etapes.flatMap(e => e.ex);
