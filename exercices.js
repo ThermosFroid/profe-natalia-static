@@ -26,7 +26,8 @@ const spoken = q => {
 };
 
 // Choix d'un QCM mélangés à chaque affichage : dans le contenu, la bonne réponse est souvent écrite en premier.
-// Gardés dans l'ordre : deux choix (r / rr, por / para) et les nombres (1, 2, 3, 4).
+// Gardés dans l'ordre : deux choix (r / rr, por / para), les nombres (1, 2, 3, 4) et les questions marquées fixe:1
+// (mêmes cases à chaque question, « los dos » en dernier).
 const melange = a => { a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
 // Valeur d'un choix mise dans un attribut : un guillemet couperait l'attribut et la réponse ne serait jamais reconnue.
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -48,7 +49,7 @@ function mount(box, Q0){
     let body;
     if(q.t === 'qcm'){
       // ol : langue des options (espagnol par défaut, français pour les questions de sens).
-      body = '<div class="opts">' + ordre(q.o).map(o => `<button class="opt" lang="${q.ol || 'es'}" data-v="${attr(o)}">${o}</button>`).join('') + '</div>';
+      body = '<div class="opts">' + (q.fixe ? q.o : ordre(q.o)).map(o => `<button class="opt" lang="${q.ol || 'es'}" data-v="${attr(o)}">${o}</button>`).join('') + '</div>';
     } else {
       body = `<form class="fill"><input lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${T('Votre réponse', 'Tu respuesta')}" placeholder="${T('Votre réponse', 'Tu respuesta')}"><button class="btn b" type="submit">${T('Valider', 'Comprobar')}</button></form>
       <div class="acc" aria-label="${T('Accents', 'Tildes')}">${ACC.map(c => `<button type="button" data-c="${c}" aria-label="${T('Insérer', 'Insertar')} ${c}">${c}</button>`).join('')}</div>

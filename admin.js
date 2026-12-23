@@ -22,7 +22,7 @@ import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
 } from './firebase.js?v=9c21b272';
-import { CATALOGUE } from './catalogue-exercices.js?v=6f70c42a';
+import { CATALOGUE } from './catalogue-exercices.js?v=ad8df6f0';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');
