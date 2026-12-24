@@ -180,7 +180,7 @@ const PAGES = {
   'gramatica-a1': ['Grammaire A1', 'Gramática A1'], 'gramatica-a2': ['Grammaire A2', 'Gramática A2'], 'gramatica-b1': ['Grammaire B1', 'Gramática B1'],
   'gramatica-b2': ['Grammaire B2', 'Gramática B2'], 'gramatica-c1': ['Grammaire C1', 'Gramática C1'], 'gramatica-c2': ['Grammaire C2', 'Gramática C2'],
   pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
-  familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], cara: ['La cara'], mascotas: ['Las mascotas'], finca: ['Los animales de la finca'], numeros: ['Los números'], saludos: ['Los saludos'],
+  familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], cara: ['La cara'], mascotas: ['Las mascotas'], finca: ['Los animales de la finca'], deportes: ['Los deportes'], numeros: ['Los números'], saludos: ['Los saludos'],
   restaurante: ['En el restaurante'], aeropuerto: ['En el aeropuerto'], transporte: ['En el transporte público'], taxi: ['En el taxi'], mercado: ['En el mercado'], tienda: ['En la tienda de ropa'], hotel: ['En el hotel'],
   medico: ['En el consultorio'], apartamento: ['Buscando apartamento'], entrevista: ['La entrevista de trabajo']
 };
