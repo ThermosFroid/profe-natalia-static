@@ -4,7 +4,7 @@
   <path d="M3 58q3-16 13-18h12q10 2 13 18z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M5.7 50.5q16.3 4 32.6 0l1 3.5q-17.3 4-34.6 0z" fill="#FFD428"/>
   <path d="M16 40l6 7 6-7z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="22" cy="29" r="9.5" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="22" cy="29" r="9.5" fill="#D99A6C" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M12.5 29q0-9 9.5-9t9.5 9q-6-1-9.5-5-3.5 4-9.5 5z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M12.5 29Q10 36 12 45M31.5 29Q34 36 32 45" fill="none" stroke="#22304A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M12 43v1.5M32 43v1.5" fill="none" stroke="#BF2E00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

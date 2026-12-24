@@ -3,7 +3,8 @@
   <circle cx="32" cy="33" r="26" fill="#fff"/>
   <circle cx="50" cy="14" r="6" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M15 48C23 43 27 36 28 28q-14 3-19-12 13-3 21 7h4q8-10 21-7-5 15-19 12C37 36 41 43 49 48z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M7 45q6-4 12 0t13 0 13 0 12 0v2a26 26 0 0 1-50 0z" fill="#DCE7EC"/>
-  <path d="M7 45q6-4 12 0t13 0 13 0 12 0" fill="none" stroke="#3465A4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 45q6-4 12 0t13 0 13 0 12 0q-6 15-25 15T7 45z" fill="#9CC3E6"/>
+  <path d="M7 45q6-4 12 0t13 0 13 0 12 0" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M15 53q5-3 10 0M35 54q6-3 12 0" fill="none" stroke="#3465A4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.500 37.500q-2.500 3.500 0 4.500 2.500-1 0-4.500zM51 36q-2.500 3.500 0 4.500 2.500-1 0-4.500zM19 33.500q-1.800 2.600 0 3.400 1.800-.8 0-3.400z" fill="#3465A4"/>
 </svg>

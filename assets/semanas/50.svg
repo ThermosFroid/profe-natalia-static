@@ -1,17 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Semaine 50 : Los alumbrados -->
-  <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <path d="M12 56V32l20-16 20 16v24z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="27" y="42" width="10" height="14" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="17" y="36" width="7" height="7" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <rect x="40" y="36" width="7" height="7" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M32 3l2.5 5 5.5.8-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-.8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M8 32q5 6 11-3t13-9 13 9 11 3" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="10" cy="34.5" r="2.3" fill="#BF2E00"/>
-  <circle cx="17" cy="32.5" r="2.3" fill="#FFD428"/>
-  <circle cx="24" cy="25" r="2.3" fill="#fff"/>
-  <circle cx="32" cy="21.5" r="2.3" fill="#BF2E00"/>
-  <circle cx="40" cy="25" r="2.3" fill="#FFD428"/>
-  <circle cx="47" cy="32.5" r="2.3" fill="#fff"/>
-  <circle cx="54" cy="34.5" r="2.3" fill="#BF2E00"/>
+  <circle cx="32" cy="33" r="26" fill="#3465A4"/>
+  <circle cx="16" cy="18" r="1.200" fill="#fff"/><circle cx="48" cy="18" r="1.200" fill="#fff"/><circle cx="22" cy="11.500" r="1.200" fill="#fff"/><circle cx="43" cy="11" r="1.200" fill="#fff"/>
+  <path d="M13 56V32l19-14 19 14v24z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M32 15.500L5 36.500l3 4L32 22l24 18.500 3-4z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="8.5" cy="37.7" r="2.400" fill="#FFD428" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="14.3" cy="33.2" r="2.400" fill="#fff" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="20.2" cy="28.6" r="2.400" fill="#FFD428" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="26" cy="24.0" r="2.400" fill="#fff" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="38" cy="24.0" r="2.400" fill="#FFD428" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="43.8" cy="28.6" r="2.400" fill="#fff" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="49.7" cy="33.2" r="2.400" fill="#FFD428" stroke="#22304A" stroke-width="1.300"/>
+  <circle cx="55.5" cy="37.7" r="2.400" fill="#fff" stroke="#22304A" stroke-width="1.300"/>
+  <path d="M32 3l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M27 56V44a5 5 0 0 1 10 0v12z" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M17.500 41h6v7h-6zM40.500 41h6v7h-6z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M7 56h50" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

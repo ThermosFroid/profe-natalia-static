@@ -9,18 +9,18 @@
   <path d="M43 24.5q6.5-4 13 0l.5 17H42.5z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M44.5 26.5L37 20" fill="none" stroke="#22304A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M44.5 26.5L40 22.7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="36.8" cy="19.8" r="1.7" fill="#FFD428"/>
+  <circle cx="36.8" cy="19.8" r="1.7" fill="#D99A6C"/>
   <path d="M29.5 13.5q0-6 4.5-6t4.5 6z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <ellipse cx="34" cy="14.5" rx="8" ry="2.4" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M30.5 12.3h7" fill="none" stroke="#BF2E00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="49.5" cy="14" r="6.5" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="14" r="6.5" fill="#D99A6C" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M43 13Q43 7 49.5 7T56 13q-6.5-.5-8-3-1.5 2.5-5 3z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="46.5" cy="15" r="1" fill="#22304A"/>
   <circle cx="51" cy="15" r="1" fill="#22304A"/>
   <path d="M47 17.7q1.8 1.3 3.5 0" fill="none" stroke="#22304A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M43.5 22q6 2.5 12 0l-1 3.5-5 6.5-5-6.5z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M14 28L6.5 36M24 28l7.5 8" fill="none" stroke="#22304A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M14 28L6.5 36M24 28l7.5 8" fill="none" stroke="#FFD428" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 28L6.5 36M24 28l7.5 8" fill="none" stroke="#F2C29B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M13 34v-7q6-4 12 0v7z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M14 33h10C32 35 38 42 40 52q-4 5-9 3-5.5 5-12 1.5-6 3.5-11-1.5-4 1.5-6-3C3 42 7 35 14 33z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M4 50.5q3 2.5 5 .5 5 4.5 10 1.5 6 3 11.5-1.5 4 1.5 7.5-1" fill="none" stroke="#FFD428" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -39,7 +39,7 @@
   <circle cx="29" cy="45.4" r="1.4" fill="#fff"/>
   <circle cx="27.1" cy="43.5" r="1.4" fill="#fff"/>
   <circle cx="29" cy="43.5" r="1" fill="#FFD428"/>
-  <circle cx="19" cy="17.5" r="6.5" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="19" cy="17.5" r="6.5" fill="#F2C29B" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M12.5 17Q12 10.5 19 10.5T25.5 17q-4.5-.5-6.5-3.5-2 3-6.5 3.5z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="12.5" cy="11.5" r="2.8" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="16.5" cy="18.5" r="1" fill="#22304A"/>

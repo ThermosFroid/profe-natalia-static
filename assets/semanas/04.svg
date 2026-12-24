@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Semaine 4 : Tierra caliente, tierra fría -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <circle cx="14" cy="44" r="7" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M10 56l25-42 23 42z" fill="#127622" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M26.7 28l8.3-14 7.6 14-4 3-3.5-3-4 4z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M42 20a5 5 0 0 1 1-10 6 6 0 0 1 11 1 4.5 4.5 0 0 1 0 9z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M17 53h24M23 43h20" fill="none" stroke="#FFD428" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 56L35 12l23 44z" fill="#127622"/>
+  <path d="M17.200 46q7-4 13 0t12 0 10.800 0L58 56H12z" fill="#7CB342"/>
+  <path d="M26.600 28L35 12l8.400 16-4.400 3-4-3-4 4z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M12 56L35 12l23 44z" fill="none" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M43 21a5 5 0 0 1 1-10 6 6 0 0 1 11 1 4.500 4.500 0 0 1 0 9z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="9.500" cy="25" r="5.500" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M15.300 54.500q2-7 .2-15.500" fill="none" stroke="#22304A" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.300 54.500q2-7 .2-15.500" fill="none" stroke="#A66A35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.500 39q-8-5-12 3 6-2.500 12-3zM15.500 39q8-5 12 3-6-2.500-12-3zM15.500 39q-8 1-8 9 4-6 8-9zM15.500 39q8 1 8 9-4-6-8-9zM15.500 39q-4-6-10-5 5 1 10 5zM15.500 39q4-6 10-5-5 1-10 5z" fill="#2E8B3E" stroke="#22304A" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5 57h54" fill="none" stroke="#22304A" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

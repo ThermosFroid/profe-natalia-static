@@ -2,7 +2,7 @@
   <!-- Semaine 38 : Amor y Amistad -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
   <path d="M8 58V50q0-10 10-10h8q10 0 10 10v8z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="22" cy="26" r="11.5" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="22" cy="26" r="11.5" fill="#F2C29B" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M10.5 25Q9 12.5 22 12.5T33.5 24q-6 .5-9.5-4.5-4 5-13.5 5.5z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="17.5" cy="26.8" r="1.4" fill="#22304A"/>
   <path d="M24.5 27.3q2.3-2 4.6 0" fill="none" stroke="#22304A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
