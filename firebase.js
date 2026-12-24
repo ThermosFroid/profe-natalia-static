@@ -181,7 +181,7 @@ const PAGES = {
   'gramatica-b2': ['Grammaire B2', 'Gramática B2'], 'gramatica-c1': ['Grammaire C1', 'Gramática C1'], 'gramatica-c2': ['Grammaire C2', 'Gramática C2'],
   pronunciacion: ['Prononciation', 'Pronunciación'], expresiones: ['Expressions et faux amis', 'Expresiones y falsos amigos'],
   familia: ['La familia'], colores: ['Los colores'], cuerpo: ['El cuerpo'], cara: ['La cara'], numeros: ['Los números'], saludos: ['Los saludos'],
-  restaurante: ['En el restaurante'], aeropuerto: ['En el aeropuerto'], mercado: ['En el mercado'], hotel: ['En el hotel'],
+  restaurante: ['En el restaurante'], aeropuerto: ['En el aeropuerto'], transporte: ['En el transporte público'], taxi: ['En el taxi'], mercado: ['En el mercado'], hotel: ['En el hotel'],
   medico: ['En el consultorio'], apartamento: ['Buscando apartamento'], entrevista: ['La entrevista de trabajo']
 };
 export const nomPage = p => { const n = PAGES[p]; return n ? (ES && n[1] ? n[1] : n[0]) : p; };

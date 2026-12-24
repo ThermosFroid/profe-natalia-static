@@ -16,13 +16,13 @@
 // ils cochent ou décochent d'office la case « Prévenir … par e-mail » des pages Mes cours et agenda et Bibliothèque.
 // Personnes sans compte (collection contacts, cours réservés hors du site et ajoutés dans l'agenda) : leur format et leur
 // tarif se changent comme ceux d'un élève ; « Créer son compte » l'ajoute à la liste des élèves et lui passe ses cours.
-import { quandPret } from './espace.js?v=c966cd8e';
+import { quandPret } from './espace.js?v=5bd85ef2';
 import {
   config, db, T, ES, esc, date, erreur, nomPage, pastille, listeErreurs, initializeApp, getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   doc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, writeBatch, deleteField,
   TARIF, montant, nouveauTri, trier, enTete, menuTri, ecouterTri, ORDRE, menusSousBouton
-} from './firebase.js?v=9c21b272';
-import { CATALOGUE } from './catalogue-exercices.js?v=ad8df6f0';
+} from './firebase.js?v=31c2b70e';
+import { CATALOGUE } from './catalogue-exercices.js?v=17722965';
 
 const sec = document.getElementById('admin');
 const secR = document.getElementById('admin-resultats');

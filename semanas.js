@@ -245,19 +245,19 @@ export const SEMANAS = [
     why: ['De la caña flecha, tressée à la main. Plus il a de brins, plus il est fin.',
       'De caña flecha, tejida a mano. Cuantas más fibras tiene, más fino es.']},
   // 35
+  {titre: 'Desde septiembre se siente que viene diciembre',
+    texte: ['Le 1er septembre, cette phrase est partout en Colombie. Elle veut dire « dès septembre, on sent que décembre arrive ». C\'est une radio, Olímpica Stereo, qui l\'a lancée dans les années 90 pour passer des chansons de Noël avant toutes les autres. Aujourd\'hui, tout le monde la répète en riant, et les réseaux sociaux se remplissent de blagues. Il reste presque quatre mois avant Noël, mais dans les têtes, la fête a déjà commencé.',
+      'El 1 de septiembre, esta frase está en todas partes en Colombia. La lanzó una emisora de radio, Olímpica Stereo, en los años noventa, para poner canciones de Navidad antes que todas las demás. Hoy todo el mundo la repite entre risas, y las redes sociales se llenan de memes. Faltan casi cuatro meses para la Navidad, pero en la cabeza de la gente la fiesta ya empezó.'],
+    q: '¿Quién inventó esta frase?', o: ['una emisora de radio', 'un presidente', 'una abuela de Cali'],
+    why: ['Septiembre, octubre, noviembre, diciembre… En Colombie, les mois en « -bre » ont tous un petit air de fête.',
+      'Septiembre, octubre, noviembre, diciembre… En Colombia, los meses que terminan en «-bre» ya huelen a fiesta.']},
+  // 36
   {titre: 'El páramo',
     texte: ['Le páramo est un paysage de haute montagne, entre la forêt et les neiges, à plus de 3 000 mètres. Il y fait froid et la brume est presque toujours là. Les plantes captent cette humidité, le sol la garde comme une éponge, puis la laisse couler doucement vers les rivières. Cette eau arrive jusqu\'au robinet d\'environ 17 millions de personnes, soit un Colombien sur trois. La Colombie abrite environ la moitié des páramos du monde, et les protéger, c\'est protéger l\'eau du pays.',
       'El páramo es un paisaje de alta montaña, entre el bosque y la nieve, a más de 3.000 metros. Hace frío y casi siempre hay niebla. Las plantas atrapan esa humedad, el suelo la guarda como una esponja y la deja correr despacio hacia los ríos. Esa agua llega hasta la llave de unos 17 millones de personas, es decir, uno de cada tres colombianos. Colombia tiene cerca de la mitad de los páramos del mundo, y protegerlos es proteger el agua del país.'],
     q: 'En el páramo crece el frailejón. ¿Qué es?', o: ['una planta', 'un pájaro', 'un pez'],
     why: ['Il pousse très lentement, à peine quelques centimètres par an, alors on ne le cueille pas !',
       'Crece muy despacio, apenas unos centímetros al año, ¡así que no se arranca!']},
-  // 36
-  {titre: 'No dar papaya',
-    texte: ['« No dé papaya » est le conseil préféré des Colombiens. Ne laissez pas votre téléphone sur la table, ne donnez pas l\'occasion qu\'on vous le prenne.',
-      '«No dé papaya» es el consejo preferido de los colombianos. No dejes el celular sobre la mesa, no des la oportunidad de que te lo quiten.'],
-    q: '¿Qué quiere decir «no dar papaya»?', o: ['tener cuidado', 'comer sano', 'llegar tarde'],
-    why: ['Et si quelqu\'un « donne de la papaye », on en profite pour le taquiner.',
-      'Y si alguien «da papaya», los demás aprovechan para molestarlo.']},
   // 37
   {titre: 'El Dorado',
     texte: ['Avant d\'être une ville imaginaire, El Dorado était une personne. Selon la légende, le nouveau chef muisca se couvrait de poudre d\'or, puis avançait en radeau sur la lagune de Guatavita pour y jeter de l\'or et des émeraudes. Aujourd\'hui, El Dorado est aussi le nom de l\'aéroport de Bogotá.',
@@ -396,7 +396,7 @@ const FETES = [
   [52, a => jour(a, 12, 31)], [51, a => jour(a, 12, 22)], [49, a => jour(a, 12, 7)], [45, a => jour(a, 11, 11)], [44, a => jour(a, 10, 31)],
   [38, a => nieme(a, 9, 3, 6)], [29, a => jour(a, 7, 20)], [19, a => nieme(a, 5, 2, 0)], [10, a => jour(a, 3, 6)], [1, a => jour(a, 1, 6)],
   [13, a => paques(a) - 2 * JOUR], [14, a => paques(a) - 9 * JOUR], [8, a => paques(a) - 50 * JOUR],
-  [17, a => jour(a, 4, 29)], [16, a => jour(a, 4, 22)], [26, a => jour(a, 6, 29)], [31, a => jour(a, 8, 5)], [33, a => jour(a, 8, 17)], [50, a => jour(a, 12, 14)]
+  [17, a => jour(a, 4, 29)], [16, a => jour(a, 4, 22)], [26, a => jour(a, 6, 29)], [31, a => jour(a, 8, 5)], [33, a => jour(a, 8, 17)], [35, a => jour(a, 9, 1)], [50, a => jour(a, 12, 14)]
 ];
 // Semaines de l'année a : celles dont le lundi est dans l'année (52, ou 53 certaines années). Renvoie le premier lundi et le numéro de l'anecdote de chaque semaine
 export function ordreSemanas(a){

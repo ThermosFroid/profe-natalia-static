@@ -1,40 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Semaine 35 : El páramo -->
+  <!-- Semaine 35 : Desde septiembre se siente que viene diciembre (un calendrier au 1er septembre, coiffé d'un bonnet de Noël) -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <path d="M6 41L21 17l10 14 8-9 18 19z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14.8 27L21 17l7 9.8-4 1-3-2.3-3 3z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M6.5 39.5h51a26 26 0 0 1-51 0z" fill="#127622"/>
-  <path d="M22 46Q20 51 25 53t3 6.2q4.5.4 8-.5 1-4-4-6.7T30 46z" fill="#3465A4"/>
-  <ellipse cx="27.5" cy="45" rx="10.5" ry="3.6" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M22 44.5h6M29 46.2h4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3 34.5h17M12 38.5h13M33 32h13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="translate(48.5 37) scale(1)"><path d="M-5 1h10l.8 17q-5.8 2.5-11.6 0z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M-3.5 6.5v3M0 7.5v3M3.5 6.5v3M-3.5 12.5v3M0 13.5v3M3.5 12.5v3" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="rotate(-200)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(20)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-172)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-8)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-145)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-35)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-118)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-62)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-90)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><circle cx="0" cy="-1" r="2" fill="#FFD428"/>
-  <circle cx="-4" cy="-3.5" r="2" fill="#FFD428"/>
-  <circle cx="4" cy="-3.5" r="2" fill="#FFD428"/>
-  </g><g transform="translate(10 47.5) scale(0.62)"><path d="M-5 1h10l.8 17q-5.8 2.5-11.6 0z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M-3.5 6.5v3M0 7.5v3M3.5 6.5v3M-3.5 12.5v3M0 13.5v3M3.5 12.5v3" fill="none" stroke="#22304A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <g transform="rotate(-200)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(20)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-172)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-8)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-145)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-35)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-118)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-62)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><g transform="rotate(-90)"><path d="M1 0Q6-3.8 13 0 6 3.8 1 0z" fill="#DCE7EC" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  </g><circle cx="0" cy="-1" r="2" fill="#FFD428"/>
-  <circle cx="-4" cy="-3.5" r="2" fill="#FFD428"/>
-  <circle cx="4" cy="-3.5" r="2" fill="#FFD428"/>
+  <g transform="translate(1.5 4) scale(.95)">
+  <path d="M14 20h36v36q0 2-2 2H16q-2 0-2-2z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 20h36v15H14z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="translate(0 1.8)" d="M26.5 24.6q-4-1.4-4 1t2 1.6 2 1.8-4 1M34 24.3h-4v6h4M30 27.2h3.2M37.6 30.3v-6h2q2.2 0 2.2 1.8t-2.2 1.8h-2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 43l5-3.5v13.500M28 53h10" fill="none" stroke="#22304A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 41h2M19 47h2M19 53h2M43 41h2M43 47h2M43 53h2" fill="none" stroke="#DCE7EC" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="translate(0 -1.5) rotate(-8 32 18)">
+    <path d="M18 17C19 7 26 1 34 2 44 3 52 8 54 18L45 14V17z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="15" y="14.5" width="32" height="6" rx="3" fill="#fff" stroke="#22304A" stroke-width="2"/>
+    <circle cx="54" cy="20" r="3.6" fill="#fff" stroke="#22304A" stroke-width="2"/>
+  </g>
   </g>
 </svg>

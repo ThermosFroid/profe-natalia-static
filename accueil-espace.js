@@ -9,11 +9,11 @@
 // le défi du jour, trois phrases tirées des exercices réussis ; une erreur y entre dans le repaso.
 import {
   db, T, esc, erreur, nomPage, pastille, doc, getDoc, getDocs, setDoc, collection, query, where, serverTimestamp, Timestamp
-} from './firebase.js?v=9c21b272';
-import { quandPret } from './espace.js?v=c966cd8e';
-import { CATALOGUE } from './catalogue-exercices.js?v=ad8df6f0';
+} from './firebase.js?v=31c2b70e';
+import { quandPret } from './espace.js?v=5bd85ef2';
+import { CATALOGUE } from './catalogue-exercices.js?v=17722965';
 import { VILLES, SCENES, COTE, PAS, xy } from './voyage.js?v=fc592077';
-import { SEMANAS, ordreSemanas } from './semanas.js?v=8bbc93ba';
+import { SEMANAS, ordreSemanas } from './semanas.js?v=4f75b51b';
 
 const ES = document.documentElement.lang === 'es', LOC = ES ? 'es-CO' : 'fr-FR', L = ES ? 1 : 0;
 const JOUR = 24 * 3600e3, SEMAINE = 7 * JOUR, REUSSI = .75;

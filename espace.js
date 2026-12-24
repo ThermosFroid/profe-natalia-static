@@ -11,7 +11,7 @@
 import {
   auth, db, T, esc, date, erreur, nomPage, pastille, listeErreurs, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   doc, getDoc, getDocs, addDoc, collection, query, where, serverTimestamp
-} from './firebase.js?v=9c21b272';
+} from './firebase.js?v=31c2b70e';
 
 const PAGE = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const main = document.querySelector('main');
@@ -302,7 +302,7 @@ const DEPLACES = {
 const pageActuelle = r => DEPLACES[r.page]?.[r.cle] || r.page;
 async function liens(){
   try {
-    const {CATALOGUE} = await import('./catalogue-exercices.js?v=ad8df6f0');
+    const {CATALOGUE} = await import('./catalogue-exercices.js?v=17722965');
     const pages = new Set(), ancre = new Map(CATALOGUE.flatMap(g => g.cartes.flatMap(c => c.etapes.flatMap(e => e.ex.map(x => {
       const [page, bloc] = x.cle.split(':');
       pages.add(page);
