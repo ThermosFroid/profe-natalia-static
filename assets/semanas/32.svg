@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Semaine 32 : Rolos, paisas y costeños -->
+  <!-- Semaine 32 : Rolos, paisas y costeños (un rolo au chapeau rond et à l'écharpe, un paisa au chapeau blanc et au poncho, un costeño au sombrero vueltiao) -->
   <circle cx="32" cy="33" r="26" fill="#fff"/>
-  <path d="M32 8v50" fill="none" stroke="#22304A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M32 9v48" fill="none" stroke="#E4DFD2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 11h26l6 5-6 5H18z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M46 25H20l-6 5 6 5h26z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M18 39h26l6 5-6 5H18z" fill="#BF2E00" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M23 16h16" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M25 30h16M23 44h16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M22 58h20" fill="none" stroke="#22304A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2 58v-11q0-6 7-6h6q7 0 7 6V58z" fill="#3465A4" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="12" cy="33" r="7" fill="#F2C29B" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="9.5" cy="33.8" r="1" fill="#22304A"/><circle cx="14.5" cy="33.8" r="1" fill="#22304A"/>
+  <path d="M9.8 36.4q2.2 1.800 4.400 0" fill="none" stroke="#22304A" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.500 41.500q5.500 3 11 0v3.500q-5.500 3-11 0z" fill="#BF2E00" stroke="#22304A" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 45.500h4.500V53H13z" fill="#BF2E00" stroke="#22304A" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5.500 29.500q0-9 6.500-9t6.500 9z" fill="#22304A" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 29.800q9 2.800 18 0" fill="none" stroke="#22304A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 27.600q5 1.200 10 0" fill="none" stroke="#9AA5AE" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 58v-11q0-6 7-6h6q7 0 7 6V58z" fill="#FFD428" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="52" cy="33" r="7" fill="#8B5A2B" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="49.5" cy="33.8" r="1" fill="#22304A"/><circle cx="54.5" cy="33.8" r="1" fill="#22304A"/>
+  <path d="M49.8 36.4q2.2 1.800 4.400 0" fill="none" stroke="#22304A" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.500 28q-.5 4.500 11.500 4.500T63 28q-3 1.500-6 1.500H46.500q-3 0-6-1.500z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.500 30.300q8.500 1.800 17 0" fill="none" stroke="#22304A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M46.500 29.500l1-8.500q4.500-1.800 9 0l1 8.500q-5.500 1.200-11 0z" fill="#E4DFD2" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M47 26.500q5 1.400 10 0M48.800 23.200l1.600-1 1.600 1 1.600-1 1.600 1" fill="none" stroke="#22304A" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 58v-19q0-6 7-6h6q7 0 7 6V58z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 34.500l5-1.500-1 25h-5.500z" fill="#BF2E00" stroke="#22304A" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.300 47h5M23 52h5" fill="none" stroke="#FFD428" stroke-width="1.700"/>
+  <circle cx="32" cy="24" r="7" fill="#D99A6C" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="29.5" cy="24.8" r="1" fill="#22304A"/><circle cx="34.5" cy="24.8" r="1" fill="#22304A"/>
+  <path d="M29.8 27.4q2.2 1.800 4.400 0" fill="none" stroke="#22304A" stroke-width="1.300" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.500 19.500q4-1.500 7-1.800Q26 9 32 9t5.500 8.700q3 .3 7 1.800-12.500 4-25 0z" fill="#fff" stroke="#22304A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M26.300 18.200q5.700 1.400 11.400 0l-.3-3q-5.400 1.200-10.800 0z" fill="#22304A"/>
+  <path d="M2 58h60" fill="none" stroke="#22304A" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
