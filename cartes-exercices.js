@@ -7,7 +7,7 @@
 // posée par l'en-tête). La page reste indexée : elle ne charge pas espace.js.
 const html = document.documentElement;
 if(html.classList.contains('connecte')){
-  const [{CATALOGUE}, fb] = await Promise.all([import('./catalogue-exercices.js?v=95364042'), import('./firebase.js?v=7f54ab02')]);
+  const [{CATALOGUE}, fb] = await Promise.all([import('./catalogue-exercices.js?v=4c0dcf82'), import('./firebase.js?v=ed59ca08')]);
   const {auth, db, T, esc, onAuthStateChanged, doc, getDoc} = fb;
   const SEMAINE = 7 * 24 * 3600e3;
   const L = T(0, 1);  // indice de la langue dans le catalogue : [français, espagnol]
